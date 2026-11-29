@@ -1,0 +1,19 @@
+{
+  "name": "Consuming Fire Ministries International \u2013 Offline Bible",
+  "short_name": "CFMI Bible",
+  "description": "Free offline King James Version Bible for Android phones and tablets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    {
+      "src": "./assets/cfmi-logo.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
