@@ -42,17 +42,24 @@
  <section class="study-panels">
   <details class="study-panel" open><summary>★ Bookmarks <span id="bookmarkCount" class="count">0</span></summary><div class="panel-body"><button id="saveChapter" class="secondary-btn">☆ Bookmark this chapter</button><div id="bookmarkList" class="chip-list"></div></div></details>
   <details class="study-panel"><summary>✦ My highlighted verses <span id="highlightCount" class="count">0</span></summary><div class="panel-body"><div id="highlightList" class="chip-list"></div></div></details>
+  <details class="study-panel" open><summary>📖 CFMI reading plan <span class="count">38 / 66</span></summary><div class="panel-body plan-panel">
+   <p class="plan-intro">The official CFMI 66-book order · One chapter Monday to Saturday · Sundays are rest days.</p>
+   <div class="plan-today"><span id="planDateLabel">Scheduled reading</span><strong id="planReadingLabel">Numbers 14</strong><small id="planBookLabel">Book 38 of 66</small></div>
+   <button id="openPlanReading" class="secondary-btn">Open scheduled chapter</button>
+   <p class="plan-next" id="planNextLabel" aria-live="polite"></p>
+   <details class="plan-order"><summary>View all 66 books in CFMI order</summary><ol id="planBookList"></ol></details>
+  </div></details>
   <details class="study-panel"><summary>⏰ Bible reading alarm</summary><div class="panel-body alarm-panel">
-   <p class="alarm-help">Set a daily reminder to spend time in the Word. Keep this app open for the alarm to ring reliably.</p>
+   <p class="alarm-help">Set a daily reminder for the chapter scheduled by the CFMI reading plan. Sundays are rest days and will not trigger a reading reminder. Keep this app open for the alarm to ring reliably.</p>
    <label>Reading time<input id="alarmTime" type="time" value="07:00"></label>
    <div class="alarm-actions"><button id="enableAlarm" class="primary-btn compact">Save daily alarm</button><button id="disableAlarm" class="secondary-btn">Turn off</button></div>
    <p id="alarmStatus" class="alarm-status" aria-live="polite">No alarm scheduled.</p>
-   <div id="ringingPanel" class="ringing-panel hidden"><strong>⏰ IT IS TIME TO READ THE BIBLE</strong><p>Take a moment to read and meditate on God's Word.</p><button id="stopAlarm" class="primary-btn compact">STOP ALARM</button></div>
+   <div id="ringingPanel" class="ringing-panel hidden"><strong>⏰ IT IS TIME TO READ THE BIBLE</strong><p id="ringingReading">Today's CFMI reading is ready.</p><button id="openAlarmReading" class="secondary-btn">OPEN TODAY'S CHAPTER</button><button id="stopAlarm" class="primary-btn compact">STOP ALARM</button></div>
    <p class="fine-print">Browser alarms cannot be guaranteed when the app is fully closed or Android suspends it. A native Android app is required for reliable background alarms.</p>
   </div></details>
  </section>
  <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).</footer>
 </section>
 </main>
-<script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
+<script src="./assets/reading-plan.js"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
 </body></html>

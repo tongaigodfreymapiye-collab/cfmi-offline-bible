@@ -18,7 +18,9 @@ The CFMI welcome screen remains the first screen, with the original supplied log
 - Copy individual verses and selected text.
 - Highlight whole verses and selected passages; saved locally in the visitor's browser.
 - Chapter bookmarks, adjustable text size and light/dark reading theme.
-- Daily reading reminder with in-app ringing tone, vibration where supported, and notifications when permitted.
+- Official CFMI 66-book reading order, with a scheduled chapter calculated from Numbers 14 on Monday, 30 November 2026.
+- Daily reading reminder automatically announces the chapter scheduled by the CFMI plan; Sundays are skipped as rest days.
+- In-app ringing tone, vibration where supported, and notifications when permitted.
 - Offline reading after the first successful online visit and successful caching.
 
 ## Publish the public website using GitHub Pages
@@ -55,6 +57,7 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - `app.js`, `app-core.js` — service worker registration and Bible reader functionality
 - `assets/kjv.json` — complete bundled KJV Bible
 - `assets/kjv-loader.js` — loads the Bible database from GitHub Pages
+- `assets/reading-plan.js` — CFMI 66-book reading order and schedule anchor
 - `assets/cfmi-logo.png` — original supplied CFMI logo
 - `manifest.webmanifest` — optional home-screen installation metadata
 - `service-worker.js` — offline cache

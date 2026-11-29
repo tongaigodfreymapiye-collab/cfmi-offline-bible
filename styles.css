@@ -64,3 +64,14 @@ body.light .book-grid button,body.light .chip{background:#fff5d9;color:#644711}
 .primary-btn:disabled{opacity:.55;cursor:wait}
 .top-actions{display:flex;gap:5px}
 @media(prefers-reduced-motion:reduce){.brand-logo,.glow-word span{animation:none}}
+
+/* CFMI reading-plan panel */
+.plan-panel{display:grid;gap:11px}
+.plan-intro,.plan-next{font-size:.82rem;line-height:1.5;color:var(--muted);margin:0}
+.plan-today{display:grid;gap:4px;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.plan-today span,.plan-today small{font-size:.75rem;color:var(--muted)}
+.plan-today strong{font-size:1.3rem;color:var(--gold)}
+.plan-order ol{columns:2;column-gap:28px;padding-left:22px;font-size:.78rem;line-height:1.7;max-height:300px;overflow:auto}
+.plan-order li{break-inside:avoid}
+#openPlanReading{width:max-content;max-width:100%}
+#openAlarmReading{margin:8px 0}

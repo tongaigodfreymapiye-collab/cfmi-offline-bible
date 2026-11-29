@@ -54,6 +54,59 @@ function renderCurrent(){
   searchMode=false;$("searchInput").value="";$("searchStatus").textContent="";
   renderVerses(booksData[currentBook].chapters[currentChapter]);
 }
+
+// CFMI schedule engine: anchored to Numbers 14 on Monday 30 November 2026.
+// It advances one chapter per Monday-Saturday, skips Sundays, and follows
+// the user-supplied CFMI book order (not the conventional Bible book order).
+const CFMI_PLAN = window.CFMI_READING_PLAN || [];
+const CFMI_ANCHOR = window.CFMI_READING_PLAN_ANCHOR || {date:"2026-11-30",book:"Numbers",chapter:14};
+const CFMI_ANCHOR_DATE = new Date(CFMI_ANCHOR.date+"T12:00:00");
+const planBookIndex = CFMI_PLAN.indexOf(CFMI_ANCHOR.book);
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function getPlanReadingForDate(inputDate){
+  const target=new Date(inputDate.getFullYear(),inputDate.getMonth(),inputDate.getDate(),12);
+  if(planBookIndex<0||!booksData[CFMI_ANCHOR.book])return {rest:false,book:CFMI_ANCHOR.book,chapter:Number(CFMI_ANCHOR.chapter),bookNumber:planBookIndex+1,date:target};
+  if(target<CFMI_ANCHOR_DATE)return {before:true,rest:false,book:CFMI_ANCHOR.book,chapter:Number(CFMI_ANCHOR.chapter),bookNumber:planBookIndex+1,date:CFMI_ANCHOR_DATE};
+  let bookIndex=planBookIndex,chapter=Number(CFMI_ANCHOR.chapter);
+  const cursor=new Date(CFMI_ANCHOR_DATE);
+  while(cursor<target){
+    cursor.setDate(cursor.getDate()+1);
+    if(cursor.getDay()===0)continue;
+    const book=CFMI_PLAN[bookIndex],total=booksData[book]?Object.keys(booksData[book].chapters).length:0;
+    if(chapter<total)chapter++;
+    else{bookIndex=(bookIndex+1)%CFMI_PLAN.length;chapter=1;}
+  }
+  return {rest:target.getDay()===0,book:CFMI_PLAN[bookIndex],chapter,bookNumber:bookIndex+1,date:target};
+}
+function getNextPlanReading(inputDate){
+  const d=new Date(inputDate.getFullYear(),inputDate.getMonth(),inputDate.getDate(),12);
+  for(let i=0;i<8;i++){const item=getPlanReadingForDate(d);if(!item.rest&&!item.before)return item;d.setDate(d.getDate()+1);}
+  return getPlanReadingForDate(d);
+}
+function formatPlanDate(d){return d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function renderPlan(){
+  const today=new Date(),scheduled=getPlanReadingForDate(today),item=scheduled.rest?getNextPlanReading(new Date(today.getFullYear(),today.getMonth(),today.getDate()+1,12)):scheduled;
+  const dateLabel=$("planDateLabel"),readingLabel=$("planReadingLabel"),bookLabel=$("planBookLabel"),nextLabel=$("planNextLabel");
+  if(!dateLabel)return;
+  if(scheduled.rest){
+    dateLabel.textContent="Sunday · Rest day";readingLabel.textContent="Rest and reflect";
+    bookLabel.textContent=`Next reading: ${item.book} ${item.chapter}`;
+    nextLabel.textContent=`Next reading: ${item.book} ${item.chapter} · ${formatPlanDate(item.date)}`;
+  }else if(scheduled.before){
+    dateLabel.textContent="Plan begins Monday, 30 November 2026";readingLabel.textContent=`${item.book} ${item.chapter}`;
+    bookLabel.textContent=`Book ${item.bookNumber} of 66`;nextLabel.textContent="The scheduled CFMI sequence begins on the anchor date above.";
+  }else{
+    dateLabel.textContent=`Today's reading · ${formatPlanDate(item.date)}`;readingLabel.textContent=`${item.book} ${item.chapter}`;
+    bookLabel.textContent=`Book ${item.bookNumber} of 66`;nextLabel.textContent="One chapter each day, Monday to Saturday. Sundays are rest days.";
+  }
+  const list=$("planBookList");
+  if(list&&!list.childElementCount)CFMI_PLAN.forEach(name=>{const li=document.createElement("li");li.textContent=name;list.append(li);});
+}
+function openPlanReading(item){
+  if(!item||item.rest||!booksData[item.book])return;
+  changeBook(item.book,String(item.chapter));$("reader").classList.remove("hidden");$("welcome").classList.add("hidden");
+}
+
 function changeBook(book,chapter="1"){currentBook=book;currentChapter=chapter;searchMode=false;$("bookSelect").value=book;setupChapters();renderCurrent();window.scrollTo({top:0,behavior:"smooth"});}
 $("bookSelect").addEventListener("change",()=>changeBook($("bookSelect").value));
 $("chapterSelect").addEventListener("change",()=>{currentChapter=$("chapterSelect").value;renderCurrent();});
@@ -132,46 +185,48 @@ applyFont();applyTheme();
 
 function getAlarm(){return read(KEYS.alarm,null);}
 function updateAlarmStatus(){
-  const alarm=getAlarm();$("alarmStatus").textContent=alarm?.enabled?`Daily Bible reading reminder set for ${alarm.time}.`:"No alarm scheduled.";
-  $("alarmTime").value=alarm?.time||"07:00";
+  const alarm=getAlarm();$("alarmStatus").textContent=alarm?.enabled?`CFMI plan reminder set for ${alarm.time}. It will use the chapter scheduled for each day.`:"No alarm scheduled.";
+  $("alarmTime").value=alarm?.time||"07:00";renderPlan();
 }
 async function requestNotifications(){if(!("Notification"in window))return false;if(Notification.permission==="granted")return true;if(Notification.permission==="denied")return false;try{return await Notification.requestPermission()==="granted";}catch{return false;}}
 function unlockAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){audioContext??=new AC();audioContext.resume();}}catch{}}
 function beep(){
-  if(!audioContext)return;
-  const now=audioContext.currentTime;
-  [0,0.28,0.56].forEach((offset,i)=>{
-    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-    osc.type="sine";osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.22,now+offset+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.22);
-    osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+offset);osc.stop(now+offset+.24);
-  });
+  if(!audioContext)return;const now=audioContext.currentTime;
+  [0,0.28,0.56].forEach((offset,i)=>{const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(.0001,now+offset);gain.gain.exponentialRampToValueAtTime(.22,now+offset+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.22);osc.connect(gain);gain.connect(audioContext.destination);osc.start(now+offset);osc.stop(now+offset+.24);});
 }
-function ringAlarm(){
+let alarmReadingForToday=null;
+function ringAlarm(item){
   if(!$("ringingPanel").classList.contains("hidden"))return;
-  $("ringingPanel").classList.remove("hidden");
-  if(navigator.vibrate)navigator.vibrate([500,250,500,250,900]);
+  alarmReadingForToday=item;const reference=`${item.book} ${item.chapter}`;
+  $("ringingReading").textContent=`Today's CFMI reading: ${reference}. Read and meditate on God's Word.`;
+  $("ringingPanel").classList.remove("hidden");if(navigator.vibrate)navigator.vibrate([500,250,500,250,900]);
   const fire=()=>beep();fire();ringTimer=setInterval(fire,1800);
   if("Notification"in window&&Notification.permission==="granted"){
-    try{const n=new Notification("CFMI Bible reading time",{body:"It is time to read and meditate on God's Word.",icon:"./assets/cfmi-logo.png"});n.onclick=()=>window.focus();}catch{}
+    try{const n=new Notification("CFMI Bible reading: "+reference,{body:"It is time to read and meditate on God's Word.",icon:"./assets/cfmi-logo.png"});n.onclick=()=>{window.focus();openPlanReading(item);};}catch{}
   }
 }
+$("openAlarmReading").addEventListener("click",()=>openPlanReading(alarmReadingForToday));
+$("openPlanReading").addEventListener("click",()=>{
+  const now=new Date(),today=getPlanReadingForDate(now),item=today.rest?getNextPlanReading(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)):today;
+  openPlanReading(item);
+});
 $("stopAlarm").addEventListener("click",()=>{clearInterval(ringTimer);ringTimer=null;$("ringingPanel").classList.add("hidden");if(navigator.vibrate)navigator.vibrate(0);});
 function checkAlarm(){
   const alarm=getAlarm();if(!alarm?.enabled)return;
-  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),today=`${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}`;
-  if(`${hh}:${mm}`===alarm.time&&alarm.lastFired!==today){alarm.lastFired=today;write(KEYS.alarm,alarm);ringAlarm();}
+  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),today=dateKey(now),scheduled=getPlanReadingForDate(now);
+  if(!scheduled.rest&&!scheduled.before&&`${hh}:${mm}`===alarm.time&&alarm.lastFired!==today){alarm.lastFired=today;write(KEYS.alarm,alarm);ringAlarm(scheduled);}
 }
 $("enableAlarm").addEventListener("click",async()=>{
   unlockAudio();const time=$("alarmTime").value;if(!time){$("alarmStatus").textContent="Choose a reading time first.";return;}
-  const permitted=await requestNotifications();
-  write(KEYS.alarm,{enabled:true,time,lastFired:null});updateAlarmStatus();
-  $("alarmStatus").textContent=`Daily reminder saved for ${time}. ${permitted?"Notifications enabled.":"Notifications not enabled; the in-app alarm can still ring while open."}`;
+  const permitted=await requestNotifications();write(KEYS.alarm,{enabled:true,time,lastFired:null});updateAlarmStatus();
+  const now=new Date(),today=getPlanReadingForDate(now),item=today.rest?getNextPlanReading(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)):today;
+  $("alarmStatus").textContent=`CFMI plan reminder saved for ${time}. ${permitted?"Notifications enabled.":"Notifications not enabled; the in-app alarm can still ring while open."} Next scheduled reading: ${item.book} ${item.chapter}.`;
   checkAlarm();
 });
 $("disableAlarm").addEventListener("click",()=>{write(KEYS.alarm,{enabled:false,time:$("alarmTime").value});updateAlarmStatus();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm();});
 window.addEventListener("focus",checkAlarm);
-updateAlarmStatus();if(alarmTimer)clearInterval(alarmTimer);alarmTimer=setInterval(checkAlarm,10000);
+updateAlarmStatus();renderPlan();if(alarmTimer)clearInterval(alarmTimer);alarmTimer=setInterval(()=>{checkAlarm();renderPlan();},10000);
 
 setupBooks();setupChapters();renderCurrent();
 })();
