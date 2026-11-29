@@ -1,25 +1,60 @@
-# Consuming Fire Ministries International – Offline Bible
+# Consuming Fire Ministries International — Online & Offline Bible
 
-A free, installable Android-friendly Progressive Web App (PWA) containing the complete King James Version Bible supplied for this project.
+**Developed by Engineer Tongai Godfrey Mapiye (2026).**
+
+**The Word of God, Anytime, Anywhere.**
+
+CFMI Bible is a free, browser-based Bible website for phones, tablets and computers. Anyone with the public GitHub Pages link can open it in a web browser. **No app installation, APK, account or sign-in is required.**
+
+The CFMI welcome screen remains the first screen, with the original supplied logo and sequential flame-like C → F → M → I letter animation. Visitors select **OPEN THE BIBLE** to enter the Bible reader.
 
 ## Features
-- Branded opening screen with pulsating CFMI logo and glowing CFMI lettering
-- Complete KJV: 66 books and 31,102 verses
-- Book and chapter navigation
-- Bible word/phrase search
-- Save frequently read chapters on the device
-- Offline reading after the first successful load/cache
-- Responsive layout for Android phones and tablets
+- Public website: share one link with anyone.
+- Original supplied CFMI logo used unchanged.
+- CFMI welcome screen with sequential flame-like letter animation.
+- Complete King James Version Bible bundled in the repository (66 books, 31,102 verses).
+- Easy book directory, book/chapter selectors and previous/next navigation.
+- Search Bible words and phrases.
+- Copy individual verses and selected text.
+- Highlight whole verses and selected passages; saved locally in the visitor's browser.
+- Chapter bookmarks, adjustable text size and light/dark reading theme.
+- Daily reading reminder with in-app ringing tone, vibration where supported, and notifications when permitted.
+- Offline reading after the first successful online visit and successful caching.
 
-## Install on Android
-1. Upload/extract this folder to a secure HTTPS web host (for example, GitHub Pages).
-2. Open the hosted app URL in Google Chrome on the Android phone or tablet.
-3. Allow the app to finish its first load while connected to the internet. This downloads and caches the complete Bible data for offline use.
-4. Open Chrome's menu (⋮) and choose **Install app** or **Add to Home screen**.
-5. Launch **CFMI Bible** from the device home screen. After the first successful load, the Bible reader works offline.
+## Publish the public website using GitHub Pages
+1. Create a GitHub repository, for example `cfmi-offline-bible`.
+2. Extract this ZIP and upload **all files and folders inside `CFMI_Offline_Bible`** to the repository root. Do not upload only the ZIP.
+3. Commit the files to the `main` branch.
+4. Open **Settings → Pages**.
+5. Under **Build and deployment**, choose **Deploy from a branch**.
+6. Select branch `main`, folder `/(root)`, and click **Save**.
+7. Wait for GitHub Pages to publish. Copy the HTTPS website URL shown in Settings → Pages.
+8. Share that link. Visitors can open it directly in Chrome, Safari, Firefox or another modern browser; they do not have to install the app.
 
-## Important
-- This is an installable PWA project, not a signed APK. It can be installed from Chrome on Android once hosted over HTTPS. A native APK would require a separate Android packaging and signing step.
-- The first installation/cache setup requires internet access. Once the files are cached, reading the bundled Bible does not need internet.
-- Bible text: King James Version data supplied with this project. KJV is public domain in the United States; copyright status can vary by jurisdiction.
-- Developer credit displayed in the app: Developed by Engineer Tongai Godfrey Mapiye (2026).
+## How the Bible loads
+- The KJV data is stored in this repository at `assets/kjv.json`.
+- When someone opens the website, the page fetches the Bible JSON from the same GitHub Pages website and loads it in the reader.
+- The first visit requires an internet connection to retrieve the app files and Bible database.
+- The service worker caches the app shell and Bible database for later offline visits on that same browser/device.
+- Visitors should keep the page open until the page reports **“Offline Bible files cached successfully on this device.”** Then reload once and test by turning off internet.
+- Clearing browser data or using a different phone/browser removes that device's local cache and saved personal highlights/bookmarks.
+
+## Alarm limitation
+The PWA alarm can ring and show notifications while its page is running, and it checks again when the visitor returns to the app. Browsers and mobile operating systems may suspend a website when it is closed or in the background. Therefore this browser version cannot guarantee an exact alarm when the website is fully closed. Reliable background alarms require a native Android/iOS application with the appropriate operating-system permissions.
+
+## Technical details
+- Static HTML, CSS and JavaScript. No build command, npm packages, API keys, database server or backend.
+- Relative paths support GitHub Pages repository subpaths.
+- No account or personal data is sent to a server by the app. Bookmarks, highlights, font size, theme and alarm settings are stored locally in the visitor's browser.
+- The KJV text is bundled in `assets/kjv.json`.
+- The original supplied logo is `assets/cfmi-logo.png`; it is included byte-for-byte unchanged.
+
+## Package contents
+- `index.html` — CFMI welcome screen and Bible reader page
+- `styles.css` — responsive design and sequential flame animation
+- `app.js`, `app-core.js` — service worker registration and Bible reader functionality
+- `assets/kjv.json` — complete bundled KJV Bible
+- `assets/kjv-loader.js` — loads the Bible database from GitHub Pages
+- `assets/cfmi-logo.png` — original supplied CFMI logo
+- `manifest.webmanifest` — optional home-screen installation metadata
+- `service-worker.js` — offline cache

@@ -46,3 +46,21 @@ body.light .book-grid button,body.light .chip{background:#fff5d9;color:#644711}
 .alarm-panel{display:grid;gap:10px}.alarm-help,.fine-print{font-size:.81rem;line-height:1.5;color:var(--muted);margin:0}.alarm-panel label{max-width:230px}.alarm-actions{display:flex;gap:8px;flex-wrap:wrap}.alarm-status{font-size:.83rem;color:var(--gold);margin:0}.ringing-panel{padding:13px;border:1px solid #d34b3f;background:#431714;border-radius:10px;color:#fff}.ringing-panel p{font-size:.85rem}.fine-print{font-size:.72rem}
 .reader-footer{text-align:center;color:var(--muted);font-size:.72rem;line-height:1.6;margin:26px 0 0}
 @media(min-width:650px){.reader{padding-left:28px;padding-right:28px}.verse{padding:14px 17px}.welcome{padding-top:45px}}
+
+/* Sequential flame pulse: each CFMI letter ignites after the previous one. */
+.glow-word{display:flex;justify-content:center;gap:.12em;letter-spacing:0;padding-left:0}
+.glow-word span{display:inline-block;color:#fff8ed;text-shadow:0 0 5px #fff,0 0 12px #ff5b24,0 0 25px #f02d20,0 0 42px #b51a12;transform-origin:50% 85%;animation:cfmiFlame 2.8s ease-in-out infinite}
+.glow-word span:nth-child(1){animation-delay:0s}
+.glow-word span:nth-child(2){animation-delay:.7s}
+.glow-word span:nth-child(3){animation-delay:1.4s}
+.glow-word span:nth-child(4){animation-delay:2.1s}
+@keyframes cfmiFlame{
+  0%,17%,100%{transform:translateY(0) scale(1,1);color:#fff8ed;text-shadow:0 0 5px #fff,0 0 12px #ff5b24,0 0 25px #f02d20,0 0 42px #b51a12}
+  4%{transform:translateY(-3px) scale(1.04,1.12);color:#fff7c9;text-shadow:0 0 7px #fff,0 0 16px #ffd45a,0 0 32px #ff6424,0 0 52px #ed261b}
+  8%{transform:translateY(1px) scale(.98,1.04);color:#fff;text-shadow:0 0 6px #fff,0 0 18px #ff9a32,0 0 34px #f52d20,0 0 50px #c51c14}
+  12%{transform:translateY(-1px) scale(1.02,1.08);color:#fff4d8;text-shadow:0 0 8px #fff,0 0 18px #ffdb69,0 0 35px #ff4d1f,0 0 58px #e51d18}
+}
+.startup-status{min-height:1.2em;margin:12px 0 0;color:#d9b66b;font-size:.78rem}
+.primary-btn:disabled{opacity:.55;cursor:wait}
+.top-actions{display:flex;gap:5px}
+@media(prefers-reduced-motion:reduce){.brand-logo,.glow-word span{animation:none}}
