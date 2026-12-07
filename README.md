@@ -184,3 +184,14 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - Added a Welcome chimes On/Off control. Users can disable or re-enable the sound before entering.
 - Audio is bundled locally and precached for offline use.
 - Cache version: `cfmi-offline-bible-v30`.
+
+
+## v12.6 — CFMI Scroll & Crown Welcome Page
+
+- Replaced the previous dark welcome layout with the user's supplied white-and-gold CFMI artwork featuring the ministry flame, crown, biblical scrolls, open Bible and Gospel motto.
+- The artwork is the first prominent element on the app's welcome page, before the developer credit and the OPEN THE BIBLE entry button.
+- Kept the 10-second original worship chimes and the accessible On/Off sound toggle.
+- Kept the existing Bible loading status and entry action; the button remains disabled until the Bible is ready.
+- Added responsive sizing for desktop, tablet and mobile screens.
+- The welcome artwork is bundled in the service-worker offline cache.
+- Cache version: `cfmi-offline-bible-v31`.

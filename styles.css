@@ -286,3 +286,73 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 .welcome-sound-toggle:hover{background:rgba(201,163,75,.14);border-color:#d6b65f}
 .welcome-sound-toggle[aria-pressed="false"]{color:#aaa;border-color:#7776}
 #welcomeChimes{display:none}
+
+/* v12.6 — CFMI white-and-gold scroll welcome page */
+.welcome-banner-page{
+ min-height:100svh;
+ justify-content:flex-start;
+ padding:clamp(10px,2.4vw,30px) clamp(12px,3vw,34px) 18px;
+ background:#fff;
+ color:#24170d;
+ overflow-x:hidden;
+}
+.welcome-banner-content{
+ width:min(100%,1500px);
+ gap:0;
+}
+.welcome-hero-artwork{
+ display:block;
+ width:100%;
+ height:auto;
+ max-height:calc(100svh - 190px);
+ object-fit:contain;
+ object-position:center;
+ margin:0 auto;
+ filter:drop-shadow(0 10px 24px rgba(151,101,28,.10));
+}
+.welcome-tagline{
+ color:#6f4a18;
+ font-family:Georgia,serif;
+ font-size:clamp(.92rem,1.4vw,1.12rem);
+ margin:clamp(4px,1vw,12px) auto 4px;
+}
+.welcome-developer{
+ color:#7c6a50;
+ font-size:.78rem;
+ margin:2px 0 10px;
+}
+.welcome-banner-page .welcome-sound-toggle{
+ color:#805b20;
+ background:#fffaf0;
+ border-color:#c49a4b88;
+ margin:0 0 10px;
+}
+.welcome-banner-page .welcome-sound-toggle:hover{background:#fff3d8;border-color:#b8862f}
+.welcome-enter-btn{
+ background:linear-gradient(110deg,#8e1713,#c6291f 55%,#e0a52e);
+ box-shadow:0 7px 22px rgba(155,91,16,.22);
+ padding:14px 32px;
+}
+.welcome-banner-page .startup-status{
+ color:#826b48;
+ font-size:.78rem;
+ margin:8px 0 0;
+ min-height:1.2em;
+}
+.welcome-scripture-footer{
+ color:#98733b;
+ margin:12px auto 0;
+ max-width:760px;
+}
+@media(max-width:700px){
+ .welcome-banner-page{padding:8px 8px 16px;justify-content:center}
+ .welcome-hero-artwork{max-height:none;width:100%}
+ .welcome-tagline{font-size:.9rem;margin-top:8px}
+ .welcome-developer{font-size:.72rem}
+ .welcome-enter-btn{width:min(92%,360px)}
+ .welcome-scripture-footer{font-size:.78rem;margin-top:12px}
+}
+@media(min-width:1200px){
+ .welcome-banner-page{justify-content:center}
+ .welcome-hero-artwork{max-height:calc(100svh - 205px)}
+}
