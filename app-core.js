@@ -1,9 +1,10 @@
 (() => {
 "use strict";
-const booksData=window.CFMI_KJV;
+let booksData=window.CFMI_KJV;
 if(!booksData){document.getElementById("verseList").textContent="Bible data could not be loaded. Please reload.";return;}
 const $=id=>document.getElementById(id);
-const bookNames=Object.keys(booksData);
+let bookNames=Object.keys(booksData);
+let currentTranslation="KJV";
 const KEYS={bookmarks:"cfmi.bookmarks.v2",verseHighlights:"cfmi.verseHighlights.v2",textHighlights:"cfmi.textHighlights.v2",alarm:"cfmi.dailyAlarm.v2",font:"cfmi.fontSize.v2",theme:"cfmi.theme.v2"};
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
@@ -228,5 +229,38 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm
 window.addEventListener("focus",checkAlarm);
 updateAlarmStatus();renderPlan();if(alarmTimer)clearInterval(alarmTimer);alarmTimer=setInterval(()=>{checkAlarm();renderPlan();},10000);
 
+
+// Downloadable, user-selected resources are stored in IndexedDB for offline use.
+const libraryPanel=$("libraryPanel"),resourceList=$("resourceList"),libraryStatus=$("libraryStatus");
+let libraryFilter="all";
+function resourceInstalled(id,installed){return installed.some(x=>x.id===id);}
+async function renderLibrary(){
+  const installed=await window.CFMIResources.all();resourceList.replaceChildren();
+  window.CFMIResources.catalog.filter(item=>libraryFilter==="all"||item.kind===libraryFilter).forEach(item=>{
+    const saved=resourceInstalled(item.id,installed)||item.id==="KJV",card=document.createElement("article");card.className="resource-card";
+    const info=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("p"),meta=document.createElement("small");
+    name.textContent=item.name;desc.textContent=item.description;meta.textContent=`${item.kind.toUpperCase()} · ${item.language} · ${item.source}`;info.append(name,desc,meta);
+    const actions=document.createElement("div");actions.className="resource-actions";
+    if(saved){const status=document.createElement("span");status.className="installed-label";status.textContent="✓ Installed offline";actions.append(status);
+      if(item.kind==="bible"){const use=document.createElement("button");use.className="small-btn";use.textContent="Open Bible";use.addEventListener("click",()=>activateTranslation(item.id));actions.append(use);}
+      if(item.id!=="BSB"&&item.kind!=="bible"){const remove=document.createElement("button");remove.className="small-btn";remove.textContent="Remove";remove.addEventListener("click",async()=>{await window.CFMIResources.remove(item.id);libraryStatus.textContent=`${item.name} removed from this device.`;renderLibrary();});actions.append(remove);}
+    }else if(item.kind==="bible"){
+      const install=document.createElement("button");install.className="secondary-btn";install.textContent="Download & Install";install.addEventListener("click",async()=>{install.disabled=true;try{const result=await window.CFMIResources.installBible(item.id,msg=>libraryStatus.textContent=msg);libraryStatus.textContent=`${result.name} installed: ${result.books} books available offline.`;await renderLibrary();}catch(err){libraryStatus.textContent=`Could not install ${item.name}: ${err.message} Check your connection and try again.`;install.disabled=false;}});actions.append(install);
+    }else{const planned=document.createElement("span");planned.className="planned-label";planned.textContent="Import support coming next";actions.append(planned);}
+    card.append(info,actions);resourceList.append(card);
+  });
+}
+async function activateTranslation(id){
+  const saved=id==="KJV"?{name:"King James Version",data:window.CFMI_KJV}:await window.CFMIResources.get(id);if(!saved?.data)return;
+  booksData=saved.data;bookNames=Object.keys(booksData);currentTranslation=id;currentBook=bookNames.includes(currentBook)?currentBook:bookNames[0];
+  currentChapter=chaptersFor(currentBook).includes(currentChapter)?currentChapter:"1";
+  $("translationTitle").textContent=saved.name;$("translationSubtitle").textContent=id==="KJV"?"66 Books · 31,102 verses · Available offline":"${bookNames.length} Books · Installed on this device · Offline ready";
+  setupBooks();setupChapters();renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
+}
+$("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hidden");renderLibrary().catch(err=>libraryStatus.textContent=err.message);});
+$("closeLibrary").addEventListener("click",()=>libraryPanel.classList.add("hidden"));
+document.querySelectorAll(".library-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".library-tab").forEach(x=>x.classList.toggle("active",x===tab));libraryFilter=tab.dataset.kind;renderLibrary();}));
+window.CFMIResources.all().then(items=>{const bsb=items.find(x=>x.id==="BSB");if(bsb){const opt=document.createElement("option");opt.value="BSB";opt.textContent="Berean Standard Bible";}}).catch(()=>{});
 setupBooks();setupChapters();renderCurrent();
+
 })();

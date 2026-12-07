@@ -61,3 +61,17 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - `assets/cfmi-logo.png` — original supplied CFMI logo
 - `manifest.webmanifest` — optional home-screen installation metadata
 - `service-worker.js` — offline cache
+
+## Resource Library (v1)
+- Open **Library** from the reader toolbar.
+- The original KJV remains bundled and available offline.
+- The Berean Standard Bible (BSB) can be downloaded from the Free Use Bible API and stored in the browser's IndexedDB. Once installed, select **Open Bible** to read it offline on that device.
+- Downloading a translation requires an internet connection. Keep the page open until the library reports that installation succeeded.
+- Installed translations are stored separately from the service-worker app cache, so large Bible datasets do not need to be loaded into memory on every visit.
+- Commentary, dictionary and cross-reference entries are currently catalogue placeholders. Their installation/import workflows are the next development phase; they are not yet downloadable from this release.
+- Resource licences remain specific to each translation or work. Check the linked licence before copying or redistributing any resource. The app does not claim that every resource is public domain.
+
+## Resource Library v1 implementation notes
+- `assets/resource-manager.js` manages the resource catalogue and IndexedDB storage.
+- `app-core.js` renders the library, installs the BSB and switches between the bundled KJV and installed BSB.
+- `service-worker.js` caches the resource manager code; downloaded Bible content is persisted in IndexedDB.
