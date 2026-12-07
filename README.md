@@ -52,3 +52,9 @@ Project Gutenberg records describe their public-domain status in the United Stat
 - IndexedDB database: `cfmi-bible-resources`, schema version 5.
 - Service worker cache: `cfmi-offline-bible-v9`.
 - Files are plain HTML, CSS and JavaScript for GitHub Pages.
+
+## v8.2 eBook installation reliability
+- Bounded eBook source attempts with per-source timeouts and a CORS fallback route.
+- Added IndexedDB save timeout and explicit error reporting.
+- Download buttons always recover to a retry state after failures.
+- Updated script cache-busting and service-worker cache to v13 so clients fetch the corrected code.

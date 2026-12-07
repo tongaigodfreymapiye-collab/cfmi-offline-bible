@@ -65,27 +65,51 @@
     onProgress(`${item.name} installed: ${Object.keys(data).length} books available offline.`);return {id:item.id,name:item.name,books:Object.keys(data).length};
   }
   async function installEbook(itemId,onProgress=()=>{}){
-    const item=CATALOG.find(x=>x.id===itemId&&x.kind==='ebook');if(!item)throw new Error('Unknown eBook.');
+    const item=CATALOG.find(x=>x.id===itemId&&x.kind==='ebook');
+    if(!item)throw new Error('Unknown eBook.');
     const id=(String(item.id).match(/(\d+)/)||[])[1];
-    const urls=[item.downloadUrl,...(id?[`https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf-8`,`https://www.gutenberg.org/files/${id}/${id}-0.txt`,`https://www.gutenberg.org/ebooks/${id}.txt.utf-8`]:[])].filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i);
+    if(!id)throw new Error('The book source identifier is missing.');
+    const direct=[
+      `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf-8`, 
+      `https://www.gutenberg.org/files/${id}/${id}-0.txt`,
+      `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`
+    ];
+    // Gutenberg's web cache can reject browser CORS requests. The text proxy is a fallback only.
+    const urls=[...new Set([item.downloadUrl,...direct,`https://r.jina.ai/http://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf-8`].filter(Boolean))];
     let text='',lastError='No download URL is available.';
     for(let i=0;i<urls.length;i++){
-      const url=urls[i];onProgress(`Downloading ${item.name} (source ${i+1} of ${urls.length})…`);
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+      const url=urls[i];
+      onProgress(`Connecting to book source (${i+1}/${urls.length})…`);
+      const controller=new AbortController();
+      const timeoutMs=i===urls.length-1?30000:18000;
+      const timer=setTimeout(()=>controller.abort(),timeoutMs);
       try{
         const response=await fetch(url,{mode:'cors',cache:'no-store',signal:controller.signal,headers:{'Accept':'text/plain,text/*;q=0.9,*/*;q=0.5'}});
-        if(!response.ok)throw new Error(`HTTP ${response.status}`);
+        if(!response.ok)throw new Error(`Source returned HTTP ${response.status}`);
+        onProgress('Receiving book text…');
         const body=await response.text();
-        if(body.length<1500||/^\s*<!doctype html|^\s*<html/i.test(body))throw new Error('The server did not return the plain-text book file.');
-        text=body;break;
-      }catch(error){lastError=error.name==='AbortError'?'The download timed out after 45 seconds.':error.message||'Network error';}
+        const cleaned=body.replace(/^\uFEFF/,'').trim();
+        if(cleaned.length<1200||/^\s*<!doctype html|^\s*<html/i.test(cleaned))throw new Error('The source did not return readable book text.');
+        text=cleaned;break;
+      }catch(error){lastError=error.name==='AbortError'?`Source timed out after ${Math.round(timeoutMs/1000)} seconds.`:(error.message||'Network or browser CORS error.');}
       finally{clearTimeout(timer);}
     }
-    if(!text)throw new Error(`Could not download this book. ${lastError} Check your internet connection, then retry.`);
-    onProgress('Saving the book to this device…');
+    if(!text)throw new Error(`Download failed: ${lastError} Check your connection and retry. If this continues, the source may be blocking browser downloads.`);
+    onProgress('Saving book for offline reading…');
     const record={id:item.id,title:item.name,author:item.description.split(' · ')[0],format:'txt',text,source:item.source,sourceUrl:item.sourceUrl,licenseUrl:item.licenseUrl,downloadedAt:new Date().toISOString(),bytes:new Blob([text]).size};
-    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Could not save the book to local storage.'));});
-    onProgress(`${item.name} saved for offline reading.`);return record;
+    const db=await openDB();
+    await new Promise((resolve,reject)=>{
+      let settled=false;const finish=(fn,value)=>{if(settled)return;settled=true;clearTimeout(watchdog);fn(value);};
+      const watchdog=setTimeout(()=>{try{db.close();}catch(_){}finish(reject,new Error('Saving timed out. Check browser storage permissions and available space.'));},20000);
+      let tx;
+      try{tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);}
+      catch(error){finish(reject,error);return;}
+      tx.oncomplete=()=>finish(resolve);
+      tx.onerror=()=>finish(reject,tx.error||new Error('Could not save the book.'));
+      tx.onabort=()=>finish(reject,tx.error||new Error('Saving was cancelled by browser storage.'));
+    });
+    onProgress(`${item.name} saved for offline reading.`);
+    return record;
   }
   async function importEbook(file){
     const ext=(file.name.split('.').pop()||'').toLowerCase();if(!['txt','html','htm','pdf','epub'].includes(ext))throw new Error('Supported formats: TXT, HTML, PDF and EPUB.');
