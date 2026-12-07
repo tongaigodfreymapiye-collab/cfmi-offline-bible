@@ -311,11 +311,22 @@ async function activateTranslation(id){
   setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
 }
 $("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hidden");renderLibrary().catch(err=>libraryStatus.textContent=err.message);});
+const openProjectorPanel=()=>{
+  const panel=$("projectorPanel");
+  if(!panel)return;
+  panel.classList.remove("hidden");
+  const lib=$("libraryPanel");if(lib)lib.classList.add("hidden");
+  document.querySelectorAll(".side-link").forEach(item=>item.classList.toggle("active",item.dataset.target==="projectorPanel"));
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+};
+const projectorQuickBtn=$("projectorQuickBtn");
+if(projectorQuickBtn)projectorQuickBtn.addEventListener("click",openProjectorPanel);
+
 // Sidebar navigation uses the existing sections and resource-library filters.
 document.querySelectorAll('.side-link').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('.side-link').forEach(item=>item.classList.toggle('active',item===button));
   const target=button.dataset.target;
-  if(target){const section=$(target);if(section){if(target==='projectorPanel'){section.classList.remove('hidden');const library=$('libraryPanel');if(library)library.classList.add('hidden');}if(section.tagName==='DETAILS')section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+  if(target){if(target==='projectorPanel'){openProjectorPanel();return;}const section=$(target);if(section){if(section.tagName==='DETAILS')section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}return;}
   if(button.dataset.action==='library'){
     const kind=button.dataset.kind||'all';libraryPanel.classList.remove('hidden');
     document.querySelectorAll('.library-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.kind===kind));
