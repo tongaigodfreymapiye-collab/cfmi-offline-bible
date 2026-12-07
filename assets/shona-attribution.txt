@@ -1,0 +1,14 @@
+Biblica® Open Shona Contemporary Bible™ (BDRSC)
+Biblica® Bhaibheri Dzvene Rakasununguka MuChiShona Chanhasi™
+Copyright © 2005, 2018 by Biblica, Inc.
+
+Original work available for free at www.biblica.com and www.open.bible.
+Source text package: thiagobodruk/bible, json/sn_bdrsc.json
+https://github.com/thiagobodruk/bible
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The translation text is redistributed under CC BY-SA 4.0. Keep this attribution and license notice with redistributed copies. The Biblica® trademark must remain intact when redistributing the unmodified work. If the text is modified, follow the source license's requirements, remove the Biblica® trademark from the modified derivative, describe the changes, and distribute the derivative under CC BY-SA 4.0.
+
+This application converts the source JSON book/chapter/verse structure into its internal projector data structure; the Scripture wording is not intentionally edited.

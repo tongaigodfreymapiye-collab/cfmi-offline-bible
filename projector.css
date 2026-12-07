@@ -48,3 +48,15 @@ body.preview #liveFullscreen{display:none!important}
 body.preview #brandLogo{display:block!important;width:clamp(72px,14vw,150px);max-width:24vw;max-height:18vh;top:2%;right:2%}
 #brand,#footer{display:none!important}
 :fullscreen #brandLogo,:-webkit-full-screen #brandLogo{display:block!important}
+
+/* v12.2 pre-service banners: full-bleed stage and legible countdown */
+body.banner-mode #stage{background:#000}
+body.banner-mode #slideScene{position:absolute;inset:0;width:100%;height:100%;padding:0!important;margin:0!important;gap:0!important;overflow:hidden}
+body.banner-mode #slideImage{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important}
+body.banner-mode #slideText{display:none!important}
+#bannerCountdown{position:absolute;top:3.2%;right:3.2%;z-index:20;display:flex;flex-direction:column;align-items:center;gap:4px;padding:13px 24px 15px;border:1px solid rgba(255,215,120,.85);border-radius:13px;background:linear-gradient(135deg,rgba(18,9,7,.9),rgba(70,13,9,.84));box-shadow:0 6px 26px #0009,0 0 22px #d99a2d55;color:#fff;text-align:center;min-width:170px}
+#bannerCountdown[hidden]{display:none!important}
+#bannerCountdownLabel{font-size:clamp(10px,1vw,17px);font-weight:700;letter-spacing:.18em;color:#ffe4a3}
+#bannerCountdownValue{font-size:clamp(28px,3.2vw,58px);line-height:1;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px #000}
+body.preview #bannerCountdown{display:none!important}
+:fullscreen #liveFullscreen,:-webkit-full-screen #liveFullscreen{display:none!important}

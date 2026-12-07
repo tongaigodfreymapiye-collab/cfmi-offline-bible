@@ -128,3 +128,29 @@ The first WEBU download requires an internet connection. Once downloaded success
 - Added service-worker cache version v25.
 
 Translation source: https://github.com/midvash/bible-data (English ASV, WEB, DRA, Geneva 1599; source repository lists the translations and their licensing status). Check the upstream metadata and terms before redistributing any translation updates.
+
+
+## v12.1 Shona projector translation
+
+- Added Shona Contemporary Bible 2017 (BDRSC) to the independent Live Projector translation selector.
+- First selection downloads the complete 66-book JSON translation from the `thiagobodruk/bible` repository, with jsDelivr and GitHub Raw fallbacks.
+- The translation is cached in IndexedDB and remains available offline on that browser/device after the first successful download.
+- Verse data is normalized to the application's existing English book/chapter/verse structure, preserving the existing English book selectors and reference labels.
+- Source text: Biblica® Open Shona Contemporary Bible™ (BDRSC), copyright © 2005, 2018 Biblica, Inc. Licensed CC BY-SA 4.0. Original work available at https://www.biblica.com and https://open.bible. Keep the required attribution and ShareAlike terms when redistributing.
+- Data packaging reference: https://github.com/thiagobodruk/bible (file `json/sn_bdrsc.json`).
+
+- Full Shona redistribution notice is included at `assets/shona-attribution.txt` and precached by the service worker.
+
+
+## v12.2 — Pre-Service Presentation Edition
+
+- Added 12 offline pre-service banners: two supplied CFMI ministry banners, two generated mountain landscapes, three generated sunset/ocean backgrounds, and five custom illustrated Amazon bird backgrounds.
+- Banner cards support preview-only display and a separate Set banner LIVE action.
+- Setting a banner live starts a fresh two-minute countdown on the live projector. The countdown reaches 00:00, briefly displays SERVICE STARTING, then clears.
+- The projector banner view is full-bleed (16:9 cover) and supports the existing projector Full screen control. Scenic banners show the bundled CFMI logo overlay; the two supplied CFMI banners suppress the extra overlay because their branding is already embedded.
+- Banner images and bird SVGs are included in the service-worker offline cache.
+- Removed WEBU from the selectable list because its former download integration was not reliably validated. The selector now offers KJV (bundled offline), ASV, WEB, DRA, Geneva 1599 (Midvash open dataset), and Shona Contemporary Bible 2017 (first download, then local cache).
+- Fixed the Shona data URL to the source repository's `json/sn_bdrsc.json` path.
+- Cache version: `cfmi-offline-bible-v27`.
+
+The five Amazon bird banners are original vector illustrations, designed for offline use; they depict a scarlet macaw, toucan, harpy eagle, hummingbird, and resplendent quetzal.
