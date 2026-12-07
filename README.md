@@ -70,7 +70,7 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - Installed commentary metadata and chapters are stored locally on the device. Removing a commentary deletes its metadata and downloaded chapter records.
 - Commentary coverage varies. A resource may not contain all 66 books; the Library displays the provider's coverage counts. A commentary is not labelled complete unless the source data supports that claim.
 - Downloading resources requires an internet connection and device storage. Keep the page open until installation finishes. A failed/incomplete download can be retried while online.
-- Dictionaries and cross-reference dataset installation are still future work; their catalogue entries are not yet installable in this release.
+- Easton’s Bible Dictionary and Smith’s Bible Dictionary can be downloaded as JSONL, converted to searchable records, and stored in IndexedDB for offline use. The NEUU dataset is CC BY 4.0; preserve attribution. The historical dictionary texts are public domain.
 - Resource licences remain specific to each translation or work. The app links to the provider's licence information; check those terms before copying or redistributing material. Free access to an API does not itself grant redistribution rights.
 
 ## Resource Library v2 implementation notes
@@ -80,7 +80,7 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - Commentary API reference: https://bible.helloao.org/docs/reference/commentaries/
 
 
-## Resource Library v3
+## Resource Library v4 — installer and offline fixes
 
 - Bible translations and commentary chapters download from the Free Use Bible API and are stored in IndexedDB for offline use.
 - The commentary installer uses the API's documented `available_commentaries`, commentary-books, and chapter endpoints. It supports partial progress and retries the regular chapter endpoint if a simplified chapter is unavailable.
@@ -91,3 +91,8 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 
 ### Publishing update
 Upload the contents of this folder to the existing GitHub Pages repository, replacing the older files. Then hard-refresh the site (Ctrl+F5). Existing IndexedDB resources are retained unless the browser's site data is cleared.
+
+- Fixed stale service-worker caching by advancing the offline cache to v8 and versioning the resource-manager and reader scripts. This addresses mixed cached script versions that could leave `CFMIResources.installCommentary` undefined.
+- Commentary installs resume by skipping chapters already saved in IndexedDB; incomplete resources are not displayed as fully installed.
+- Easton and Smith dictionaries now have direct JSONL download/install actions and offline dictionary search.
+- Dictionary source: NEUU Bible Dictionary Dataset / JWBickel BibleDictionaries. Dataset attribution: CC BY 4.0; historical dictionary text is public domain.
