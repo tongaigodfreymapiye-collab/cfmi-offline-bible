@@ -78,3 +78,16 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - `app-core.js` renders the library and current-chapter commentary reader, and switches between the bundled KJV and installed BSB.
 - `service-worker.js` caches the application shell and resource-manager code. Downloaded Bible/commentary content is persisted separately in IndexedDB.
 - Commentary API reference: https://bible.helloao.org/docs/reference/commentaries/
+
+
+## Resource Library v3
+
+- Bible translations and commentary chapters download from the Free Use Bible API and are stored in IndexedDB for offline use.
+- The commentary installer uses the API's documented `available_commentaries`, commentary-books, and chapter endpoints. It supports partial progress and retries the regular chapter endpoint if a simplified chapter is unavailable.
+- Treasury of Scripture Knowledge is available as the `tsk` commentary. Open Cross References is a separate downloadable dataset.
+- STEPBible Brief Lexicons can be installed from the API lexicon dataset. The dataset contains the lexicon index; individual Strong's entries are fetched on demand when online unless separately cached by a future update.
+- Easton's and Smith's dictionaries can be installed using **Import dictionary JSON**. Use `assets/dictionary-import-template.json` as the required format. This release does not claim that those two works are fetched automatically from CCEL; the source pages provide downloadable editions, but a verified JSON conversion is required before importing.
+- Resource licences differ. Preserve attribution and comply with each source's licence, especially CC BY 4.0 datasets.
+
+### Publishing update
+Upload the contents of this folder to the existing GitHub Pages repository, replacing the older files. Then hard-refresh the site (Ctrl+F5). Existing IndexedDB resources are retained unless the browser's site data is cleared.

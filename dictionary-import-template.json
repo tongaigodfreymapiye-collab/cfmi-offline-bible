@@ -1,0 +1,15 @@
+{
+  "name": "Example Bible Dictionary",
+  "author": "Author name",
+  "source": "Source URL or publication",
+  "license": "Public domain or licence details",
+  "entries": [
+    {
+      "term": "Abraham",
+      "definition": "Example definition text.",
+      "references": [
+        "Genesis 12:1"
+      ]
+    }
+  ]
+}
