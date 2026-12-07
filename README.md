@@ -154,3 +154,23 @@ Translation source: https://github.com/midvash/bible-data (English ASV, WEB, DRA
 - Cache version: `cfmi-offline-bible-v27`.
 
 The five Amazon bird banners are original vector illustrations, designed for offline use; they depict a scarlet macaw, toucan, harpy eagle, hummingbird, and resplendent quetzal.
+
+
+## v12.3 — Photographic Amazon Bird Banners
+
+- Removed all five cartoon/vector bird banner assets from the pre-service gallery.
+- Replaced them with photorealistic bird backgrounds: scarlet macaw, toucan, harpy eagle, hummingbird, and the user's supplied resplendent quetzal photograph.
+- Kept the five bird cards, selection/preview/live controls, two-minute countdown, full-screen live display, and other seven banners unchanged.
+- Bird assets are local JPEGs and included in the offline service-worker cache.
+- Cache version: `cfmi-offline-bible-v28`.
+
+Attributions for the supplied wildlife photograph used as the quetzal banner: provided by the user. Other photorealistic bird assets were created for this projector release.
+
+
+## v12.4 — Scripture Background Photo Gallery
+
+- Added all 12 pre-service banner images to the Scripture backgrounds selector: two CFMI banners, two mountain landscapes, three ocean/sunset backgrounds, and five photographic bird backgrounds.
+- Selecting an image previews it behind the verse scene. The existing background darkness control and Scripture text/reference colour controls remain available for readability.
+- Use the existing GO LIVE / project verse action to publish the chosen background together with the Scripture.
+- The images are bundled locally and remain available offline.
+- Service-worker cache: `cfmi-offline-bible-v29`.

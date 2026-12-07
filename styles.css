@@ -275,3 +275,8 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 .pre-service-controls button:disabled{opacity:.42;cursor:not-allowed}
 @media(max-width:900px){.pre-service-banner-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.pre-service-banner-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pre-service-heading{flex-direction:column}}
+
+/* v12.4 — pre-service images are also Scripture background presets */
+.scripture-photo-gallery .background-preset{min-height:66px}
+.scripture-photo-gallery .background-preset>span:last-child{font-size:12px;line-height:1.25}
+.scripture-photo-gallery .background-thumb{width:88px;height:54px;flex-basis:88px;background-size:cover;background-position:center;border:1px solid #ffffff22}
