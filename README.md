@@ -1,4 +1,4 @@
-# CFMI Offline Bible — v5 Expanded Library
+# CFMI Offline Bible — v11.9 Presenter Edition
 
 A static, GitHub Pages-compatible Bible reader with locally stored study resources.
 
@@ -104,3 +104,14 @@ Project Gutenberg records describe their public-domain status in the United Stat
 ## v11.8 — Independent Bible book and chapter selection for projection
 
 The Live Projector Scripture Projection panel now includes its own Bible book and chapter selectors. The projector controller reads directly from the bundled offline KJV data, so presenters can choose any of the 66 books, select a chapter and verse, preview it, and send it live without first opening the Bible Reader. The whole-chapter projection action also uses the projector's own book and chapter selection. The service-worker cache was incremented so deployed clients receive the updated controller and interface.
+
+
+## Bible translation selector (v11.9)
+
+The Live Projector includes an independent translation selector:
+- King James Version (KJV): bundled locally and available offline.
+- World English Bible Updated (WEBU): downloaded on first selection and saved in IndexedDB for subsequent offline use.
+
+WEBU text is sourced from the `ringletech/webu-open-bible` dataset, derived from eBible.org and distributed as public-domain CC0 text. Attribution: "Text sourced from the World English Bible Updated (WEBU), maintained by eBible.org." See https://github.com/ringletech/webu-open-bible and https://ebible.org/find/details.php?id=engwebu.
+
+The first WEBU download requires an internet connection. Once downloaded successfully, it is retained on that browser/device. The Bible Reader's default KJV dataset remains unchanged.

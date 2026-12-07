@@ -29,3 +29,16 @@ body.preview .scene{padding:10vh 6vw}
 #brandLogo{max-width:22vw;max-height:22vh}
 #broadcastOverlay{z-index:8}
 body.preview #liveFullscreen{display:none!important}
+
+/* v11.9: clean congregation-facing output */
+#brand,#brandLogo,#footer{display:none!important}
+#liveFullscreen{opacity:0;transition:opacity .2s ease,transform .2s ease;transform:translateY(3px);border-color:#ffffff30;background:#08080888}
+#stage:hover #liveFullscreen,#liveFullscreen:focus-visible{opacity:.85;transform:translateY(0)}
+:fullscreen #liveFullscreen,:fullscreen #brand,:fullscreen #brandLogo,:fullscreen #footer{display:none!important}
+:-webkit-full-screen #liveFullscreen{display:none!important}
+#mediaVideo::-webkit-media-controls{display:none!important}
+#mediaVideo{pointer-events:none}
+.projector-bible-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.projector-bible-picker label:first-child{grid-column:1/-1}
+#projectorVersionSelect{width:100%}
+@media(max-width:720px){.projector-bible-picker{grid-template-columns:1fr}.projector-bible-picker label:first-child{grid-column:auto}}
