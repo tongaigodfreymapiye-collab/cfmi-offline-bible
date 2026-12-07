@@ -315,7 +315,7 @@ $("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hid
 document.querySelectorAll('.side-link').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('.side-link').forEach(item=>item.classList.toggle('active',item===button));
   const target=button.dataset.target;
-  if(target){const section=$(target);if(section){if(section.tagName==='DETAILS')section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}return;}
+  if(target){const section=$(target);if(section){if(target==='projectorPanel'){section.classList.remove('hidden');const library=$('libraryPanel');if(library)library.classList.add('hidden');}if(section.tagName==='DETAILS')section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}return;}
   if(button.dataset.action==='library'){
     const kind=button.dataset.kind||'all';libraryPanel.classList.remove('hidden');
     document.querySelectorAll('.library-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.kind===kind));
