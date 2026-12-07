@@ -48,13 +48,16 @@
     translationCatalog=(raw.translations||[]).filter(t=>{
       const full=Number(t.numberOfBooks||0)===66;
       const license=t.license||{};
-      return full&&(license.publicDomain===true || (license.commercialUse==='allowed'&&license.derivatives==='allowed'));
-    }).map(t=>({id:t.id,name:t.name||t.englishName||t.id,kind:'bible',language:t.languageEnglishName||t.languageName||t.language||'Unknown language',description:`${t.numberOfBooks||66} books · ${t.totalNumberOfChapters||'—'} chapters · ${t.license?.publicDomain?'Public domain':'Open licence; see terms'}`,endpoint:`${API}/${encodeURIComponent(t.id)}/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/translations/',licenseUrl:t.licenseUrl||null,license:t.license||{},licenseNotice:t.licenseNotice||'',coverage:t}));
+      const languageCode=String(t.language||'').trim().toLowerCase();
+      const languageName=String(t.languageEnglishName||t.languageName||'').trim().toLowerCase();
+      const language=languageCode==='eng'||languageCode==='en'||languageName==='english'?'English':(languageCode==='sna'||languageName==='shona'?'Shona':null);
+      return full&&language&&(license.publicDomain===true || (license.commercialUse==='allowed'&&license.derivatives==='allowed'));
+    }).map(t=>{const code=String(t.language||'').trim().toLowerCase();const label=code==='sna'||String(t.languageEnglishName||t.languageName||'').trim().toLowerCase()==='shona'?'Shona':'English';return {id:t.id,name:t.name||t.englishName||t.id,kind:'bible',language:label,description:`${t.numberOfBooks||66} books · ${t.totalNumberOfChapters||'—'} chapters · ${t.license?.publicDomain?'Public domain':'Open licence; see terms'}`,endpoint:`${API}/${encodeURIComponent(t.id)}/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/translations/',licenseUrl:t.licenseUrl||null,license:t.license||{},licenseNotice:t.licenseNotice||'',coverage:t};});
     return translationCatalog;
   }
   async function installBible(id,onProgress=()=>{}){
     const item=CATALOG.find(x=>x.id===id&&x.kind==='bible') || (await getAvailableTranslations()).find(x=>x.id===id);
-    if(!item)throw new Error('This translation is not in the verified full-English open-licence catalogue.');
+    if(!item)throw new Error('This translation is not in the verified full English/Shona open-licence catalogue.');
     onProgress(`Downloading ${item.name}…`);const raw=await fetchJSON(item.endpoint||`${API}/${encodeURIComponent(id)}/complete.json`);
     onProgress('Preparing the complete translation for offline reading…');const data=normalizeComplete(raw);
     const translation=raw.translation||{};

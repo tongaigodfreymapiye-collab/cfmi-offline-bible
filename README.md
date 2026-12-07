@@ -5,7 +5,7 @@ A static, GitHub Pages-compatible Bible reader with locally stored study resourc
 ## Included
 - Existing KJV reader, CFMI reading plan, bookmarks, highlights, theme and font controls.
 - Resource manager backed by IndexedDB.
-- Dynamic discovery of complete 66-book translations across languages whose API metadata explicitly indicates public-domain status or permits derivatives and commercial use. Each translation's own licence notice/link is retained.
+- Dynamic discovery of complete 66-book English and Shona translations whose API metadata explicitly indicates public-domain status or permits derivatives and commercial use. Each translation's own licence notice/link is retained.
 - Complete translation downloads and offline switching (only translations with all 66 canonical books are accepted by the current normalizer).
 - Existing commentary, dictionary, cross-reference and STEP lexicon installation modules.
 - Theological eBook catalogue from Project Gutenberg: Bunyan, Augustine, Calvin, Luther, Thomas à Kempis and Alexander Maclaren.
@@ -26,7 +26,7 @@ A static, GitHub Pages-compatible Bible reader with locally stored study resourc
 5. Use the Translation selector above the book/chapter controls to switch between installed Bibles.
 6. After installation, the downloaded translation is read from IndexedDB without a network connection.
 
-The catalogue filters to complete 66-book translations whose API metadata marks them public domain or permits derivatives and commercial use. It can include multiple languages; the reader respects the translation text direction. A translation is still subject to its own terms; the app preserves its licence URL and notice. The 66-book requirement means translations with a different canon are not currently installed by this pathway.
+The catalogue filters to complete 66-book English and Shona translations whose API metadata marks them public domain or permits derivatives and commercial use. Other languages remain excluded; the reader respects the translation text direction. A translation is still subject to its own terms; the app preserves its licence URL and notice. The 66-book requirement means translations with a different canon are not currently installed by this pathway.
 
 ## Use the theological bookshelf
 1. Open Library → Theological Books.
