@@ -89,3 +89,13 @@ Project Gutenberg records describe their public-domain status in the United Stat
 - Two displays: open the separate Preview Screen and Live Screen; place Preview on display 1 and Live on display 2. Use Detect displays when the browser supports the Window Management API; otherwise drag each popup manually.
 - Three displays: place Preview on display 1, Live on display 2, and move this main CFMI Bible Preparation & Controls browser window to display 3 manually.
 - Full-screen must be activated by clicking the Full screen button inside the Live Screen window. Browsers do not permit a background tab or another window to grant fullscreen without a direct click in that window.
+
+
+## v11.7 – Scripture preview and background customisation
+
+- Fixed selected-verse preview by resolving the selected verse directly from the open Bible chapter and sending it to the embedded preview with a same-origin message (with BroadcastChannel support retained).
+- Added four bundled, offline church/landscape backgrounds: cross at sunrise, mountain dawn, peaceful ocean, and forest light.
+- Added solid colour presets and a custom solid-colour picker.
+- Added separate verse-text and Scripture-reference colour controls, plus an optional text shadow.
+- Background and text-style changes update preview first; GO LIVE publishes the pending visual settings to the live projector.
+- Updated the service-worker cache version and precached the new background assets.
