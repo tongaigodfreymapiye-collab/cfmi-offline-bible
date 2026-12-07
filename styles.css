@@ -236,3 +236,5 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 
 /* Bible verse selection for projector workflow */
 .verse{cursor:pointer;transition:border-color .15s,background .15s}.verse.projection-selected{border-color:#d6ad4d;box-shadow:inset 3px 0 #d6ad4d;background:rgba(214,173,77,.09)}.verse:focus-visible{outline:2px solid #d6ad4d;outline-offset:2px}.projection-selection-label{color:#e5c16c;font-weight:700}
+
+.display-setup-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.display-picker-label{min-width:190px;flex:1}.display-picker-label select{width:100%}.display-setup-actions button{white-space:nowrap}@media(max-width:700px){.display-setup-actions{align-items:stretch}.display-picker-label{min-width:100%}}
