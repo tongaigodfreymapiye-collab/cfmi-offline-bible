@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=7"><title>CFMI – Offline Bible</title>
+<link rel="stylesheet" href="./styles.css?v=8"><title>CFMI – Offline Bible Study Desk</title>
 </head>
 <body>
 <main>
@@ -32,7 +32,24 @@
    <button id="homeBtn" class="icon-btn" aria-label="Home">⌂</button>
   </div>
  </header>
- <div class="reader-heading"><p class="eyebrow">THE HOLY BIBLE</p><h2 id="translationTitle">King James Version</h2><p class="muted" id="translationSubtitle">66 Books · 31,102 verses · Available offline</p></div>
+ <aside class="study-sidebar" aria-label="Main navigation">
+  <div class="sidebar-label">WORKSPACE</div>
+  <button class="side-link active" data-target="bibleWorkspace"><span>▤</span> Bible Reader</button>
+  <button class="side-link" data-action="library" data-kind="all"><span>▦</span> Resource Library</button>
+  <div class="sidebar-label">STUDY RESOURCES</div>
+  <button class="side-link" data-action="library" data-kind="commentary"><span>📚</span> Commentaries</button>
+  <button class="side-link" data-action="library" data-kind="dictionary"><span>⌕</span> Dictionaries</button>
+  <button class="side-link" data-action="library" data-kind="cross-reference"><span>↗</span> Cross-references</button>
+  <button class="side-link" data-action="library" data-kind="ebook"><span>▣</span> Theological Books</button>
+  <div class="sidebar-label">MY STUDY</div>
+  <button class="side-link" data-target="bookmarkPanel"><span>☆</span> Bookmarks</button>
+  <button class="side-link" data-target="highlightPanel"><span>✦</span> Highlights</button>
+  <button class="side-link" data-target="readingPlanPanel"><span>☷</span> Reading Plan</button>
+  <button class="side-link" data-target="alarmPanel"><span>◷</span> Reading Alarm</button>
+  <div class="sidebar-note"><span class="sidebar-status-dot"></span><div><strong>Offline study</strong><small>Resources stored on this device</small></div></div>
+ </aside>
+ <div class="workspace-main">
+ <div class="reader-heading" id="bibleWorkspace"><p class="eyebrow">THE HOLY BIBLE</p><h2 id="translationTitle">King James Version</h2><p class="muted" id="translationSubtitle">66 Books · 31,102 verses · Available offline</p></div>
  <section id="libraryPanel" class="library-panel hidden" aria-label="Bible resource library"><div class="panel-heading"><div><strong>CFMI Resource Library</strong><p class="muted">Free resources · Download once · Study offline</p></div><button id="closeLibrary" class="quiet-btn">Close ✕</button></div><div class="library-tabs"><button class="library-tab active" data-kind="all">All</button><button class="library-tab" data-kind="bible">Bibles</button><button class="library-tab" data-kind="commentary">Commentaries</button><button class="library-tab" data-kind="dictionary">Dictionaries</button><button class="library-tab" data-kind="cross-reference">References</button><button class="library-tab" data-kind="ebook">Theological Books</button></div><div class="ebook-tools"><label class="ebook-import-label">Import your own book (EPUB, PDF, TXT, HTML)<input id="ebookImport" type="file" accept=".epub,.pdf,.txt,.html,.htm,application/epub+zip,application/pdf,text/plain,text/html"></label><span id="ebookCount" class="muted"></span></div><div id="resourceList" class="resource-list"></div><p id="libraryStatus" class="library-status" aria-live="polite">Select a resource to see its installation options.</p><p class="fine-print">Commentaries, cross-references, Easton’s Dictionary and Smith’s Dictionary can be downloaded for offline use. Downloads are stored on this device after installation. Resources are free to access through this library. Each resource retains its own copyright and licence conditions. Check the licence before copying or redistributing downloaded material.</p></section>
  <div class="controls"><label>Translation<select id="translationSelect" aria-label="Choose Bible translation"><option value="KJV">King James Version</option></select></label><label>Book<select id="bookSelect" aria-label="Choose Bible book"></select></label><label>Chapter<select id="chapterSelect" aria-label="Choose chapter"></select></label></div>
  <div class="tools"><input id="searchInput" type="search" placeholder="Search words or phrases…" aria-label="Search Bible"><button id="searchBtn" class="secondary-btn">Search</button><button id="contentsBtn" class="secondary-btn">Books</button></div>
@@ -44,16 +61,16 @@
  <details class="study-panel commentary-study" id="commentaryStudyPanel" open><summary>📚 Bible Commentary <span class="count">Study notes</span></summary><div class="panel-body"><label>Installed commentary<select id="commentarySelect" aria-label="Choose installed commentary"><option value="">No commentary installed</option></select></label><button id="loadCommentary" class="secondary-btn" type="button">Show commentary for this chapter</button><p id="commentaryStatus" class="library-status" aria-live="polite">Install a commentary from Library to study the current chapter.</p><div id="commentaryOutput" class="commentary-output"></div></div></details>
  <nav class="chapter-nav"><button id="prevChapter" class="secondary-btn">← Previous</button><span id="chapterLabel"></span><button id="nextChapter" class="secondary-btn">Next →</button></nav>
  <section class="study-panels">
-  <details class="study-panel" open><summary>★ Bookmarks <span id="bookmarkCount" class="count">0</span></summary><div class="panel-body"><button id="saveChapter" class="secondary-btn">☆ Bookmark this chapter</button><div id="bookmarkList" class="chip-list"></div></div></details>
-  <details class="study-panel"><summary>✦ My highlighted verses <span id="highlightCount" class="count">0</span></summary><div class="panel-body"><div id="highlightList" class="chip-list"></div></div></details>
-  <details class="study-panel" open><summary>📖 CFMI reading plan <span class="count">38 / 66</span></summary><div class="panel-body plan-panel">
+  <details class="study-panel" id="bookmarkPanel" open><summary>★ Bookmarks <span id="bookmarkCount" class="count">0</span></summary><div class="panel-body"><button id="saveChapter" class="secondary-btn">☆ Bookmark this chapter</button><div id="bookmarkList" class="chip-list"></div></div></details>
+  <details class="study-panel" id="highlightPanel"><summary>✦ My highlighted verses <span id="highlightCount" class="count">0</span></summary><div class="panel-body"><div id="highlightList" class="chip-list"></div></div></details>
+  <details class="study-panel" id="readingPlanPanel" open><summary>📖 CFMI reading plan <span class="count">38 / 66</span></summary><div class="panel-body plan-panel">
    <p class="plan-intro">The official CFMI 66-book order · One chapter Monday to Saturday · Sundays are rest days.</p>
    <div class="plan-today"><span id="planDateLabel">Scheduled reading</span><strong id="planReadingLabel">Numbers 14</strong><small id="planBookLabel">Book 38 of 66</small></div>
    <button id="openPlanReading" class="secondary-btn">Open scheduled chapter</button>
    <p class="plan-next" id="planNextLabel" aria-live="polite"></p>
    <details class="plan-order"><summary>View all 66 books in CFMI order</summary><ol id="planBookList"></ol></details>
   </div></details>
-  <details class="study-panel"><summary>⏰ Bible reading alarm</summary><div class="panel-body alarm-panel">
+  <details class="study-panel" id="alarmPanel"><summary>⏰ Bible reading alarm</summary><div class="panel-body alarm-panel">
    <p class="alarm-help">Set a daily reminder for the chapter scheduled by the CFMI reading plan. Sundays are rest days and will not trigger a reading reminder. Keep this app open for the alarm to ring reliably.</p>
    <label>Reading time<input id="alarmTime" type="time" value="07:00"></label>
    <div class="alarm-actions"><button id="enableAlarm" class="primary-btn compact">Save daily alarm</button><button id="disableAlarm" class="secondary-btn">Turn off</button></div>
@@ -63,7 +80,8 @@
   </div></details>
  </section>
  <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).</footer>
+ </div>
 </section>
 </main>
-<script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=7"></script><script src="./assets/ebook-reader.js?v=7"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
+<script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=9"></script><script src="./assets/ebook-reader.js?v=9"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
 </body></html>

@@ -45,7 +45,7 @@
     if(book.format==='txt')return textSections(book.text||'');
     const blob=book.blob instanceof Blob?book.blob:null;
     if(!blob)throw new Error('The stored book file is unavailable.');
-    if(book.format==='pdf')return [{type:'pdf',url:URL.createObjectURL(blob)}];
+    if(book.format==='pdf')return [{type:'pdf',url:URL.createObjectURL(blob),name:book.title||'PDF book',bytes:blob.size}];
     if(book.format==='html'||book.format==='htm'){const html=await blob.text();return [{type:'html',html:safeHtml(html)}];}
     if(book.format==='epub'){
       const entries=await unzipEntries(await blob.arrayBuffer()); const container=await entryText(entries.get('META-INF/container.xml'));

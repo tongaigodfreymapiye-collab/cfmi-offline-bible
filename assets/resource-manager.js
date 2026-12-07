@@ -66,11 +66,25 @@
   }
   async function installEbook(itemId,onProgress=()=>{}){
     const item=CATALOG.find(x=>x.id===itemId&&x.kind==='ebook');if(!item)throw new Error('Unknown eBook.');
-    onProgress(`Downloading ${item.name} from Project Gutenberg…`);
-    const response=await fetch(item.downloadUrl,{mode:'cors',cache:'no-store'});if(!response.ok)throw new Error(`Book download failed (HTTP ${response.status}).`);
-    const text=await response.text();if(text.length<2000)throw new Error('The downloaded book appears incomplete.');
+    const id=(String(item.id).match(/(\d+)/)||[])[1];
+    const urls=[item.downloadUrl,...(id?[`https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf-8`,`https://www.gutenberg.org/files/${id}/${id}-0.txt`,`https://www.gutenberg.org/ebooks/${id}.txt.utf-8`]:[])].filter(Boolean).filter((u,i,a)=>a.indexOf(u)===i);
+    let text='',lastError='No download URL is available.';
+    for(let i=0;i<urls.length;i++){
+      const url=urls[i];onProgress(`Downloading ${item.name} (source ${i+1} of ${urls.length})…`);
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+      try{
+        const response=await fetch(url,{mode:'cors',cache:'no-store',signal:controller.signal,headers:{'Accept':'text/plain,text/*;q=0.9,*/*;q=0.5'}});
+        if(!response.ok)throw new Error(`HTTP ${response.status}`);
+        const body=await response.text();
+        if(body.length<1500||/^\s*<!doctype html|^\s*<html/i.test(body))throw new Error('The server did not return the plain-text book file.');
+        text=body;break;
+      }catch(error){lastError=error.name==='AbortError'?'The download timed out after 45 seconds.':error.message||'Network error';}
+      finally{clearTimeout(timer);}
+    }
+    if(!text)throw new Error(`Could not download this book. ${lastError} Check your internet connection, then retry.`);
+    onProgress('Saving the book to this device…');
     const record={id:item.id,title:item.name,author:item.description.split(' · ')[0],format:'txt',text,source:item.source,sourceUrl:item.sourceUrl,licenseUrl:item.licenseUrl,downloadedAt:new Date().toISOString(),bytes:new Blob([text]).size};
-    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Could not save the book to local storage.'));});
     onProgress(`${item.name} saved for offline reading.`);return record;
   }
   async function importEbook(file){

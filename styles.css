@@ -112,7 +112,7 @@ body.light .book-grid button,body.light .chip{background:#fff5d9;color:#644711}
 .ebook-text h1,.ebook-text h2,.ebook-text h3{line-height:1.3;color:var(--gold);white-space:normal}
 .ebook-text p{white-space:pre-wrap;margin:0 0 1.1em}
 .ebook-text blockquote{border-left:3px solid var(--gold);padding-left:14px;color:var(--muted)}
-.ebook-pdf-frame{width:100%;height:72vh;border:0;background:#fff}
+.pdf-reader-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.ebook-pdf-frame{display:block;width:100%;height:78vh;min-height:520px;border:1px solid var(--line);border-radius:8px;background:#fff}.pdf-reader-fallback{padding:18px;color:#222;background:#fff;font:16px/1.5 Arial,sans-serif}
 @media(max-width:600px){.controls{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}.ebook-reader-tools{flex-wrap:wrap}}
 
 /* CFMI Study Desk: polished e-Sword-inspired desktop workspace.
@@ -206,3 +206,20 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
  .reader-heading{padding:15px 0 12px;}
 }
 @media(prefers-reduced-motion:reduce){.icon-btn,.verse{transition:none;}}
+
+/* v8: CFMI Study Desk navigation shell. Existing feature components remain intact. */
+.study-sidebar{grid-area:sidebar;position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:5px;padding:14px 10px;background:linear-gradient(180deg,var(--surface-raised),var(--panel));border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-soft);min-width:0}
+.sidebar-label{padding:10px 10px 5px;color:var(--muted);font-size:.64rem;font-weight:800;letter-spacing:.16em}
+.side-link{display:flex;align-items:center;gap:10px;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font-size:.82rem;text-align:left;transition:background .16s ease,border-color .16s ease}
+.side-link span{display:inline-flex;align-items:center;justify-content:center;width:20px;color:var(--gold);font-size:1rem}
+.side-link:hover,.side-link.active{background:#5b421d55;border-color:#c49a454d;color:#ffe7a0}
+.sidebar-note{display:flex;align-items:flex-start;gap:9px;margin:16px 3px 2px;padding:12px 9px;border-top:1px solid var(--line);color:var(--ink)}
+.sidebar-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#61d58a;box-shadow:0 0 8px #61d58a;margin-top:4px}
+.sidebar-note strong,.sidebar-note small{display:block}.sidebar-note strong{font-size:.75rem}.sidebar-note small{font-size:.66rem;color:var(--muted);line-height:1.4;margin-top:3px}
+.workspace-main{grid-area:workspace;display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,330px);grid-template-areas:"heading heading" "library library" "controls controls" "tools tools" "contents contents" "search search" "selection selection" "verses commentary" "ebook ebook" "chapter chapter" "study study" "footer footer";gap:12px;align-items:start;min-width:0}
+.workspace-main>.reader-heading{grid-area:heading}.workspace-main>.library-panel{grid-area:library}.workspace-main>.controls{grid-area:controls;grid-template-columns:1fr 1.4fr 1fr}.workspace-main>.tools{grid-area:tools;display:flex}.workspace-main>.contents-panel{grid-area:contents}.workspace-main>.search-status{grid-area:search}.workspace-main>.selection-tools{grid-area:selection}.workspace-main>.verse-list{grid-area:verses;max-height:min(76vh,1000px);overflow:auto;padding:2px 5px 10px 0;scrollbar-color:#80652e transparent}.workspace-main>.ebook-reader{grid-area:ebook}.workspace-main>.commentary-study{grid-area:commentary;position:sticky;top:76px;max-height:76vh;overflow:auto}.workspace-main>.chapter-nav{grid-area:chapter}.workspace-main>.study-panels{grid-area:study;grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-main>.reader-footer{grid-area:footer}
+@media(min-width:1050px){.reader{max-width:1760px;display:grid;grid-template-columns:225px minmax(0,1fr);grid-template-areas:"topbar topbar" "sidebar workspace";column-gap:18px;row-gap:14px;align-items:start}.reader>.topbar{grid-area:topbar}.reader>.study-sidebar{grid-area:sidebar}.reader>.workspace-main{grid-area:workspace}}
+@media(min-width:1050px) and (max-width:1280px){.reader{grid-template-columns:205px minmax(0,1fr);padding-left:14px;padding-right:14px;column-gap:12px}.workspace-main{grid-template-columns:minmax(0,1fr) 275px}}
+@media(max-width:1049px){.reader{display:block;max-width:980px}.study-sidebar{position:sticky;top:64px;z-index:15;display:flex;flex-direction:row;overflow-x:auto;gap:5px;margin:8px 0 12px;padding:7px;background:color-mix(in srgb,var(--panel) 94%,transparent);backdrop-filter:blur(14px)}.sidebar-label,.sidebar-note{display:none}.side-link{flex:0 0 auto;width:auto;white-space:nowrap;padding:9px 11px}.workspace-main{display:block}.workspace-main>.commentary-study{position:static;max-height:none}.workspace-main>.verse-list{max-height:none;overflow:visible}.workspace-main>.study-panels{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.study-sidebar{top:56px}.side-link{font-size:.74rem;padding:8px 10px}.workspace-main>.study-panels{grid-template-columns:1fr}.workspace-main>.controls{grid-template-columns:1fr 1fr}.workspace-main>.controls label:first-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.side-link{transition:none}}
