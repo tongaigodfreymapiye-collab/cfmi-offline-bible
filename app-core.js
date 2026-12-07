@@ -8,7 +8,7 @@ let currentTranslation="KJV";
 const KEYS={bookmarks:"cfmi.bookmarks.v2",verseHighlights:"cfmi.verseHighlights.v2",textHighlights:"cfmi.textHighlights.v2",alarm:"cfmi.dailyAlarm.v2",font:"cfmi.fontSize.v2",theme:"cfmi.theme.v2"};
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
-let currentBook="Genesis",currentChapter="1",searchMode=false,alarmTimer=null,audioContext=null,ringTimer=null;
+let currentBook="Genesis",currentChapter="1",searchMode=false,alarmTimer=null,audioContext=null,ringTimer=null,selectedVerseNumber="1";
 const chaptersFor=book=>Object.keys(booksData[book].chapters).sort((a,b)=>Number(a)-Number(b));
 const refKey=(b,c,v)=>`${b}|${c}|${v}`;
 const escapeHtml=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -28,7 +28,9 @@ function renderVerses(verses,book=currentBook,chapter=currentChapter){
   const verseMarks=read(KEYS.verseHighlights,{}),textMarks=read(KEYS.textHighlights,{});
   Object.entries(verses).forEach(([num,words])=>{
     const ref=refKey(book,chapter,num),card=document.createElement("article");
-    card.className="verse"+(verseMarks[ref]?" highlighted":"");card.dataset.ref=ref;
+    card.className="verse"+(verseMarks[ref]?" highlighted":"");card.dataset.ref=ref;card.dataset.verse=num;card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label",`Select ${book} ${chapter}:${num} for projection`);
+    const selectForProjection=()=>{selectedVerseNumber=String(num);document.querySelectorAll("#verseList .verse").forEach(v=>v.classList.toggle("projection-selected",v===card));const input=$("projectorVerseNumber");if(input)input.value=num;const select=$("projectorVerseSelect");if(select)select.value=num;const label=$("selectedProjectionVerse");if(label)label.textContent=`Selected: ${book} ${chapter}:${num}`;};
+    card.addEventListener("click",e=>{if(e.target.closest("button"))return;selectForProjection();});card.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.target.closest("button")){e.preventDefault();selectForProjection();}});
     const meta=document.createElement("div");meta.className="verse-meta";
     const label=document.createElement("span");label.className="verse-num";label.textContent=`${book} ${chapter}:${num}`;
     const actions=document.createElement("div");actions.className="verse-actions";
@@ -47,6 +49,11 @@ function renderVerses(verses,book=currentBook,chapter=currentChapter){
     card.append(meta,text);host.append(card);
   });
   $("chapterLabel").textContent=`${book} ${chapter}`;
+  selectedVerseNumber=Object.keys(verses)[0]||"1";
+  const projectionSelect=$("projectorVerseSelect");if(projectionSelect){projectionSelect.replaceChildren();Object.keys(verses).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=`${book} ${chapter}:${n}`;projectionSelect.append(o);});projectionSelect.value=selectedVerseNumber;}
+  const projectionInput=$("projectorVerseNumber");if(projectionInput)projectionInput.value=selectedVerseNumber;
+  const projectionLabel=$("selectedProjectionVerse");if(projectionLabel)projectionLabel.textContent=`Selected: ${book} ${chapter}:${selectedVerseNumber}`;
+  document.querySelectorAll("#verseList .verse").forEach(v=>v.classList.toggle("projection-selected",v.dataset.verse===selectedVerseNumber));
   $("prevChapter").disabled=bookNames.indexOf(currentBook)===0&&chaptersFor(currentBook).indexOf(currentChapter)===0;
   $("nextChapter").disabled=bookNames.indexOf(currentBook)===bookNames.length-1&&chaptersFor(currentBook).indexOf(currentChapter)===chaptersFor(currentBook).length-1;
   updateStudyLists();
