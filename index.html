@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=17"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=18"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -16,6 +16,8 @@
   <p class="tagline">A free Bible application for Android mobile phones and tablets.</p>
   <p class="offline-note"><span class="status-dot"></span> Read the Word of God offline — anytime, anywhere.</p>
   <p class="developer">Developed by Engineer Tongai Godfrey Mapiye (2026).</p>
+  <button id="welcomeSoundToggle" class="welcome-sound-toggle" type="button" aria-pressed="true" aria-label="Turn welcome chimes off">♫ Welcome chimes: On</button>
+  <audio id="welcomeChimes" preload="auto" src="./assets/welcome-worship-chimes.wav"></audio>
   <button id="openBible" class="primary-btn" disabled>LOADING BIBLE…</button>
   <p id="startupStatus" class="startup-status" aria-live="polite">Preparing your offline Bible…</p>
  </div>

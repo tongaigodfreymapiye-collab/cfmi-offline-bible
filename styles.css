@@ -280,3 +280,9 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 .scripture-photo-gallery .background-preset{min-height:66px}
 .scripture-photo-gallery .background-preset>span:last-child{font-size:12px;line-height:1.25}
 .scripture-photo-gallery .background-thumb{width:88px;height:54px;flex-basis:88px;background-size:cover;background-position:center;border:1px solid #ffffff22}
+
+/* v12.5 — welcome chime control */
+.welcome-sound-toggle{margin:0 0 12px;padding:8px 14px;border:1px solid #c9a34b66;border-radius:999px;background:rgba(255,255,255,.07);color:#e8d39b;font-size:.82rem;letter-spacing:.035em;cursor:pointer;transition:background .2s,border-color .2s}
+.welcome-sound-toggle:hover{background:rgba(201,163,75,.14);border-color:#d6b65f}
+.welcome-sound-toggle[aria-pressed="false"]{color:#aaa;border-color:#7776}
+#welcomeChimes{display:none}

@@ -10,7 +10,7 @@
    if(!data||Object.keys(data).length!==66)throw new Error("Bible data is incomplete.");
    window.CFMI_KJV=data;
    const script=document.createElement("script");
-   script.src=new URL("./app-core.js?v=10",document.baseURI).toString();
+   script.src=new URL("./app-core.js?v=12",document.baseURI).toString();
    script.onload=()=>{
      button.disabled=false;button.textContent="OPEN THE BIBLE";
      status.textContent="Bible loaded. Offline access is prepared after the first successful online visit.";

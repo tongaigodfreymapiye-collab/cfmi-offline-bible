@@ -153,7 +153,22 @@ function searchBible(){
 }
 $("contentsBtn").addEventListener("click",()=>$("contentsPanel").classList.toggle("hidden"));
 $("closeContents").addEventListener("click",()=>$("contentsPanel").classList.add("hidden"));
-$("openBible").addEventListener("click",()=>{$("welcome").classList.add("hidden");$("reader").classList.remove("hidden");window.scrollTo(0,0);});
+let welcomeChimesEnabled=true;
+const welcomeSoundToggle=$("welcomeSoundToggle");
+const welcomeChimes=$("welcomeChimes");
+welcomeSoundToggle?.addEventListener("click",()=>{
+ welcomeChimesEnabled=!welcomeChimesEnabled;
+ welcomeSoundToggle.textContent=welcomeChimesEnabled?"♫ Welcome chimes: On":"♫ Welcome chimes: Off";
+ welcomeSoundToggle.setAttribute("aria-pressed",String(welcomeChimesEnabled));
+ welcomeSoundToggle.setAttribute("aria-label",welcomeChimesEnabled?"Turn welcome chimes off":"Turn welcome chimes on");
+ if(!welcomeChimesEnabled&&welcomeChimes){welcomeChimes.pause();welcomeChimes.currentTime=0;}
+});
+$("openBible").addEventListener("click",()=>{
+ if(welcomeChimesEnabled&&welcomeChimes){
+  try{welcomeChimes.currentTime=0;const playback=welcomeChimes.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});}catch(error){console.warn("Welcome chimes could not play:",error);}
+ }
+ $("welcome").classList.add("hidden");$("reader").classList.remove("hidden");window.scrollTo(0,0);
+});
 $("homeBtn").addEventListener("click",()=>{$("reader").classList.add("hidden");$("welcome").classList.remove("hidden");window.scrollTo(0,0);});
 function updateStudyLists(){
   const bookmarks=read(KEYS.bookmarks,[]),vh=read(KEYS.verseHighlights,{});

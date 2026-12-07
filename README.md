@@ -174,3 +174,13 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - Use the existing GO LIVE / project verse action to publish the chosen background together with the Scripture.
 - The images are bundled locally and remain available offline.
 - Service-worker cache: `cfmi-offline-bible-v29`.
+
+
+## v12.5 — Welcome Worship Chimes
+
+- Added an original, approximately 10-second stereo worship-style chime sequence to the welcome screen.
+- The chimes use a gentle celesta/bell-like melody with soft sustained harmony and a gradual fade.
+- Sound plays when the user presses OPEN THE BIBLE, respecting browser autoplay restrictions.
+- Added a Welcome chimes On/Off control. Users can disable or re-enable the sound before entering.
+- Audio is bundled locally and precached for offline use.
+- Cache version: `cfmi-offline-bible-v30`.
