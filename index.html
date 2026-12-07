@@ -40,6 +40,7 @@
  <div id="searchStatus" class="search-status" aria-live="polite"></div>
  <div id="selectionTools" class="selection-tools hidden"><span>Selected passage</span><button id="copySelection" class="small-btn">Copy</button><button id="highlightSelection" class="small-btn">Highlight selection</button></div>
  <section id="verseList" class="verse-list" aria-live="polite"></section>
+ <details class="study-panel commentary-study" id="commentaryStudyPanel" open><summary>📚 Bible Commentary <span class="count">Study notes</span></summary><div class="panel-body"><label>Installed commentary<select id="commentarySelect" aria-label="Choose installed commentary"><option value="">No commentary installed</option></select></label><button id="loadCommentary" class="secondary-btn" type="button">Show commentary for this chapter</button><p id="commentaryStatus" class="library-status" aria-live="polite">Install a commentary from Library to study the current chapter.</p><div id="commentaryOutput" class="commentary-output"></div></div></details>
  <nav class="chapter-nav"><button id="prevChapter" class="secondary-btn">← Previous</button><span id="chapterLabel"></span><button id="nextChapter" class="secondary-btn">Next →</button></nav>
  <section class="study-panels">
   <details class="study-panel" open><summary>★ Bookmarks <span id="bookmarkCount" class="count">0</span></summary><div class="panel-body"><button id="saveChapter" class="secondary-btn">☆ Bookmark this chapter</button><div id="bookmarkList" class="chip-list"></div></div></details>

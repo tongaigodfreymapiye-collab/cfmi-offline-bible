@@ -62,16 +62,19 @@ The PWA alarm can ring and show notifications while its page is running, and it 
 - `manifest.webmanifest` — optional home-screen installation metadata
 - `service-worker.js` — offline cache
 
-## Resource Library (v1)
-- Open **Library** from the reader toolbar.
-- The original KJV remains bundled and available offline.
-- The Berean Standard Bible (BSB) can be downloaded from the Free Use Bible API and stored in the browser's IndexedDB. Once installed, select **Open Bible** to read it offline on that device.
-- Downloading a translation requires an internet connection. Keep the page open until the library reports that installation succeeded.
-- Installed translations are stored separately from the service-worker app cache, so large Bible datasets do not need to be loaded into memory on every visit.
-- Commentary, dictionary and cross-reference entries are currently catalogue placeholders. Their installation/import workflows are the next development phase; they are not yet downloadable from this release.
-- Resource licences remain specific to each translation or work. Check the linked licence before copying or redistributing any resource. The app does not claim that every resource is public domain.
+## Resource Library (v2 — Bible commentaries)
+- Open **Library** from the reader toolbar. The original KJV remains bundled and available offline.
+- The Berean Standard Bible (BSB) can be downloaded from the Free Use Bible API and stored in IndexedDB. Once installed, select **Open Bible** to read it offline on that device.
+- The Library refreshes the available commentary catalogue from the Free Use Bible API when online. It includes the provider's actual commentary IDs, coverage counts and licence links.
+- Users can download an individual commentary. The app retrieves its book list and chapter JSON, then stores each chapter in a separate IndexedDB object-store record. Commentary text can then be read offline in the **Bible Commentary** panel for the current book and chapter.
+- Installed commentary metadata and chapters are stored locally on the device. Removing a commentary deletes its metadata and downloaded chapter records.
+- Commentary coverage varies. A resource may not contain all 66 books; the Library displays the provider's coverage counts. A commentary is not labelled complete unless the source data supports that claim.
+- Downloading resources requires an internet connection and device storage. Keep the page open until installation finishes. A failed/incomplete download can be retried while online.
+- Dictionaries and cross-reference dataset installation are still future work; their catalogue entries are not yet installable in this release.
+- Resource licences remain specific to each translation or work. The app links to the provider's licence information; check those terms before copying or redistributing material. Free access to an API does not itself grant redistribution rights.
 
-## Resource Library v1 implementation notes
-- `assets/resource-manager.js` manages the resource catalogue and IndexedDB storage.
-- `app-core.js` renders the library, installs the BSB and switches between the bundled KJV and installed BSB.
-- `service-worker.js` caches the resource manager code; downloaded Bible content is persisted in IndexedDB.
+## Resource Library v2 implementation notes
+- `assets/resource-manager.js` manages the catalogue, retrieves commentary book/chapter JSON, and stores content in IndexedDB.
+- `app-core.js` renders the library and current-chapter commentary reader, and switches between the bundled KJV and installed BSB.
+- `service-worker.js` caches the application shell and resource-manager code. Downloaded Bible/commentary content is persisted separately in IndexedDB.
+- Commentary API reference: https://bible.helloao.org/docs/reference/commentaries/

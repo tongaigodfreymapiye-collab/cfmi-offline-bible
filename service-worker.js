@@ -1,4 +1,4 @@
-const CACHE_NAME="cfmi-offline-bible-v6";
+const CACHE_NAME="cfmi-offline-bible-v7";
 const FILES=["./","./index.html","./styles.css","./app.js","./app-core.js","./assets/reading-plan.js","./manifest.webmanifest","./assets/kjv-loader.js","./assets/resource-manager.js","./assets/kjv.json","./assets/cfmi-logo.png"];
 self.addEventListener("install",event=>{
  event.waitUntil((async()=>{
