@@ -58,3 +58,15 @@ Project Gutenberg records describe their public-domain status in the United Stat
 - Added IndexedDB save timeout and explicit error reporting.
 - Download buttons always recover to a retry state after failures.
 - Updated script cache-busting and service-worker cache to v13 so clients fetch the corrected code.
+
+## CFMI Live Projector (v9 projector module)
+
+- Open **Live Projector** from the Study Desk sidebar, then choose **Open Projector Screen**. Allow pop-ups for the site.
+- The projector is a separate browser window. Put that window on the sanctuary projector/extended display and press F11 for full screen.
+- **Scripture:** open a Bible chapter, then send a selected verse number or the whole chapter from the Live Projector panel.
+- **Presentations:** upload PDF for faithful slide layout and use the PDF viewer controls to navigate. Upload `.pptx` to extract and project slide text in order. The lightweight built-in PPTX reader does not reproduce original PowerPoint themes, images, transitions, animations, embedded audio/video or complex layouts; export to PDF for those.
+- **Images/videos:** upload a local image or video to send it to the projector.
+- **Camera:** choose Switch to camera / Start camera and grant camera permission. Use Stop camera to return to the Bible scene. Camera access requires HTTPS and a supported browser.
+- **Recording:** click Start recording, select the CFMI Projector window in the browser's screen-sharing prompt, and grant microphone permission. Choose 720p or 1080p. The recording is downloaded to the controlling device when stopped. Audio is captured from the selected microphone.
+- Browser `MediaRecorder` support varies. MP4 is offered only where the browser supports MP4 encoding; WebM is the common fallback. MPG/MPEG recording is not provided by standard browser recording and is intentionally unavailable.
+- Recording captures the selected projector window, so keep that window visible and do not minimise it during the service. HD/Full HD is an ideal capture target; the actual resolution depends on browser, display and device capabilities.
