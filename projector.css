@@ -42,3 +42,9 @@ body.preview #liveFullscreen{display:none!important}
 .projector-bible-picker label:first-child{grid-column:1/-1}
 #projectorVersionSelect{width:100%}
 @media(max-width:720px){.projector-bible-picker{grid-template-columns:1fr}.projector-bible-picker label:first-child{grid-column:auto}}
+
+/* v12.0: restore the CFMI church logo on preview and live output */
+#brandLogo{display:block!important;position:absolute;top:2.2%;right:2.5%;width:clamp(110px,13vw,230px);max-width:20vw;max-height:17vh;object-fit:contain;z-index:6;filter:drop-shadow(0 2px 8px #0009)}
+body.preview #brandLogo{display:block!important;width:clamp(72px,14vw,150px);max-width:24vw;max-height:18vh;top:2%;right:2%}
+#brand,#footer{display:none!important}
+:fullscreen #brandLogo,:-webkit-full-screen #brandLogo{display:block!important}

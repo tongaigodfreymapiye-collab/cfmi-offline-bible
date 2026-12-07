@@ -115,3 +115,16 @@ The Live Projector includes an independent translation selector:
 WEBU text is sourced from the `ringletech/webu-open-bible` dataset, derived from eBible.org and distributed as public-domain CC0 text. Attribution: "Text sourced from the World English Bible Updated (WEBU), maintained by eBible.org." See https://github.com/ringletech/webu-open-bible and https://ebible.org/find/details.php?id=engwebu.
 
 The first WEBU download requires an internet connection. Once downloaded successfully, it is retained on that browser/device. The Bible Reader's default KJV dataset remains unchanged.
+
+
+## v12.0 projector improvements
+
+- Live Projector translation selector includes KJV, WEBU, ASV, WEB, Douay-Rheims American Edition, and Geneva Bible (1599).
+- ASV, WEB, DRA, and Geneva 1599 are downloaded from the Midvash open Bible dataset on first selection and cached in IndexedDB for offline use on that device. Internet access is required for the initial download.
+- Translation data is normalized to the application's 66-book / chapter / verse structure.
+- CFMI logo restored in preview and live projection. The old text masthead and footer remain hidden for a clean congregation-facing display.
+- Live projector arrow keys and Previous/Next controls now route to the current presentation: PPTX text slides, PDF pages, or Bible verses.
+- PDF page navigation is controlled by the producer's Previous/Next buttons or the live projector keyboard where focus is on the stage.
+- Added service-worker cache version v25.
+
+Translation source: https://github.com/midvash/bible-data (English ASV, WEB, DRA, Geneva 1599; source repository lists the translations and their licensing status). Check the upstream metadata and terms before redistributing any translation updates.
