@@ -1,12 +1,18 @@
 /* CFMI Bible Resource Manager — user-selected resources stored locally for offline study. */
 (() => {
   'use strict';
-  const DB_NAME='cfmi-bible-resources', DB_VERSION=4, STORE='resources', CHAPTER_STORE='commentaryChapters';
-  const MANAGER_VERSION='4.0.0';
+  const DB_NAME='cfmi-bible-resources', DB_VERSION=5, STORE='resources', CHAPTER_STORE='commentaryChapters', EBOOK_STORE='ebooks';
+  const MANAGER_VERSION='5.0.0';
   const API='https://bible.helloao.org/api';
   const CATALOG=[
     {id:'KJV',name:'King James Version',kind:'bible',language:'English',description:'Original CFMI bundled Bible. Always included and available offline.',source:'CFMI Bible',sourceUrl:null,licenseUrl:null,builtin:true},
     {id:'BSB',name:'Berean Standard Bible',kind:'bible',language:'English',description:'Complete 66-book translation with audio links and chapter metadata.',endpoint:`${API}/BSB/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/guide/getting-started.html',licenseUrl:'https://berean.bible/',size:'Download size varies'},
+    {id:'pg-131',name:"The Pilgrim's Progress",kind:'ebook',language:'English',description:'John Bunyan · Christian classic · Plain-text edition.',source:'Project Gutenberg eBook 131',sourceUrl:'https://www.gutenberg.org/ebooks/131',downloadUrl:'https://www.gutenberg.org/cache/epub/131/pg131.txt',licenseUrl:'https://www.gutenberg.org/ebooks/131'},
+    {id:'pg-3296',name:"The Confessions of St. Augustine",kind:'ebook',language:'English',description:'Augustine of Hippo · translated by E. B. Pusey.',source:'Project Gutenberg eBook 3296',sourceUrl:'https://www.gutenberg.org/ebooks/3296',downloadUrl:'https://www.gutenberg.org/cache/epub/3296/pg3296.txt',licenseUrl:'https://www.gutenberg.org/ebooks/3296'},
+    {id:'pg-5831',name:'The Riches of Bunyan',kind:'ebook',language:'English',description:'John Bunyan · selected doctrinal and practical writings.',source:'Project Gutenberg eBook 5831',sourceUrl:'https://www.gutenberg.org/ebooks/5831',downloadUrl:'https://www.gutenberg.org/cache/epub/5831/pg5831.txt',licenseUrl:'https://www.gutenberg.org/ebooks/5831'},
+    {id:'pg-6049',name:'Works of John Bunyan — Complete',kind:'ebook',language:'English',description:'John Bunyan · collection of Christian writings.',source:'Project Gutenberg eBook 6049',downloadUrl:'https://www.gutenberg.org/cache/epub/6049/pg6049.txt',sourceUrl:'https://www.gutenberg.org/ebooks/6049',licenseUrl:'https://www.gutenberg.org/ebooks/6049'},
+    {id:'pg-45001',name:'Institutes of the Christian Religion — Volume 1',kind:'ebook',language:'English',description:'John Calvin · translated by John Allen.',source:'Project Gutenberg eBook 45001',downloadUrl:'https://www.gutenberg.org/cache/epub/45001/pg45001.txt',sourceUrl:'https://www.gutenberg.org/ebooks/45001',licenseUrl:'https://www.gutenberg.org/ebooks/45001'},
+    {id:'pg-64392',name:'Institutes of the Christian Religion — Volume 2',kind:'ebook',language:'English',description:'John Calvin · translated by John Allen.',source:'Project Gutenberg eBook 64392',downloadUrl:'https://www.gutenberg.org/cache/epub/64392/pg64392.txt',sourceUrl:'https://www.gutenberg.org/ebooks/64392',licenseUrl:'https://www.gutenberg.org/ebooks/64392'},
     {id:'matthew-henry',name:'Matthew Henry Commentary',kind:'commentary',language:'English',description:'Classic commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
     {id:'adam-clarke',name:'Adam Clarke Bible Commentary',kind:'commentary',language:'English',description:'Classic commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
     {id:'john-gill',name:'John Gill Exposition',kind:'commentary',language:'English',description:'Verse-by-verse exposition. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
@@ -20,13 +26,13 @@
     {id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',language:'Hebrew / Greek / English',description:'Original-language lexical entries and Strong’s-number lookup data.',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:null}
   ];
   let commentaryCatalog=null;
-  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(CHAPTER_STORE))db.createObjectStore(CHAPTER_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+  function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(CHAPTER_STORE))db.createObjectStore(CHAPTER_STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(EBOOK_STORE))db.createObjectStore(EBOOK_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
   async function get(id){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
   async function all(){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
   async function put(item){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(STORE,'readwrite').objectStore(STORE).put(item);r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
   async function remove(id){
     const db=await openDB();
-    await new Promise((resolve,reject)=>{const tx=db.transaction([STORE,CHAPTER_STORE],'readwrite');tx.objectStore(STORE).delete(id);const store=tx.objectStore(CHAPTER_STORE),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(cursor){if(cursor.value.commentaryId===id||cursor.value.resourceId===id)cursor.delete();cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    await new Promise((resolve,reject)=>{const tx=db.transaction([STORE,CHAPTER_STORE,EBOOK_STORE],'readwrite');tx.objectStore(STORE).delete(id);tx.objectStore(EBOOK_STORE).delete(id);const store=tx.objectStore(CHAPTER_STORE),req=store.openCursor();req.onsuccess=()=>{const cursor=req.result;if(cursor){if(cursor.value.commentaryId===id||cursor.value.resourceId===id)cursor.delete();cursor.continue();}};tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   }
   async function fetchJSON(url){const response=await fetch(url,{mode:'cors',cache:'no-store'});if(!response.ok)throw new Error(`Download failed (HTTP ${response.status})`);return response.json();}
   function normalizeComplete(raw){
@@ -35,12 +41,44 @@
     raw.books.filter(b=>!b.isApocryphal).forEach(book=>{const chapters={};(book.chapters||[]).forEach(ch=>{const verses={};(ch.chapter?.content||[]).forEach(item=>{if(item.type==='verse'){const value=(item.content||[]).map(part=>typeof part==='string'?part:(part?.text||part?.heading||'')).join('');verses[String(item.number)]=value;}});chapters[String(ch.chapter.number)]=verses;});result[book.name]={chapters};});
     if(Object.keys(result).length!==66)throw new Error(`Expected 66 books; received ${Object.keys(result).length}.`);return result;
   }
-  async function installBible(id,onProgress=()=>{}){
-    const item=CATALOG.find(x=>x.id===id&&x.kind==='bible');if(!item)throw new Error('Unknown Bible resource.');
-    onProgress('Connecting to the Bible data source…');const raw=await fetchJSON(item.endpoint);onProgress('Preparing 66 books for offline use…');const data=normalizeComplete(raw);
-    await put({id:item.id,name:item.name,kind:item.kind,installedAt:new Date().toISOString(),licenseUrl:raw.translation?.licenseUrl||item.licenseUrl,sourceUrl:item.sourceUrl,translation:raw.translation||{},data});
-    onProgress('Installed successfully. This Bible is now stored on this device.');return {id:item.id,name:item.name,books:Object.keys(data).length};
+  let translationCatalog=null;
+  async function getAvailableTranslations(force=false){
+    if(translationCatalog&&!force)return translationCatalog;
+    const raw=await fetchJSON(`${API}/available_translations.json`);
+    translationCatalog=(raw.translations||[]).filter(t=>{
+      const full=Number(t.numberOfBooks||0)===66;
+      const license=t.license||{};
+      return full&&(license.publicDomain===true || (license.commercialUse==='allowed'&&license.derivatives==='allowed'));
+    }).map(t=>({id:t.id,name:t.name||t.englishName||t.id,kind:'bible',language:t.languageEnglishName||t.languageName||t.language||'Unknown language',description:`${t.numberOfBooks||66} books · ${t.totalNumberOfChapters||'—'} chapters · ${t.license?.publicDomain?'Public domain':'Open licence; see terms'}`,endpoint:`${API}/${encodeURIComponent(t.id)}/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/translations/',licenseUrl:t.licenseUrl||null,license:t.license||{},licenseNotice:t.licenseNotice||'',coverage:t}));
+    return translationCatalog;
   }
+  async function installBible(id,onProgress=()=>{}){
+    const item=CATALOG.find(x=>x.id===id&&x.kind==='bible') || (await getAvailableTranslations()).find(x=>x.id===id);
+    if(!item)throw new Error('This translation is not in the verified full-English open-licence catalogue.');
+    onProgress(`Downloading ${item.name}…`);const raw=await fetchJSON(item.endpoint||`${API}/${encodeURIComponent(id)}/complete.json`);
+    onProgress('Preparing the complete translation for offline reading…');const data=normalizeComplete(raw);
+    const translation=raw.translation||{};
+    await put({id:item.id,name:item.name,kind:'bible',installedAt:new Date().toISOString(),licenseUrl:translation.licenseUrl||item.licenseUrl,license:translation.license||item.license||{},licenseNotice:translation.licenseNotice||item.licenseNotice||'',sourceUrl:item.sourceUrl,translation,data});
+    onProgress(`${item.name} installed: ${Object.keys(data).length} books available offline.`);return {id:item.id,name:item.name,books:Object.keys(data).length};
+  }
+  async function installEbook(itemId,onProgress=()=>{}){
+    const item=CATALOG.find(x=>x.id===itemId&&x.kind==='ebook');if(!item)throw new Error('Unknown eBook.');
+    onProgress(`Downloading ${item.name} from Project Gutenberg…`);
+    const response=await fetch(item.downloadUrl,{mode:'cors',cache:'no-store'});if(!response.ok)throw new Error(`Book download failed (HTTP ${response.status}).`);
+    const text=await response.text();if(text.length<2000)throw new Error('The downloaded book appears incomplete.');
+    const record={id:item.id,title:item.name,author:item.description.split(' · ')[0],format:'txt',text,source:item.source,sourceUrl:item.sourceUrl,licenseUrl:item.licenseUrl,downloadedAt:new Date().toISOString(),bytes:new Blob([text]).size};
+    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+    onProgress(`${item.name} saved for offline reading.`);return record;
+  }
+  async function importEbook(file){
+    const ext=(file.name.split('.').pop()||'').toLowerCase();if(!['txt','html','htm','pdf','epub'].includes(ext))throw new Error('Supported formats: TXT, HTML, PDF and EPUB.');
+    const data=await file.arrayBuffer();if(!data.byteLength)throw new Error('The selected file is empty.');
+    const record={id:`import-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,title:file.name.replace(/\.[^.]+$/,''),author:'Imported book',format:ext,blob:new Blob([data],{type:file.type||'application/octet-stream'}),source:'User imported',downloadedAt:new Date().toISOString(),bytes:data.byteLength};
+    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});return record;
+  }
+  async function getEbooks(){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(EBOOK_STORE).objectStore(EBOOK_STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+  async function getEbook(id){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(EBOOK_STORE).objectStore(EBOOK_STORE).get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
+  async function deleteEbook(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
   async function getAvailableCommentaries(force=false){
     if(commentaryCatalog&&!force)return commentaryCatalog;
     const raw=await fetchJSON(`${API}/available_commentaries.json`);commentaryCatalog=raw.commentaries||[];return commentaryCatalog;
@@ -116,5 +154,5 @@
     onProgress('Downloading STEP Bible lexicon…');const raw=await fetchJSON(`${API}/d/stepbible-lexicon/lexicon.json`);const item={id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',installedAt:new Date().toISOString(),data:raw};await put(item);return item;
   }
   async function getCommentaryChapter(commentaryId,bookId,chapter){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(CHAPTER_STORE).objectStore(CHAPTER_STORE).get(`${commentaryId}|${bookId}|${chapter}`);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
-  window.CFMIResources={version:MANAGER_VERSION,catalog:CATALOG,all,get,put,remove,installBible,installCommentary,installCrossReferences,installDictionary,importDictionary,searchDictionary,installStepLexicon,getAvailableCommentaries,getCommentaryChapter};
+  window.CFMIResources={version:MANAGER_VERSION,catalog:CATALOG,all,get,put,remove,installBible,installCommentary,installCrossReferences,installDictionary,importDictionary,searchDictionary,installStepLexicon,getAvailableCommentaries,getCommentaryChapter,getAvailableTranslations,installEbook,importEbook,getEbooks,getEbook,deleteEbook};
 })();
