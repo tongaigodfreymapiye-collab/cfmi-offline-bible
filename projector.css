@@ -18,3 +18,14 @@
 body.preview #verseText{font-size:clamp(16px,2.2vw,36px);line-height:1.16}
 body.preview .scene{padding:10vh 6vw}
 @media(max-aspect-ratio:4/3){#verseText{width:90vw;max-height:65vh;font-size:clamp(24px,5.2vw,64px)}}
+
+/* v11.6: projector stage layout and background media remain behind all scenes */
+#backgroundLayer{z-index:0!important;display:block!important}
+#backgroundShade{z-index:1}
+.scene{z-index:2!important;background:transparent!important}
+#verseScene{background:transparent!important}
+#verseText{max-height:68vh;overflow:hidden;line-height:1.16;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;text-shadow:0 2px 8px #000,0 0 3px #000}
+#verseRef{text-shadow:0 2px 8px #000}
+#brandLogo{max-width:22vw;max-height:22vh}
+#broadcastOverlay{z-index:8}
+body.preview #liveFullscreen{display:none!important}

@@ -79,3 +79,13 @@ Project Gutenberg records describe their public-domain status in the United Stat
 - Start recording by selecting the live projector window in the browser's screen-share prompt and granting microphone permission. Choose 720p or 1080p, adjust microphone gain, and enable the browser's noise suppression/echo cancellation controls where supported.
 - Pause/resume recording as needed. Stop to finalise, then replay in the built-in player or select **Download recording** to save the local file.
 - Recording output is MP4 only where the browser's MediaRecorder supports it; otherwise WebM is used. Standard browser recording does not create MPG files. Camera/screen capture require HTTPS and explicit browser permissions.
+
+## v11.6 Projector and multi-display update
+
+- The projector no longer displays the placeholder heading “CFMI LIVE PROJECTOR” in the Scripture area.
+- The bundled CFMI application logo remains unchanged. A church can upload a different logo from Live Projector > Church branding; this changes only the projector output. Use “Use bundled CFMI logo” to restore the CFMI projector logo.
+- The background image/video is sent to both the embedded preview and live projector. If a live or separate preview window is opened after applying a background, the controller re-sends the current background when the window connects. For large video backgrounds, keep the original file reasonably sized to avoid browser memory limits.
+- One display: use the embedded Producer Preview and controls on the same screen.
+- Two displays: open the separate Preview Screen and Live Screen; place Preview on display 1 and Live on display 2. Use Detect displays when the browser supports the Window Management API; otherwise drag each popup manually.
+- Three displays: place Preview on display 1, Live on display 2, and move this main CFMI Bible Preparation & Controls browser window to display 3 manually.
+- Full-screen must be activated by clicking the Full screen button inside the Live Screen window. Browsers do not permit a background tab or another window to grant fullscreen without a direct click in that window.
