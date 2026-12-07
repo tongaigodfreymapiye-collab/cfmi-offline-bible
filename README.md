@@ -99,3 +99,8 @@ Project Gutenberg records describe their public-domain status in the United Stat
 - Added separate verse-text and Scripture-reference colour controls, plus an optional text shadow.
 - Background and text-style changes update preview first; GO LIVE publishes the pending visual settings to the live projector.
 - Updated the service-worker cache version and precached the new background assets.
+
+
+## v11.8 — Independent Bible book and chapter selection for projection
+
+The Live Projector Scripture Projection panel now includes its own Bible book and chapter selectors. The projector controller reads directly from the bundled offline KJV data, so presenters can choose any of the 66 books, select a chapter and verse, preview it, and send it live without first opening the Bible Reader. The whole-chapter projection action also uses the projector's own book and chapter selection. The service-worker cache was incremented so deployed clients receive the updated controller and interface.
