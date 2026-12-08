@@ -195,3 +195,26 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - Added responsive sizing for desktop, tablet and mobile screens.
 - The welcome artwork is bundled in the service-worker offline cache.
 - Cache version: `cfmi-offline-bible-v31`.
+
+
+## v12.7 — Welcome Audio & Logo Animation
+
+- Moved the original 10-second worship chimes to the welcome page: playback is attempted immediately when the welcome screen loads.
+- Browser autoplay policies may block sound before a user gesture. When blocked, the sound begins on the first interaction with the welcome page (for example, clicking OPEN THE BIBLE); the chime is not restarted by the app-entry handler.
+- Retained the Welcome chimes On/Off control.
+- Restored a pulsing CFMI wordmark below the supplied artwork.
+- Animated the full CFMI scroll/crown artwork into view with a gentle fade, rise and scale.
+- When OPEN THE BIBLE is pressed, the artwork and pulsing wordmark animate out slowly before the reader is revealed.
+- Added reduced-motion support for accessibility.
+- Cache version: `cfmi-offline-bible-v32`.
+
+
+## v12.8 — Welcome Audio from Sermon Recording
+
+- Removed the original 10-second generated worship chimes and the welcome sound toggle.
+- Extracted exactly 18 seconds (00:24:10 to 00:24:28) from the user-supplied “Sweet and bitter word 31_12_2019.mp3”.
+- The new clip is configured to start immediately on the first welcome page load.
+- Browser autoplay restrictions are respected; when playback is blocked, the welcome page retries on the first user gesture.
+- If the user presses OPEN THE BIBLE while the intro is playing, the welcome page remains visible until the 18-second clip finishes, then the logo fades out and the Bible reader opens. The clip is stopped at the end of the transition.
+- The clip is bundled locally and precached for offline use.
+- Cache version: `cfmi-offline-bible-v33`.

@@ -153,21 +153,94 @@ function searchBible(){
 }
 $("contentsBtn").addEventListener("click",()=>$("contentsPanel").classList.toggle("hidden"));
 $("closeContents").addEventListener("click",()=>$("contentsPanel").classList.add("hidden"));
-let welcomeChimesEnabled=true;
-const welcomeSoundToggle=$("welcomeSoundToggle");
-const welcomeChimes=$("welcomeChimes");
-welcomeSoundToggle?.addEventListener("click",()=>{
- welcomeChimesEnabled=!welcomeChimesEnabled;
- welcomeSoundToggle.textContent=welcomeChimesEnabled?"♫ Welcome chimes: On":"♫ Welcome chimes: Off";
- welcomeSoundToggle.setAttribute("aria-pressed",String(welcomeChimesEnabled));
- welcomeSoundToggle.setAttribute("aria-label",welcomeChimesEnabled?"Turn welcome chimes off":"Turn welcome chimes on");
- if(!welcomeChimesEnabled&&welcomeChimes){welcomeChimes.pause();welcomeChimes.currentTime=0;}
-});
+const welcomeAudio=$("welcomeAudio");
+let welcomeAudioStarted=false;
+let welcomeAudioPending=false;
+let welcomeAudioUnavailable=false;
+let welcomeTransitionStarted=false;
+function startWelcomeAudio(){
+ if(!welcomeAudio||welcomeAudioStarted||welcomeAudioPending||!welcomeAudio.paused)return;
+ welcomeAudioPending=true;
+ try{
+  const playback=welcomeAudio.play();
+  if(playback&&typeof playback.then==="function"){
+   playback.then(()=>{welcomeAudioPending=false;welcomeAudioStarted=true;}).catch(()=>{welcomeAudioPending=false;});
+  }else{welcomeAudioPending=false;welcomeAudioStarted=true;}
+ }catch(error){welcomeAudioPending=false;console.warn("Welcome audio could not start:",error);}
+}
+function stopWelcomeAudio(){
+ if(!welcomeAudio)return;
+ welcomeAudio.pause();
+ try{welcomeAudio.currentTime=0;}catch{}
+}
+// Start the supplied 00:24:10–00:24:28 segment as soon as the first page loads.
+// If autoplay is blocked by the browser, retry on the first user gesture on the welcome page.
+function initialiseWelcomeAudio(){
+ if(!welcomeAudio)return;
+ startWelcomeAudio();
+ const unlock=(event)=>{
+  if(event.target?.closest?.("#openBible")){
+   // This click is itself a valid browser gesture; start audio before the page transition.
+   startWelcomeAudio();
+  }else{
+   startWelcomeAudio();
+  }
+  if(welcomeAudioStarted){
+   document.removeEventListener("pointerdown",unlock,true);
+   document.removeEventListener("keydown",unlock,true);
+  }
+ };
+ document.addEventListener("pointerdown",unlock,true);
+ document.addEventListener("keydown",unlock,true);
+}
+initialiseWelcomeAudio();
+function transitionIntoBible(){
+ if(welcomeTransitionStarted)return;
+ welcomeTransitionStarted=true;
+ const welcome=$("welcome");
+ const openButton=$("openBible");
+ openButton.disabled=true;
+ welcome.classList.add("welcome-leaving");
+ window.setTimeout(()=>{
+  stopWelcomeAudio();
+  welcome.classList.add("hidden");
+  welcome.classList.remove("welcome-leaving");
+  $("reader").classList.remove("hidden");
+  window.scrollTo(0,0);
+  welcomeTransitionStarted=false;
+ },1250);
+}
 $("openBible").addEventListener("click",()=>{
- if(welcomeChimesEnabled&&welcomeChimes){
-  try{welcomeChimes.currentTime=0;const playback=welcomeChimes.play();if(playback&&typeof playback.catch==="function")playback.catch(()=>{});}catch(error){console.warn("Welcome chimes could not play:",error);}
+ if(welcomeTransitionStarted)return;
+ if(welcomeAudioUnavailable||!welcomeAudio||welcomeAudio.ended){transitionIntoBible();return;}
+ const openButton=$("openBible");
+ openButton.disabled=true;
+ openButton.textContent="WELCOME INTRO PLAYING…";
+ const finishIntro=()=>{
+  welcomeAudio?.removeEventListener("ended",finishIntro);
+  transitionIntoBible();
+ };
+ // Keep the welcome page visible for the complete 18-second clip, then animate into the Bible.
+ welcomeAudio.addEventListener("ended",finishIntro,{once:true});
+ if(welcomeAudio.paused){
+  try{
+   welcomeAudio.currentTime=0;
+   const playback=welcomeAudio.play();
+   if(playback&&typeof playback.catch==="function")playback.catch(()=>{
+    welcomeAudio.removeEventListener("ended",finishIntro);
+    welcomeAudioUnavailable=true;
+    openButton.disabled=false;
+    openButton.textContent="ENTER WITHOUT AUDIO";
+    const status=$("startupStatus");if(status)status.textContent="Your browser blocked welcome audio. Press ENTER WITHOUT AUDIO to continue.";
+   });
+  }catch(error){
+   welcomeAudio.removeEventListener("ended",finishIntro);
+   welcomeAudioUnavailable=true;
+   openButton.disabled=false;
+   openButton.textContent="ENTER WITHOUT AUDIO";
+   const status=$("startupStatus");if(status)status.textContent="Your browser blocked welcome audio. Press ENTER WITHOUT AUDIO to continue.";
+  }
  }
- $("welcome").classList.add("hidden");$("reader").classList.remove("hidden");window.scrollTo(0,0);
 });
 $("homeBtn").addEventListener("click",()=>{$("reader").classList.add("hidden");$("welcome").classList.remove("hidden");window.scrollTo(0,0);});
 function updateStudyLists(){

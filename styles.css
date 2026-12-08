@@ -282,10 +282,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 .scripture-photo-gallery .background-thumb{width:88px;height:54px;flex-basis:88px;background-size:cover;background-position:center;border:1px solid #ffffff22}
 
 /* v12.5 — welcome chime control */
-.welcome-sound-toggle{margin:0 0 12px;padding:8px 14px;border:1px solid #c9a34b66;border-radius:999px;background:rgba(255,255,255,.07);color:#e8d39b;font-size:.82rem;letter-spacing:.035em;cursor:pointer;transition:background .2s,border-color .2s}
-.welcome-sound-toggle:hover{background:rgba(201,163,75,.14);border-color:#d6b65f}
-.welcome-sound-toggle[aria-pressed="false"]{color:#aaa;border-color:#7776}
-#welcomeChimes{display:none}
 
 /* v12.6 — CFMI white-and-gold scroll welcome page */
 .welcome-banner-page{
@@ -321,13 +317,6 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
  font-size:.78rem;
  margin:2px 0 10px;
 }
-.welcome-banner-page .welcome-sound-toggle{
- color:#805b20;
- background:#fffaf0;
- border-color:#c49a4b88;
- margin:0 0 10px;
-}
-.welcome-banner-page .welcome-sound-toggle:hover{background:#fff3d8;border-color:#b8862f}
 .welcome-enter-btn{
  background:linear-gradient(110deg,#8e1713,#c6291f 55%,#e0a52e);
  box-shadow:0 7px 22px rgba(155,91,16,.22);
@@ -355,4 +344,68 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 @media(min-width:1200px){
  .welcome-banner-page{justify-content:center}
  .welcome-hero-artwork{max-height:calc(100svh - 205px)}
+}
+
+/* v12.7 — animated welcome logo, pulsing CFMI mark and graceful exit */
+@keyframes cfmiWelcomeLogoIn{
+ 0%{opacity:0;transform:translateY(24px) scale(.965);filter:blur(5px) drop-shadow(0 10px 24px rgba(151,101,28,0))}
+ 65%{opacity:1;filter:blur(0) drop-shadow(0 10px 24px rgba(151,101,28,.12))}
+ 100%{opacity:1;transform:translateY(0) scale(1);filter:drop-shadow(0 10px 24px rgba(151,101,28,.10))}
+}
+@keyframes cfmiWelcomeLogoOut{
+ 0%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+ 100%{opacity:0;transform:translateY(-28px) scale(.965);filter:blur(7px)}
+}
+@keyframes cfmiPulseGoldRed{
+ 0%,100%{transform:scale(1);text-shadow:0 0 4px #fff,0 0 10px #dcae45,0 0 23px #d02b20,0 0 38px #a91c17}
+ 50%{transform:scale(1.055);text-shadow:0 0 7px #fff,0 0 17px #f4d17c,0 0 34px #ef3028,0 0 55px #b51d18}
+}
+.welcome-banner-page .welcome-hero-artwork{
+ opacity:0;
+ animation:cfmiWelcomeLogoIn 1.65s cubic-bezier(.2,.72,.25,1) .12s forwards;
+ will-change:opacity,transform,filter;
+}
+.welcome-cfmi-pulse{
+ display:block;
+ color:#fff;
+ font-size:clamp(1.65rem,4.2vw,3rem);
+ font-weight:900;
+ letter-spacing:.34em;
+ line-height:1;
+ padding-left:.34em;
+ margin:clamp(2px,.55vw,8px) 0 4px;
+ text-shadow:0 0 4px #fff,0 0 10px #dcae45,0 0 23px #d02b20,0 0 38px #a91c17;
+ animation:cfmiPulseGoldRed 2.8s ease-in-out infinite;
+}
+.welcome-leaving .welcome-hero-artwork{
+ animation:cfmiWelcomeLogoOut 1.15s cubic-bezier(.55,0,.8,.35) forwards;
+}
+.welcome-leaving .welcome-cfmi-pulse{
+ animation:cfmiWelcomeLogoOut 1.05s ease forwards;
+}
+.welcome-leaving .welcome-tagline,
+.welcome-leaving .welcome-developer,
+.welcome-leaving .welcome-enter-btn,
+.welcome-leaving .startup-status,
+.welcome-leaving .welcome-scripture-footer{
+ opacity:0;
+ transform:translateY(-8px);
+ transition:opacity .65s ease,transform .65s ease;
+}
+.welcome-leaving .welcome-enter-btn{pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ .welcome-banner-page .welcome-hero-artwork,
+ .welcome-cfmi-pulse,
+ .welcome-leaving .welcome-hero-artwork,
+ .welcome-leaving .welcome-cfmi-pulse{
+  animation:none;
+  opacity:1;
+  transform:none;
+  filter:none;
+ }
+ .welcome-leaving .welcome-tagline,
+ .welcome-leaving .welcome-developer,
+ .welcome-leaving .welcome-enter-btn,
+ .welcome-leaving .startup-status,
+ .welcome-leaving .welcome-scripture-footer{transition:none}
 }
