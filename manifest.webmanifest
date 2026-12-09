@@ -1,7 +1,7 @@
 {
-  "name": "Consuming Fire Ministries International \u2013 Offline Bible",
+  "name": "Consuming Fire Ministries International – Offline Bible",
   "short_name": "CFMI Bible",
-  "description": "Free offline King James Version Bible for Android phones and tablets.",
+  "description": "Offline Bible reader with multiple translations, CFMI reading plans, Scripture backgrounds, and live church presentation tools for verses, slides, PDFs, images and video.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

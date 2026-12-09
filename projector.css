@@ -60,3 +60,8 @@ body.banner-mode #slideText{display:none!important}
 #bannerCountdownValue{font-size:clamp(28px,3.2vw,58px);line-height:1;font-weight:800;letter-spacing:.04em;color:#fff;text-shadow:0 2px 14px #000}
 body.preview #bannerCountdown{display:none!important}
 :fullscreen #liveFullscreen,:-webkit-full-screen #liveFullscreen{display:none!important}
+
+/* v13.0 — embedded Live confidence monitor is read-only */
+body.monitor #liveFullscreen{display:none!important}
+body.monitor #stage{cursor:default}
+body.monitor #mediaVideo{pointer-events:none}

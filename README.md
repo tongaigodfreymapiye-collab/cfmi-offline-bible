@@ -290,3 +290,64 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 2. Edit the existing Web App deployment and select **New version**.
 3. Replace GitHub Pages files with this package.
 4. In the app, use **Test connection**, then choose **Allow usage statistics** if consent has not yet been granted.
+
+
+## v12.9.5 — Analytics Web App URL update
+
+- Replaced the previous Apps Script Web App endpoint with the new CFMI deployment URL supplied on 9 December 2026.
+- Updated analytics event version to `12.9.5`.
+- Bumped the service-worker cache to `cfmi-offline-bible-v38` so clients fetch the updated analytics configuration.
+- Analytics remains opt-in. Events are sent only after a user allows usage statistics.
+- The endpoint could not be independently opened by the external web inspection tool; use the in-app **Test connection** control after deploying this package to verify the live deployment.
+
+
+## v13.0 — Professional Projector Production Desk
+
+- Replaced the single producer preview panel with side-by-side, independent Preview and Live Output confidence monitors.
+- Preview frames subscribe only to the `cfmi-live-projector-preview` BroadcastChannel; Live popup and Live confidence monitor subscribe only to `cfmi-live-projector`. Preview popups no longer announce themselves as Live projector windows.
+- Corrected Live window startup so it restores the last published Live payload rather than sending the selected verse to Preview.
+- Added `previewSend()` and separate Live `send()` message paths, with same-origin `postMessage` fallback when BroadcastChannel is unavailable.
+- PowerPoint `.pptx`, PDF, image and video uploads are now Preview-first. They do not update the congregation-facing output until **GO LIVE – Present** is pressed.
+- PPTX imports extract slide text in order and render it as presentation slides. Export PPTX to PDF to retain full PowerPoint design, embedded images, fonts, charts and animations.
+- Added PDF page navigation, PPTX slide navigation, and Previous/Next controls which update Preview and, once published, Live.
+- Added remote Live video Play, Pause, Stop, Mute and Volume controls.
+- Added Clear selection for presentation preview; clearing a selection does not blank or interrupt the current Live output.
+- Added separate Preview and GO LIVE controls for whole-chapter projection.
+- Live output supports a mirrored, read-only on-page confidence monitor alongside Preview; a separate Live popup remains available for the physical projector and full-screen output.
+- Video and camera streams are stopped when changing to a different presentation scene, avoiding stale background playback/camera tracks.
+- Updated cache version to `cfmi-offline-bible-v39`; projector HTML assets now use `projector.css?v=13` and `projector.js?v=13`.
+
+
+- Analytics event version updated to `13.0.0`; the configured CFMI Web App endpoint remains the supplied `/exec` URL.
+- PPTX, PDF, image and video selections are preview-first; the Live output changes only after the explicit publish action.
+- Whole-chapter preview now creates verse-by-verse slides with Previous/Next navigation.
+- PPTX text size is fitted to the preview/live stage. The PPTX importer remains text-only; use PDF for original slide formatting and embedded media.
+
+
+### Release summary
+
+**CFMI Offline Bible v13.0.0 — Professional Projector Desk**
+
+The app now has a side-by-side private Preview and mirrored Live monitor, preview-first media uploads, separate publish actions, verse-by-verse chapter presentation, PPTX text extraction, PDF page control, and remote Live video playback controls. The physical projector remains a separate Live window which can be moved to an external display and maximised.
+
+
+### v13.0.0 — Separate Preview and Live navigation
+
+- Preview slide/page controls (`Preview Previous/Next`) operate only on the private Preview channel and state.
+- Live slide/page controls (`Live Previous/Next`) operate only on the published Live snapshot.
+- Live verse navigation has dedicated `Previous LIVE verse` and `Next LIVE verse` buttons. Preview verse navigation remains separate.
+- Projector-window arrow keys and Page Up/Page Down send Live-only navigation events.
+- The Live deck/verse sequence is snapshotted when **GO LIVE** is pressed; later Preview browsing cannot alter the congregation-facing output.
+- Updated service-worker cache to `cfmi-offline-bible-v40`.
+
+
+### Final validation notes — v13.0.0
+
+- Preview and Live have independent state snapshots and separate navigation buttons. Preview verse/slide/page changes do not publish to the Live channel; Live navigation does not change the Preview selection.
+- Sending a verse, selecting a camera, stopping the camera or blanking the Live screen does not clear the current Preview selection.
+- Preview and Live monitor channels are separate. The actual projector popup and the embedded Live confidence monitor subscribe to the Live channel; only the actual projector popup reports `projector-ready`.
+- Browser-side static checks: JavaScript syntax, CSS parse, HTML parse, duplicate IDs, service-worker precache paths, and projector button references.
+- Isolated navigation checks: Preview and Live slide indexes advance independently; PDF button states remain separate.
+- PPTX import parser tested with a two-slide test package. The browser importer remains text-only; use PDF for original slide layout and embedded content.
+- Physical dual-display and real media playback still require rehearsal on the target browser/projector hardware.
+- Final service-worker cache: `cfmi-offline-bible-v41`; `styles.css?v=27`, `projector-controller.js?v=18`, `projector.css?v=13`, `projector.js?v=14`.
