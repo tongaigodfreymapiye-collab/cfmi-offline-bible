@@ -406,3 +406,23 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 
 
 - Analytics event version and configured app version updated to `13.2.0`; the existing configured Apps Script `/exec` endpoint is preserved.
+
+
+## v13.3.0 — Silent Welcome Option and Daily Reading-Plan Popup
+
+- Removed the HTML autoplay attribute from the welcome audio element. The existing welcome extract is still started by the app when the user has not selected silent mode; the saved preference is checked before any JavaScript playback attempt.
+- Added a **Welcome sound ON/OFF** toggle on the welcome page and in the reading-plan dialog. Choosing OFF pauses and resets the welcome audio immediately. The choice is stored locally in `cfmi.welcomeSoundMuted.v1` and remains in effect on subsequent launches, including offline use.
+- The Enter button now skips the intro wait and opens the Bible immediately while silent mode is selected.
+- Replaced the small embedded welcome reading notice with an automatically displayed modal dialog on app startup. It highlights today's CFMI reading (or the next scheduled reading on a Sunday), schedule date and place in the 66-book sequence.
+- Added modal actions: **Open today's/next reading**, **View full 66-book plan**, and **Remind me later**.
+- Opening today's reading transitions into the Bible and opens the scheduled chapter. Viewing the full programme enters the Bible and opens/scrolls to the full CFMI reading-plan panel.
+- The modal is shown again when the user returns to the welcome screen using Home.
+- Reading-plan buttons remain disabled until the Bible dataset is ready.
+- Offline cache updated to `cfmi-offline-bible-v44`; stylesheet `styles.css?v=30`; KJV loader now loads `app-core.js?v=18`.
+- Analytics event version updated to `13.3.0`; the configured CFMI Apps Script endpoint is preserved.
+
+
+### Deployment notes for v13.3.0
+- Replace the existing GitHub Pages repository contents with this release package and push the update.
+- The service-worker version is `cfmi-offline-bible-v44`. Close/reopen or refresh the app online once so the new welcome experience is cached.
+- No Google Apps Script update is required for this release; the existing analytics endpoint is unchanged.

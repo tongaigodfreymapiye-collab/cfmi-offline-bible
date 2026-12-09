@@ -112,27 +112,40 @@ function renderPlan(){
   if(list&&!list.childElementCount)CFMI_PLAN.forEach(name=>{const li=document.createElement("li");li.textContent=name;list.append(li);});
 }
 function renderWelcomeReadingNotice(){
-  const title=$("welcomeReadingTitle"),date=$("welcomeReadingDate"),button=$("openWelcomePlan");
-  if(!title||!date||!button)return;
-  const now=new Date(),scheduled=getPlanReadingForDate(now);
-  const item=scheduled.rest?getNextPlanReading(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)):scheduled;
-  if(scheduled.rest){
-    title.textContent="Rest and reflect";
-    date.textContent=`Sunday rest day · Next reading ${item.book} ${item.chapter} · ${formatPlanDate(item.date)}`;
-  }else if(scheduled.before){
-    title.textContent=`${item.book} ${item.chapter}`;
-    date.textContent="The CFMI reading sequence begins Monday, 30 November 2026.";
-  }else{
-    title.textContent=`${item.book} ${item.chapter}`;
-    date.textContent=`${formatPlanDate(item.date)} · Book ${item.bookNumber} of 66`;
-  }
-  button.disabled=false;
-  button.addEventListener("click",()=>{
-    if(!booksData[item.book])return;
-    pendingWelcomePlan={book:item.book,chapter:item.chapter};
-    $("openBible").click();
-  },{once:true});
+ const title=$("welcomeReadingTitle"),date=$("welcomeReadingDate"),button=$("openWelcomePlan");
+ const dialog=$("welcomeReadingDialog"),viewFull=$("viewWelcomeFullPlan");
+ if(!title||!date||!button||!dialog)return;
+ const now=new Date(),scheduled=getPlanReadingForDate(now);
+ const item=scheduled.rest?getNextPlanReading(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)):scheduled;
+
+ if(scheduled.rest){
+  title.textContent="Rest and reflect";
+  date.textContent=`Sunday rest day · Next reading ${item.book} ${item.chapter} · ${formatPlanDate(item.date)}`;
+  button.textContent="OPEN NEXT READING";
+ }else if(scheduled.before){
+  title.textContent=`${item.book} ${item.chapter}`;
+  date.textContent="The CFMI reading sequence begins Monday, 30 November 2026.";
+  button.textContent="OPEN SCHEDULED READING";
+ }else{
+  title.textContent=`${item.book} ${item.chapter}`;
+  date.textContent=`${formatPlanDate(item.date)} · Book ${item.bookNumber} of 66`;
+  button.textContent="OPEN TODAY’S READING";
+ }
+ const ready=!!booksData[item.book]&&!$("openBible")?.disabled;
+ button.disabled=!ready;
+ if(viewFull)viewFull.disabled=!ready;
+ button.onclick=()=>enterFromWelcomePlan(item,false);
+ if(viewFull)viewFull.onclick=()=>enterFromWelcomePlan(null,true);
+ $("closeWelcomePlanDialog").onclick=closeWelcomeReadingDialog;
+ $("remindWelcomePlan").onclick=closeWelcomeReadingDialog;
+ updateWelcomeSoundButtons();
+
+ if(!dialog.open){
+  try{if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
+  catch(error){dialog.setAttribute("open","");}
+ }
 }
+
 function openPlanReading(item){
   if(!item||item.rest||!booksData[item.book])return;
   changeBook(item.book,String(item.chapter));$("reader").classList.remove("hidden");$("welcome").classList.add("hidden");
@@ -176,12 +189,26 @@ function searchBible(){
 $("contentsBtn").addEventListener("click",()=>$("contentsPanel").classList.toggle("hidden"));
 $("closeContents").addEventListener("click",()=>$("contentsPanel").classList.add("hidden"));
 const welcomeAudio=$("welcomeAudio");
+const WELCOME_SOUND_PREF_KEY="cfmi.welcomeSoundMuted.v1";
 let welcomeAudioStarted=false;
 let welcomeAudioPending=false;
 let welcomeAudioUnavailable=false;
-let welcomeTransitionStarted=false,pendingWelcomePlan=null;
+let welcomeTransitionStarted=false,pendingWelcomePlan=null,pendingOpenReadingPlan=false;
+function isWelcomeSoundMuted(){
+ try{return localStorage.getItem(WELCOME_SOUND_PREF_KEY)==="1";}catch{return false;}
+}
+function updateWelcomeSoundButtons(){
+ const muted=isWelcomeSoundMuted();
+ const label=muted?"🔇 Welcome sound: OFF · Unmute":"🔊 Welcome sound: ON · Mute";
+ ["welcomeSoundToggle","welcomeDialogSoundToggle"].forEach(id=>{
+  const button=$(id);if(!button)return;
+  button.textContent=label;
+  button.setAttribute("aria-pressed",muted?"true":"false");
+  button.title=muted?"Enable the welcome introduction audio":"Silence the welcome introduction audio";
+ });
+}
 function startWelcomeAudio(){
- if(!welcomeAudio||welcomeAudioStarted||welcomeAudioPending||!welcomeAudio.paused)return;
+ if(isWelcomeSoundMuted()||!welcomeAudio||welcomeAudioStarted||welcomeAudioPending||!welcomeAudio.paused)return;
  welcomeAudioPending=true;
  try{
   const playback=welcomeAudio.play();
@@ -194,19 +221,27 @@ function stopWelcomeAudio(){
  if(!welcomeAudio)return;
  welcomeAudio.pause();
  try{welcomeAudio.currentTime=0;}catch{}
+ welcomeAudioStarted=false;
+ welcomeAudioPending=false;
 }
-// Start the supplied 00:24:10–00:24:28 segment as soon as the first page loads.
-// If autoplay is blocked by the browser, retry on the first user gesture on the welcome page.
+function setWelcomeSoundMuted(muted){
+ try{localStorage.setItem(WELCOME_SOUND_PREF_KEY,muted?"1":"0");}
+ catch(error){console.warn("Could not save welcome sound preference:",error);}
+ if(muted){stopWelcomeAudio();welcomeAudioUnavailable=false;}
+ else{welcomeAudioUnavailable=false;startWelcomeAudio();}
+ updateWelcomeSoundButtons();
+}
+function toggleWelcomeSound(){setWelcomeSoundMuted(!isWelcomeSoundMuted());}
+["welcomeSoundToggle","welcomeDialogSoundToggle"].forEach(id=>{
+ $(id)?.addEventListener("click",toggleWelcomeSound);
+});
+updateWelcomeSoundButtons();
 function initialiseWelcomeAudio(){
- if(!welcomeAudio)return;
+ if(!welcomeAudio||isWelcomeSoundMuted())return;
  startWelcomeAudio();
  const unlock=(event)=>{
-  if(event.target?.closest?.("#openBible")){
-   // This click is itself a valid browser gesture; start audio before the page transition.
-   startWelcomeAudio();
-  }else{
-   startWelcomeAudio();
-  }
+  if(event.target?.closest?.("#welcomeSoundToggle,#welcomeDialogSoundToggle"))return;
+  startWelcomeAudio();
   if(welcomeAudioStarted){
    document.removeEventListener("pointerdown",unlock,true);
    document.removeEventListener("keydown",unlock,true);
@@ -216,6 +251,22 @@ function initialiseWelcomeAudio(){
  document.addEventListener("keydown",unlock,true);
 }
 initialiseWelcomeAudio();
+function closeWelcomeReadingDialog(){
+ const dialog=$("welcomeReadingDialog");if(!dialog)return;
+ if(typeof dialog.close==="function"&&dialog.open)dialog.close();
+ else dialog.removeAttribute("open");
+}
+function enterFromWelcomePlan(item,showFullPlan=false){
+ if(item&&(!booksData[item.book]||$("openBible")?.disabled)){
+  const status=$("startupStatus");if(status)status.textContent="The Bible is still loading. Please wait until OPEN THE BIBLE becomes available.";
+  return;
+ }
+ pendingWelcomePlan=item?{book:item.book,chapter:item.chapter}:null;
+ pendingOpenReadingPlan=!!showFullPlan;
+ closeWelcomeReadingDialog();
+ if(isWelcomeSoundMuted()||!welcomeAudio||welcomeAudio.ended||welcomeAudioUnavailable)transitionIntoBible();
+ else $("openBible").click();
+}
 function transitionIntoBible(){
  if(welcomeTransitionStarted)return;
  welcomeTransitionStarted=true;
@@ -232,6 +283,11 @@ function transitionIntoBible(){
    const item=pendingWelcomePlan;pendingWelcomePlan=null;
    if(booksData[item.book]){changeBook(item.book,String(item.chapter));const planPanel=$("readingPlanPanel");if(planPanel)planPanel.open=true;}
   }
+  if(pendingOpenReadingPlan){
+   pendingOpenReadingPlan=false;
+   const planPanel=$("readingPlanPanel");
+   if(planPanel){planPanel.open=true;window.setTimeout(()=>planPanel.scrollIntoView({behavior:"smooth",block:"center"}),180);}
+  }
   updateAnalyticsConsentUI();
   startActiveUseDonationPrompt();
   window.scrollTo(0,0);
@@ -240,7 +296,7 @@ function transitionIntoBible(){
 }
 $("openBible").addEventListener("click",()=>{
  if(welcomeTransitionStarted)return;
- if(welcomeAudioUnavailable||!welcomeAudio||welcomeAudio.ended){transitionIntoBible();return;}
+ if(isWelcomeSoundMuted()||welcomeAudioUnavailable||!welcomeAudio||welcomeAudio.ended){transitionIntoBible();return;}
  const openButton=$("openBible");
  openButton.disabled=true;
  openButton.textContent="WELCOME INTRO PLAYING…";
@@ -270,7 +326,7 @@ $("openBible").addEventListener("click",()=>{
   }
  }
 });
-$("homeBtn").addEventListener("click",()=>{$("reader").classList.add("hidden");$("welcome").classList.remove("hidden");window.scrollTo(0,0);});
+$("homeBtn").addEventListener("click",()=>{$("reader").classList.add("hidden");$("welcome").classList.remove("hidden");renderWelcomeReadingNotice();updateWelcomeSoundButtons();window.scrollTo(0,0);});
 function updateStudyLists(){
   const bookmarks=read(KEYS.bookmarks,[]),vh=read(KEYS.verseHighlights,{});
   $("bookmarkCount").textContent=bookmarks.length;$("highlightCount").textContent=Object.keys(vh).length;
@@ -483,7 +539,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="13.2.0";
+const CFMI_ANALYTICS_VERSION="13.3.0";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){

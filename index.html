@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=29"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=30"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -12,14 +12,32 @@
  <div class="welcome-content welcome-banner-content">
   <img class="welcome-hero-artwork" src="./assets/cfmi-welcome-scroll-banner.png" alt="Consuming Fire Ministries International: crown, biblical scrolls, open Bible and ministry flame">
   <div class="glow-word welcome-cfmi-pulse" aria-label="CFMI">CFMI</div>
-  <div id="welcomeReadingNotice" class="welcome-reading-notice" role="status" aria-live="polite">
-   <div><span class="reading-notice-kicker">TODAY’S CFMI BIBLE STUDY</span><strong id="welcomeReadingTitle">Preparing today’s reading…</strong><small id="welcomeReadingDate"></small></div>
-   <button id="openWelcomePlan" class="secondary-btn" type="button" disabled>OPEN TODAY’S READING</button>
-  </div>
+  <dialog id="welcomeReadingDialog" class="cfmi-dialog welcome-reading-dialog" aria-labelledby="welcomeReadingDialogTitle">
+   <div class="dialog-inner welcome-reading-dialog-inner">
+    <button class="dialog-close" id="closeWelcomePlanDialog" type="button" aria-label="Close reading plan">×</button>
+    <p class="donation-eyebrow">CONSUMING FIRE MINISTRIES INTERNATIONAL</p>
+    <h2 id="welcomeReadingDialogTitle">Today’s Bible Study Reading</h2>
+    <div class="welcome-plan-feature">
+     <span id="welcomeReadingDate">Preparing today’s schedule…</span>
+     <strong id="welcomeReadingTitle">Preparing today’s reading…</strong>
+     <small>CFMI 66-book Bible reading programme</small>
+    </div>
+    <p class="welcome-plan-description">Read one chapter each day, Monday to Saturday. Sundays are set aside for rest and reflection. Continue through the official CFMI order of all 66 books.</p>
+    <div class="welcome-plan-dialog-actions">
+     <button id="openWelcomePlan" class="primary-btn" type="button" disabled>OPEN TODAY’S READING</button>
+     <button id="viewWelcomeFullPlan" class="secondary-btn" type="button" disabled>VIEW FULL 66-BOOK PLAN</button>
+    </div>
+    <div class="welcome-plan-dialog-footer">
+     <button id="remindWelcomePlan" class="text-btn" type="button">REMIND ME LATER</button>
+     <button id="welcomeDialogSoundToggle" class="welcome-sound-toggle" type="button" aria-pressed="false">🔊 Welcome sound: ON · Mute</button>
+    </div>
+   </div>
+  </dialog>
   <p class="tagline welcome-tagline">Read the Word of God offline — anytime, anywhere.</p>
   <p class="developer welcome-developer">Developed by Engineer Tongai Godfrey Mapiye (2026).</p>
-  <audio id="welcomeAudio" preload="auto" autoplay playsinline src="./assets/welcome-sermon-extract.mp3"></audio>
+  <audio id="welcomeAudio" preload="auto" playsinline src="./assets/welcome-sermon-extract.mp3"></audio>
   <button id="openBible" class="primary-btn welcome-enter-btn" disabled>LOADING BIBLE…</button>
+  <button id="welcomeSoundToggle" class="welcome-sound-toggle welcome-sound-main" type="button" aria-pressed="false">🔊 Welcome sound: ON · Mute</button>
   <button id="welcomeDonateBtn" class="welcome-donate-btn" type="button">♥ GIVE A DONATION</button>
   <p id="startupStatus" class="startup-status" aria-live="polite">Preparing your offline Bible…</p>
  </div>
