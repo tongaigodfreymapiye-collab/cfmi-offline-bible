@@ -436,38 +436,19 @@ async function activateTranslation(id){
 // CFMI giving experience: optional prompt after five active minutes in the reader.
 const CFMI_USSD_CODE="*151*2*7*005293#";
 function openDonationInfo(){
- const dlg=$("donationInfoDialog");
- if(dlg?.showModal){if(!dlg.open)dlg.showModal();}
- else window.alert("EcoCash short code: "+CFMI_USSD_CODE+" · Merchant code: 005293");
-}
-function closeDialog(id){const d=$(id);if(d?.open)d.close();}
-$("welcomeDonateBtn")?.addEventListener("click",openDonationInfo);
-$("donateQuickBtn")?.addEventListener("click",openDonationInfo);
-$("closeDonationInfo")?.addEventListener("click",()=>closeDialog("donationInfoDialog"));
-$("closeDonationPrompt")?.addEventListener("click",()=>{
- localStorage.setItem("cfmi.donation.remindNext","1");
- closeDialog("donationPromptDialog");
-});
-$("donationPromptNow")?.addEventListener("click",()=>{
- closeDialog("donationPromptDialog");
- openDonationInfo();
-});
-$("donationPromptNext")?.addEventListener("click",()=>{
- localStorage.setItem("cfmi.donation.remindNext","1");
- closeDialog("donationPromptDialog");
-});
-$("copyEcoCashCode")?.addEventListener("click",async()=>{
- const b=$("copyEcoCashCode");
- try{
-  await navigator.clipboard.writeText(CFMI_USSD_CODE);
-  b.textContent="Copied";
- }catch{
-  const area=document.createElement("textarea");area.value=CFMI_USSD_CODE;document.body.append(area);area.select();
-  try{document.execCommand("copy");b.textContent="Copied";}catch{b.textContent=CFMI_USSD_CODE;}
-  area.remove();
+ if(window.CFMI_DONATION_UI&&typeof window.CFMI_DONATION_UI.open==="function"){
+  return window.CFMI_DONATION_UI.open();
  }
- setTimeout(()=>{if(b)b.textContent="Copy USSD code";},2200);
-});
+ window.alert("EcoCash short code: "+CFMI_USSD_CODE+" · Merchant code: 005293");
+}
+function closeDialog(id){
+ if(window.CFMI_DONATION_UI&&typeof window.CFMI_DONATION_UI.close==="function"){
+  window.CFMI_DONATION_UI.close(id);
+  return;
+ }
+ const dialog=$(id);
+ if(dialog){dialog.removeAttribute("open");dialog.classList.remove("cfmi-dialog-fallback-open");}
+}
 let donationPromptTimer=null,donationActiveMilliseconds=0,donationLastTick=0,donationPromptShownThisSession=false;
 function startActiveUseDonationPrompt(){
  if(donationPromptTimer)return;

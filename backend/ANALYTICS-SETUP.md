@@ -19,7 +19,7 @@ Offline events are stored on that device and queued. They are sent after the dev
 
 1. Open [Google Apps Script](https://script.google.com/).
 2. Create a new standalone project.
-3. Replace the contents of `Code.gs` with `backend/GoogleAppsScript.gs` from this package.
+3. Open `backend/GoogleAppsScript.gs` from this package in a plain-text editor, copy only the JavaScript source (from the opening `/*` comment to the final `}`), then paste it into the Apps Script editor's `Code.gs`. Do not copy this Markdown setup guide, ZIP filenames, or ``` code fences into `Code.gs`.
 4. Save the project.
 5. Select the `setup` function and click **Run** once. Authorise it. The execution log shows the private Google Sheet link created for CFMI.
 6. Select **Deploy → New deployment → Web app**.
@@ -57,3 +57,10 @@ The app presents an explicit opt-in choice and allows people to stop future anal
 - Browser storage identifies an app/browser profile, not a guaranteed unique physical device. No fingerprinting is used.
 - `new_installation` means first recorded browser-profile use after consent. `pwa_installed` is the browser's install signal where supported. Some browsers do not expose a PWA install event.
 - The web app endpoint is public so opted-in app copies can write to it. Keep the spreadsheet private, review activity periodically, and redeploy if the endpoint is abused.
+
+
+## Troubleshooting: "SyntaxError: Invalid or unexpected token line: 1"
+
+This is commonly caused by pasting the Markdown setup guide (which begins with `#`) or Markdown code fences into `Code.gs`. `Code.gs` must contain only JavaScript.
+
+Use the standalone `CFMI-Analytics-Code.gs` file provided with the release. Its first line is `/*`, it is plain ASCII text without a byte-order mark or Markdown fences, and it has been checked with a JavaScript syntax parser. In Apps Script, select all existing `Code.gs` content, delete it, and paste only the contents of this `.gs` file.

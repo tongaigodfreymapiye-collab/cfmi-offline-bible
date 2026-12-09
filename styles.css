@@ -476,3 +476,28 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
 }
 
 .analytics-sync-status{margin:8px 0 0;color:#7a684b;font-size:.73rem;line-height:1.4}
+
+
+/* v12.9.2 — dependable EcoCash donation dialog fallback */
+.cfmi-dialog[open]{
+ z-index:10001;
+}
+.cfmi-dialog.cfmi-dialog-fallback-open[open]{
+ display:block;
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ margin:0;
+ z-index:10001;
+}
+body.cfmi-dialog-fallback-active::before{
+ content:"";
+ position:fixed;
+ inset:0;
+ background:rgba(7,12,22,.72);
+ backdrop-filter:blur(4px);
+ z-index:10000;
+}
+.cfmi-dialog-fallback-open .dialog-inner{max-height:85vh;overflow:auto}
+#welcomeDonateBtn,#donateQuickBtn,#donationPromptNow,#copyEcoCashCode{position:relative;z-index:1;pointer-events:auto}

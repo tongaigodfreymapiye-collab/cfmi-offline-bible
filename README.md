@@ -231,3 +231,21 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - Important: central analytics are not live until the CFMI owner deploys the included Apps Script backend and sets its Web App URL in `assets/analytics-config.js`. Without that URL, events remain local.
 - A random installation ID identifies a browser profile, not a physical hardware serial number. Clearing browser storage or using another profile creates another ID. Offline activity syncs only after connectivity returns.
 - App version: `12.9`; service-worker cache: `cfmi-offline-bible-v34`.
+
+
+## v12.9.1 — Google Apps Script Code.gs syntax fix
+
+- Replaced `backend/GoogleAppsScript.gs` with a clean plain-ASCII JavaScript version using conservative Apps Script V8-compatible syntax.
+- Added a troubleshooting note explaining that the Markdown setup guide must not be pasted into Code.gs.
+- The standalone `CFMI-Analytics-Code.gs` is supplied separately for direct copy/paste.
+- Front-end app behaviour and service-worker cache remain v34; this release updates only the analytics backend script and its setup instructions.
+
+
+## v12.9.2 — EcoCash donation button repair
+
+- Moved donation button handling into a small standalone `assets/donation-ui.js` file, loaded directly by `index.html` rather than relying only on the dynamically loaded Bible-reader core.
+- Added delegated click handling for the welcome-page Give a Donation button, reader toolbar Give button, timed-prompt Give button, dialog close buttons, and Copy USSD code button.
+- Added a robust modal fallback for browsers where the native HTML `<dialog>.showModal()` method is unavailable or throws.
+- The donation info dialog can be opened from both the welcome page and the reader toolbar.
+- Kept the EcoCash QR, USSD code, merchant code, instructions and complete giving guide unchanged.
+- Updated service-worker cache to `cfmi-offline-bible-v35`.
