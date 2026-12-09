@@ -10,9 +10,9 @@
    if(!data||Object.keys(data).length!==66)throw new Error("Bible data is incomplete.");
    window.CFMI_KJV=data;
    const script=document.createElement("script");
-   script.src=new URL("./app-core.js?v=14",document.baseURI).toString();
+   script.src=new URL("./app-core.js?v=15",document.baseURI).toString();
    script.onload=()=>{
-     button.disabled=false;button.textContent="OPEN THE BIBLE";
+     button.disabled=false;button.textContent="OPEN THE BIBLE";const welcomePlanButton=document.getElementById("openWelcomePlan");if(welcomePlanButton)welcomePlanButton.disabled=false;
      status.textContent="Bible loaded. Offline access is prepared after the first successful online visit.";
      document.dispatchEvent(new CustomEvent("cfmi:bible-ready"));
    };

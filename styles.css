@@ -409,3 +409,70 @@ body{background:radial-gradient(ellipse at 50% -18%,#24130f 0%,var(--bg) 48%);}
  .welcome-leaving .startup-status,
  .welcome-leaving .welcome-scripture-footer{transition:none}
 }
+
+
+/* v12.9 — CFMI reading notice, EcoCash giving and privacy-aware analytics */
+.welcome-reading-notice{
+ width:min(100%,760px);display:flex;align-items:center;justify-content:space-between;gap:14px;
+ margin:6px auto 10px;padding:12px 16px;border:1px solid #d6b66e;border-radius:14px;
+ background:linear-gradient(120deg,#fffdf7,#fff6e3);box-shadow:0 6px 22px rgba(114,79,20,.08);text-align:left;
+}
+.welcome-reading-notice>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.reading-notice-kicker{font-size:.65rem;letter-spacing:.15em;font-weight:800;color:#9b6b22}
+#welcomeReadingTitle{font-family:Georgia,serif;font-size:1.04rem;color:#17315d}
+#welcomeReadingDate{font-size:.75rem;color:#6d665c}
+.welcome-reading-notice button{white-space:nowrap;color:#755019;border-color:#c49a4b}
+.welcome-donate-btn{margin:11px 0 2px;padding:10px 24px;border:1px solid #bd231b;border-radius:999px;background:linear-gradient(110deg,#ab1715,#e42c24);color:#fff;font-weight:800;letter-spacing:.05em;box-shadow:0 5px 16px #b51c1726;cursor:pointer}
+.welcome-donate-btn:hover{filter:brightness(1.06)}
+.donate-quick-btn{color:#fff!important;border-color:#9f2a22!important;background:linear-gradient(110deg,#9c1a17,#d42b22)!important}
+.analytics-consent-notice{
+ margin:10px 0;padding:14px 16px;border:1px solid #c7a15c;border-radius:13px;
+ background:linear-gradient(110deg,#fffdf7,#f8f0df);color:#342719;
+ box-shadow:0 5px 16px rgba(75,55,20,.07)
+}
+.analytics-consent-notice>div:first-child{max-width:100%}
+.analytics-consent-notice strong{color:#18315a;font-size:.95rem}
+.analytics-consent-notice p{margin:5px 0 10px;color:#665a48;font-size:.8rem;line-height:1.45}
+.analytics-consent-actions{display:flex;gap:8px;flex-wrap:wrap}
+.analytics-consent-actions .primary-btn{font-size:.78rem}
+.privacy-settings-btn{margin-top:8px;border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:.75rem;cursor:pointer}
+.cfmi-dialog{
+ width:min(94vw,660px);max-width:660px;max-height:90vh;overflow:auto;
+ padding:0;border:1px solid #caa65a;border-radius:20px;
+ background:linear-gradient(145deg,#fffefa,#f8f1e4);color:#1d2941;
+ box-shadow:0 25px 90px rgba(0,0,0,.4)
+}
+.cfmi-dialog::backdrop{background:rgba(7,12,22,.68);backdrop-filter:blur(4px)}
+.dialog-inner{position:relative;padding:28px clamp(18px,4vw,36px) 25px;text-align:center}
+.dialog-close{position:absolute;top:10px;right:13px;width:34px;height:34px;border:0;border-radius:50%;background:#e8dfce;color:#4a3923;font-size:24px;line-height:1;cursor:pointer}
+.donation-eyebrow{font-size:.66rem;font-weight:900;letter-spacing:.15em;color:#a47426;margin:0 0 8px}
+.cfmi-dialog h2{margin:0 auto 10px;font-family:Georgia,serif;font-size:clamp(1.3rem,4vw,1.8rem);color:#142c59}
+.cfmi-dialog p{line-height:1.55}
+.donation-prompt-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:18px 0 10px}
+.donation-prompt-dialog .dialog-inner>small{color:#726a5c;font-size:.72rem}
+.donation-info-inner{text-align:left}
+.donation-info-inner h2,.donation-info-inner>.donation-eyebrow,.donation-info-inner .donation-lead{text-align:center}
+.donation-lead{color:#625747;font-size:.88rem}
+.ecocash-donation-code{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:16px 0;padding:15px;border:1px solid #c7d2e6;border-radius:14px;background:#fff}
+.ecocash-donation-code>div{display:flex;flex-direction:column;gap:7px;min-width:0}
+.ecocash-donation-code small{color:#66728b;font-size:.7rem;letter-spacing:.04em}
+.ecocash-donation-code strong{font-size:clamp(1.05rem,3vw,1.4rem);letter-spacing:.015em;color:#bd211c;overflow-wrap:anywhere}
+.ecocash-donation-code img{width:clamp(118px,26vw,172px);height:auto;flex:0 0 auto;image-rendering:pixelated}
+.ecocash-dial-button{display:block;text-align:center;text-decoration:none;padding:14px 18px;border-radius:999px;background:linear-gradient(110deg,#0b3474,#1250a5);color:#fff;font-weight:900;letter-spacing:.04em;box-shadow:0 6px 18px #0e357633}
+.copy-ussd-btn{display:block;margin:10px auto 0}
+.ecocash-instructions{font-size:.8rem;color:#514b43;background:#fff8e9;padding:12px;border-left:3px solid #d7ad51;border-radius:8px}
+.giving-guide-details{margin:12px 0;padding:10px;border:1px solid #d8c8a9;border-radius:10px;background:#fff}
+.giving-guide-details summary{cursor:pointer;font-weight:700;color:#17315d}
+.giving-guide-details img{display:block;width:100%;height:auto;margin-top:12px;border-radius:8px}
+.giving-scripture{font-family:Georgia,serif;font-size:.8rem;font-style:italic;text-align:center;color:#8a651f;margin:14px 0 0}
+@media(max-width:600px){
+ .welcome-reading-notice{align-items:flex-start;flex-direction:column}
+ .welcome-reading-notice button{width:100%}
+ .ecocash-donation-code{flex-direction:column;text-align:center}
+ .ecocash-donation-code>div{align-items:center}
+ .ecocash-donation-code img{width:180px}
+ .donation-prompt-actions>*{width:100%}
+ .analytics-consent-actions>*{width:100%}
+}
+
+.analytics-sync-status{margin:8px 0 0;color:#7a684b;font-size:.73rem;line-height:1.4}

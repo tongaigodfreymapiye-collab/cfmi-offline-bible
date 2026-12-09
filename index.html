@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=21"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=22"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -12,15 +12,25 @@
  <div class="welcome-content welcome-banner-content">
   <img class="welcome-hero-artwork" src="./assets/cfmi-welcome-scroll-banner.png" alt="Consuming Fire Ministries International: crown, biblical scrolls, open Bible and ministry flame">
   <div class="glow-word welcome-cfmi-pulse" aria-label="CFMI">CFMI</div>
+  <div id="welcomeReadingNotice" class="welcome-reading-notice" role="status" aria-live="polite">
+   <div><span class="reading-notice-kicker">TODAY’S CFMI BIBLE STUDY</span><strong id="welcomeReadingTitle">Preparing today’s reading…</strong><small id="welcomeReadingDate"></small></div>
+   <button id="openWelcomePlan" class="secondary-btn" type="button" disabled>OPEN TODAY’S READING</button>
+  </div>
   <p class="tagline welcome-tagline">Read the Word of God offline — anytime, anywhere.</p>
   <p class="developer welcome-developer">Developed by Engineer Tongai Godfrey Mapiye (2026).</p>
   <audio id="welcomeAudio" preload="auto" autoplay playsinline src="./assets/welcome-sermon-extract.mp3"></audio>
   <button id="openBible" class="primary-btn welcome-enter-btn" disabled>LOADING BIBLE…</button>
+  <button id="welcomeDonateBtn" class="welcome-donate-btn" type="button">♥ GIVE A DONATION</button>
   <p id="startupStatus" class="startup-status" aria-live="polite">Preparing your offline Bible…</p>
  </div>
  <div class="welcome-footer welcome-scripture-footer">“Thy word is a lamp unto my feet, and a light unto my path.” — Psalm 119:105</div>
 </section>
 <section id="reader" class="reader hidden">
+ <section id="analyticsConsentNotice" class="analytics-consent-notice hidden" aria-label="Optional anonymous usage statistics">
+  <div><strong>Help improve CFMI Bible?</strong><p>Optionally share a random, pseudonymous installation ID, visits and active-use minutes. Events stay on this device while offline and sync only after you opt in and reconnect. If configured, CFMI stores these statistics in its private Google Sheet for up to 12 months. The app does not send names, phone numbers, Bible references, IP addresses or location in these analytics events. Google may still process standard connection metadata.</p></div>
+  <p id="analyticsSyncStatus" class="analytics-sync-status">Analytics are optional. Without a configured CFMI endpoint, events remain on this device only.</p>
+  <div class="analytics-consent-actions"><button id="allowAnalytics" class="primary-btn compact" type="button">Allow usage statistics</button><button id="declineAnalytics" class="secondary-btn" type="button">No thanks</button></div>
+ </section>
  <header class="topbar">
   <div class="mini-brand"><img src="./assets/cfmi-logo.png" alt="CFMI"><div><strong>CFMI</strong><small>OFFLINE BIBLE</small></div></div>
   <div class="top-actions">
@@ -29,6 +39,7 @@
    <button id="themeBtn" class="icon-btn" aria-label="Toggle reading theme">◐</button>
    <button id="libraryBtn" class="icon-btn" aria-label="Resource library">▤ Library</button>
    <button id="projectorQuickBtn" class="icon-btn projector-quick-btn" type="button" aria-label="Open Live Projector">▣ Projector</button>
+   <button id="donateQuickBtn" class="icon-btn donate-quick-btn" type="button" aria-label="Give a donation">♥ Give</button>
    <button id="homeBtn" class="icon-btn" aria-label="Home">⌂</button>
   </div>
  </header>
@@ -142,9 +153,43 @@
    <p class="fine-print">Browser alarms cannot be guaranteed when the app is fully closed or Android suspends it. A native Android app is required for reliable background alarms.</p>
   </div></details>
  </section>
- <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).</footer>
+ <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).<br><button id="analyticsPrivacySettings" class="privacy-settings-btn" type="button">Privacy & usage statistics settings</button></footer>
  </div>
 </section>
+
+
+<dialog id="donationPromptDialog" class="cfmi-dialog donation-prompt-dialog" aria-labelledby="donationPromptTitle">
+ <div class="dialog-inner">
+  <button class="dialog-close" id="closeDonationPrompt" type="button" aria-label="Close">×</button>
+  <p class="donation-eyebrow">SUPPORT THE WORK OF THE GOSPEL</p>
+  <h2 id="donationPromptTitle">Has CFMI Bible been a blessing to you?</h2>
+  <p>Your gift helps Consuming Fire Ministries International preach and teach God’s Word, disciple believers, reach more people and support ministry operations.</p>
+  <div class="donation-prompt-actions">
+   <button id="donationPromptNow" class="primary-btn" type="button">GIVE A DONATION</button>
+   <button id="donationPromptNext" class="secondary-btn" type="button">REMIND ME NEXT TIME</button>
+  </div>
+  <small>You can continue using the Bible without donating.</small>
+ </div>
+</dialog>
+
+<dialog id="donationInfoDialog" class="cfmi-dialog donation-info-dialog" aria-labelledby="donationInfoTitle">
+ <div class="dialog-inner donation-info-inner">
+  <button class="dialog-close" id="closeDonationInfo" type="button" aria-label="Close">×</button>
+  <p class="donation-eyebrow">CONSUMING FIRE MINISTRIES INTERNATIONAL</p>
+  <h2 id="donationInfoTitle">Give a donation via EcoCash</h2>
+  <p class="donation-lead">If this Bible application has been a blessing to you, you can give directly to Consuming Fire Ministries International.</p>
+  <div class="ecocash-donation-code">
+   <div><small>ECONET ECOCASH USSD CODE</small><strong id="ecocashUssdCode">*151*2*7*005293#</strong><small>Merchant code: <b>005293</b></small></div>
+   <img src="./assets/ecocash-ussd-qr.png" alt="QR code to open the EcoCash USSD dialler" width="172" height="172">
+  </div>
+  <a id="dialEcoCash" class="ecocash-dial-button" href="tel:*151*2*7*005293%23">☎ OPEN ECOCASH DIALER</a>
+  <button id="copyEcoCashCode" class="secondary-btn copy-ussd-btn" type="button">Copy USSD code</button>
+  <p class="ecocash-instructions">For Econet Zimbabwe mobile numbers. Scan the QR code or tap the dial button, then follow the EcoCash prompts. Select <b>7. Payments</b>, enter merchant code <b>005293</b>, enter your chosen amount and complete the payment on your phone. Your EcoCash PIN is entered only on your phone — never in this app.</p>
+  <details class="giving-guide-details"><summary>View the full donation guide</summary><img src="./assets/ecocash-donation-guide.jpg" alt="CFMI EcoCash donation instructions and ministry giving guide" loading="lazy"></details>
+  <p class="giving-scripture">“Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.” — 2 Corinthians 9:7</p>
+ </div>
+</dialog>
+
 </main>
-<script src="./projector-controller.js?v=16"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
+<script src="./projector-controller.js?v=16"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
 </body></html>

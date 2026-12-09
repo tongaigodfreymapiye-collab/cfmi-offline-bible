@@ -218,3 +218,16 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - If the user presses OPEN THE BIBLE while the intro is playing, the welcome page remains visible until the 18-second clip finishes, then the logo fades out and the Bible reader opens. The clip is stopped at the end of the transition.
 - The clip is bundled locally and precached for offline use.
 - Cache version: `cfmi-offline-bible-v33`.
+
+
+## v12.9 — EcoCash Giving, Reading Reminder and Anonymous Analytics
+
+- Added the supplied CFMI EcoCash giving guide, a local QR code that encodes `tel:*151*2*7*005293%23`, a clickable dialer action for Econet Zimbabwe numbers, a merchant code display (`005293`), and a copy-code action.
+- Added a donation prompt after five minutes of foreground, active Bible-reader use. Users can give immediately or choose to be reminded next time. The app does not block Bible use or require a donation.
+- Added the CFMI daily reading-plan reminder to the welcome page, calculated from the existing 66-book CFMI sequence. A user can open the scheduled chapter directly.
+- Added optional anonymous analytics with an explicit opt-in. The app queues `new_installation`, `visit`, `active_minute`, and supported PWA install events locally while offline; opted-in records sync when online and the endpoint is configured.
+- Added a Google Apps Script + private Google Sheets backend at `backend/GoogleAppsScript.gs`, setup instructions at `backend/ANALYTICS-SETUP.md`, and `assets/analytics-config.js`.
+- Analytics are disabled until users opt in. No names, phone numbers, exact Bible passages, device fingerprints or precise location are collected by this feature.
+- Important: central analytics are not live until the CFMI owner deploys the included Apps Script backend and sets its Web App URL in `assets/analytics-config.js`. Without that URL, events remain local.
+- A random installation ID identifies a browser profile, not a physical hardware serial number. Clearing browser storage or using another profile creates another ID. Offline activity syncs only after connectivity returns.
+- App version: `12.9`; service-worker cache: `cfmi-offline-bible-v34`.

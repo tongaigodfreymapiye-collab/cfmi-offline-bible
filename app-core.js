@@ -111,6 +111,28 @@ function renderPlan(){
   const list=$("planBookList");
   if(list&&!list.childElementCount)CFMI_PLAN.forEach(name=>{const li=document.createElement("li");li.textContent=name;list.append(li);});
 }
+function renderWelcomeReadingNotice(){
+  const title=$("welcomeReadingTitle"),date=$("welcomeReadingDate"),button=$("openWelcomePlan");
+  if(!title||!date||!button)return;
+  const now=new Date(),scheduled=getPlanReadingForDate(now);
+  const item=scheduled.rest?getNextPlanReading(new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,12)):scheduled;
+  if(scheduled.rest){
+    title.textContent="Rest and reflect";
+    date.textContent=`Sunday rest day · Next reading ${item.book} ${item.chapter} · ${formatPlanDate(item.date)}`;
+  }else if(scheduled.before){
+    title.textContent=`${item.book} ${item.chapter}`;
+    date.textContent="The CFMI reading sequence begins Monday, 30 November 2026.";
+  }else{
+    title.textContent=`${item.book} ${item.chapter}`;
+    date.textContent=`${formatPlanDate(item.date)} · Book ${item.bookNumber} of 66`;
+  }
+  button.disabled=false;
+  button.addEventListener("click",()=>{
+    if(!booksData[item.book])return;
+    pendingWelcomePlan={book:item.book,chapter:item.chapter};
+    $("openBible").click();
+  },{once:true});
+}
 function openPlanReading(item){
   if(!item||item.rest||!booksData[item.book])return;
   changeBook(item.book,String(item.chapter));$("reader").classList.remove("hidden");$("welcome").classList.add("hidden");
@@ -157,7 +179,7 @@ const welcomeAudio=$("welcomeAudio");
 let welcomeAudioStarted=false;
 let welcomeAudioPending=false;
 let welcomeAudioUnavailable=false;
-let welcomeTransitionStarted=false;
+let welcomeTransitionStarted=false,pendingWelcomePlan=null;
 function startWelcomeAudio(){
  if(!welcomeAudio||welcomeAudioStarted||welcomeAudioPending||!welcomeAudio.paused)return;
  welcomeAudioPending=true;
@@ -206,6 +228,12 @@ function transitionIntoBible(){
   welcome.classList.add("hidden");
   welcome.classList.remove("welcome-leaving");
   $("reader").classList.remove("hidden");
+  if(pendingWelcomePlan){
+   const item=pendingWelcomePlan;pendingWelcomePlan=null;
+   if(booksData[item.book]){changeBook(item.book,String(item.chapter));const planPanel=$("readingPlanPanel");if(planPanel)planPanel.open=true;}
+  }
+  updateAnalyticsConsentUI();
+  startActiveUseDonationPrompt();
   window.scrollTo(0,0);
   welcomeTransitionStarted=false;
  },1250);
@@ -323,7 +351,7 @@ $("enableAlarm").addEventListener("click",async()=>{
 $("disableAlarm").addEventListener("click",()=>{write(KEYS.alarm,{enabled:false,time:$("alarmTime").value});updateAlarmStatus();});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlarm();});
 window.addEventListener("focus",checkAlarm);
-updateAlarmStatus();renderPlan();if(alarmTimer)clearInterval(alarmTimer);alarmTimer=setInterval(()=>{checkAlarm();renderPlan();},10000);
+updateAlarmStatus();renderPlan();renderWelcomeReadingNotice();if(alarmTimer)clearInterval(alarmTimer);alarmTimer=setInterval(()=>{checkAlarm();renderPlan();},10000);
 
 
 // Downloadable, user-selected resources are stored in IndexedDB for offline use.
@@ -403,7 +431,212 @@ async function activateTranslation(id){
   booksData=saved.data;bookNames=Object.keys(booksData);currentTranslation=id;document.documentElement.dir=saved.translation?.textDirection||"ltr";$("verseList").dir=saved.translation?.textDirection||"ltr";currentBook=bookNames.includes(currentBook)?currentBook:bookNames[0];
   currentChapter=chaptersFor(currentBook).includes(currentChapter)?currentChapter:"1";
   $("translationTitle").textContent=saved.name;$("translationSubtitle").textContent=id==="KJV"?"66 Books · 31,102 verses · Available offline":`${bookNames.length} Books · Installed on this device · Offline ready`;
-  setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
+  
+// -----------------------------------------------------------------------------
+// CFMI giving experience: optional prompt after five active minutes in the reader.
+const CFMI_USSD_CODE="*151*2*7*005293#";
+function openDonationInfo(){
+ const dlg=$("donationInfoDialog");
+ if(dlg?.showModal){if(!dlg.open)dlg.showModal();}
+ else window.alert("EcoCash short code: "+CFMI_USSD_CODE+" · Merchant code: 005293");
+}
+function closeDialog(id){const d=$(id);if(d?.open)d.close();}
+$("welcomeDonateBtn")?.addEventListener("click",openDonationInfo);
+$("donateQuickBtn")?.addEventListener("click",openDonationInfo);
+$("closeDonationInfo")?.addEventListener("click",()=>closeDialog("donationInfoDialog"));
+$("closeDonationPrompt")?.addEventListener("click",()=>{
+ localStorage.setItem("cfmi.donation.remindNext","1");
+ closeDialog("donationPromptDialog");
+});
+$("donationPromptNow")?.addEventListener("click",()=>{
+ closeDialog("donationPromptDialog");
+ openDonationInfo();
+});
+$("donationPromptNext")?.addEventListener("click",()=>{
+ localStorage.setItem("cfmi.donation.remindNext","1");
+ closeDialog("donationPromptDialog");
+});
+$("copyEcoCashCode")?.addEventListener("click",async()=>{
+ const b=$("copyEcoCashCode");
+ try{
+  await navigator.clipboard.writeText(CFMI_USSD_CODE);
+  b.textContent="Copied";
+ }catch{
+  const area=document.createElement("textarea");area.value=CFMI_USSD_CODE;document.body.append(area);area.select();
+  try{document.execCommand("copy");b.textContent="Copied";}catch{b.textContent=CFMI_USSD_CODE;}
+  area.remove();
+ }
+ setTimeout(()=>{if(b)b.textContent="Copy USSD code";},2200);
+});
+let donationPromptTimer=null,donationActiveMilliseconds=0,donationLastTick=0,donationPromptShownThisSession=false;
+function startActiveUseDonationPrompt(){
+ if(donationPromptTimer)return;
+ donationLastTick=Date.now();
+ donationPromptTimer=setInterval(()=>{
+  const now=Date.now(),elapsed=Math.min(2500,Math.max(0,now-donationLastTick));donationLastTick=now;
+  const readerVisible=!$("reader").classList.contains("hidden");
+  if(document.visibilityState==="visible"&&readerVisible&&!donationPromptShownThisSession){
+   donationActiveMilliseconds+=elapsed;
+   if(donationActiveMilliseconds>=5*60*1000){
+    donationPromptShownThisSession=true;
+    const prompt=$("donationPromptDialog");
+    const title=$("donationPromptTitle");
+    const reminder=localStorage.getItem("cfmi.donation.remindNext")==="1";
+    if(title)title.textContent=reminder?"A reminder you asked us to show":"Has CFMI Bible been a blessing to you?";
+    localStorage.removeItem("cfmi.donation.remindNext");
+    if(prompt?.showModal&&!prompt.open)prompt.showModal();
+   }
+  }
+ },1000);
+}
+$("donationPromptDialog")?.addEventListener("click",e=>{
+ if(e.target===$("donationPromptDialog"))closeDialog("donationPromptDialog");
+});
+$("donationInfoDialog")?.addEventListener("click",e=>{
+ if(e.target===$("donationInfoDialog"))closeDialog("donationInfoDialog");
+});
+
+// -----------------------------------------------------------------------------
+// Optional, consent-based anonymous analytics. Nothing is sent before opt-in.
+// Events are queued locally while offline and synchronised when a backend URL exists.
+const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
+const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
+const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
+const CFMI_ANALYTICS_VERSION="12.9";
+let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
+function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
+function analyticsInstallId(){
+ let id=localStorage.getItem(CFMI_ANALYTICS_ID_KEY);
+ if(!id){
+  id=(window.crypto&&window.crypto.randomUUID?window.crypto.randomUUID():"cfmi-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2));
+  localStorage.setItem(CFMI_ANALYTICS_ID_KEY,id);
+ }
+ return id;
+}
+function analyticsQueue(){
+ try{return JSON.parse(localStorage.getItem(CFMI_ANALYTICS_QUEUE_KEY)||"[]")}catch{return[]}
+}
+function saveAnalyticsQueue(queue){
+ try{localStorage.setItem(CFMI_ANALYTICS_QUEUE_KEY,JSON.stringify(queue.slice(-1200)))}catch{}
+}
+function enqueueAnalyticsEvent(type,stableId=""){
+ if(analyticsConsent()!=="yes")return;
+ const installId=analyticsInstallId();
+ const eventId=stableId||`${installId}:${type}:${Date.now()}:${Math.random().toString(36).slice(2,8)}`;
+ const queue=analyticsQueue();
+ if(queue.some(e=>e.eventId===eventId))return;
+ queue.push({eventId,installationId:installId,event:type,timestamp:new Date().toISOString(),appVersion:CFMI_ANALYTICS_VERSION});
+ saveAnalyticsQueue(queue);
+ flushAnalyticsQueue();
+}
+async function flushAnalyticsQueue(){
+ const config=window.CFMI_ANALYTICS_CONFIG||{},endpoint=String(config.endpoint||"").trim();
+ const consent=analyticsConsent();
+ if(!endpoint||!navigator.onLine||!["yes","withdrawn_pending"].includes(consent))return;
+ const queue=analyticsQueue();if(!queue.length)return;
+ const batch=consent==="withdrawn_pending"?queue.filter(e=>e.event==="erase_installation"):queue.filter(e=>e.event!=="erase_installation");
+ if(!batch.length)return;
+ try{
+  // text/plain + no-cors avoids a cross-origin preflight for the Apps Script web app.
+  await fetch(endpoint,{method:"POST",mode:"no-cors",cache:"no-store",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({events:batch.slice(0,50)})});
+  const sent=new Set(batch.slice(0,50).map(e=>e.eventId));
+  const remain=queue.filter(e=>!sent.has(e.eventId));
+  saveAnalyticsQueue(remain);
+  if(consent==="withdrawn_pending"&&!remain.some(e=>e.event==="erase_installation")){
+   localStorage.removeItem(CFMI_ANALYTICS_ID_KEY);
+   localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"no");
+   updateAnalyticsConsentUI();
+  }
+ }catch(error){/* Keep offline or failed events in the local queue for the next connection. */}
+}
+function startAnalyticsCollection(){
+ if(analyticsSessionReady||analyticsConsent()!=="yes")return;
+ analyticsSessionReady=true;
+ const id=analyticsInstallId();
+ if(!localStorage.getItem("cfmi.analytics.firstOpen.v1")){
+  localStorage.setItem("cfmi.analytics.firstOpen.v1","1");
+  enqueueAnalyticsEvent("new_installation",`${id}:new_installation`);
+ }
+ const sessionKey="cfmi.analytics.visit.v1";
+ if(!sessionStorage.getItem(sessionKey)){
+  sessionStorage.setItem(sessionKey,"1");
+  enqueueAnalyticsEvent("visit");
+ }
+ const standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+ if(standalone&&!localStorage.getItem("cfmi.analytics.pwaInstall.v1")){
+  localStorage.setItem("cfmi.analytics.pwaInstall.v1","1");
+  enqueueAnalyticsEvent("pwa_installed",`${id}:pwa_installed`);
+ }
+ if(!analyticsActiveTimer){
+  analyticsLastTick=Date.now();
+  let activeMilliseconds=0;
+  analyticsActiveTimer=setInterval(()=>{
+   const now=Date.now(),delta=Math.min(2500,Math.max(0,now-analyticsLastTick));analyticsLastTick=now;
+   const readerVisible=!$("reader").classList.contains("hidden");
+   if(document.visibilityState==="visible"&&readerVisible){
+    activeMilliseconds+=delta;
+    if(activeMilliseconds>=60000){
+     activeMilliseconds-=60000;
+     enqueueAnalyticsEvent("active_minute");
+    }
+   }
+  },1000);
+ }
+ flushAnalyticsQueue();
+}
+function updateAnalyticsConsentUI(force=false){
+ const panel=$("analyticsConsentNotice");if(!panel)return;
+ const consent=analyticsConsent();
+ const syncStatus=$("analyticsSyncStatus");
+ const hasEndpoint=!!String(window.CFMI_ANALYTICS_CONFIG?.endpoint||"").trim();
+ if(syncStatus)syncStatus.textContent=consent==="withdrawn_pending"
+  ?"Analytics is turned off. A request to erase this installation’s previously synced statistics is waiting to send when this device reconnects."
+  :hasEndpoint
+   ?"When you opt in, anonymous event counts are sent to CFMI’s private statistics sheet when this device is online. Offline events sync later."
+   :"No central statistics endpoint is configured yet. If you opt in, anonymous events are queued on this device until CFMI configures the endpoint.";
+ if(force||!consent){
+  panel.classList.remove("hidden");
+  $("allowAnalytics").textContent=consent==="withdrawn_pending"?"Deletion pending":consent==="yes"?"Keep sharing usage statistics":"Allow usage statistics";
+  $("allowAnalytics").disabled=consent==="withdrawn_pending";
+  $("declineAnalytics").textContent=consent==="withdrawn_pending"?"Close":consent==="yes"?"Stop sharing & erase my statistics":"No thanks";
+ }else panel.classList.add("hidden");
+}
+$("allowAnalytics")?.addEventListener("click",()=>{
+ if(analyticsConsent()==="withdrawn_pending")return;
+ localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"yes");
+ updateAnalyticsConsentUI();
+ startAnalyticsCollection();
+});
+$("declineAnalytics")?.addEventListener("click",()=>{
+ const prior=analyticsConsent(),id=localStorage.getItem(CFMI_ANALYTICS_ID_KEY);
+ if(prior==="withdrawn_pending"){$("analyticsConsentNotice")?.classList.add("hidden");return;}
+ if(prior==="yes"&&id){
+  const q=analyticsQueue().filter(e=>e.event==="erase_installation");
+  q.push({eventId:`${id}:erase:${Date.now()}`,installationId:id,event:"erase_installation",timestamp:new Date().toISOString(),appVersion:CFMI_ANALYTICS_VERSION});
+  saveAnalyticsQueue(q);
+  localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"withdrawn_pending");
+  flushAnalyticsQueue();
+ }else{
+  localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"no");
+  saveAnalyticsQueue([]);
+ }
+ analyticsSessionReady=false;
+ if(analyticsActiveTimer){clearInterval(analyticsActiveTimer);analyticsActiveTimer=null;}
+ updateAnalyticsConsentUI();
+});
+$("analyticsPrivacySettings")?.addEventListener("click",()=>{
+ updateAnalyticsConsentUI(true);
+ $("analyticsConsentNotice").scrollIntoView({behavior:"smooth",block:"center"});
+});
+window.addEventListener("appinstalled",()=>{
+ if(analyticsConsent()==="yes")enqueueAnalyticsEvent("pwa_installed",`${analyticsInstallId()}:pwa_installed`);
+});
+window.addEventListener("online",flushAnalyticsQueue);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")flushAnalyticsQueue();});
+if(analyticsConsent()==="yes")startAnalyticsCollection();
+else if(analyticsConsent()==="withdrawn_pending")flushAnalyticsQueue();
+
+setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
 }
 $("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hidden");renderLibrary().catch(err=>libraryStatus.textContent=err.message);});
 const openProjectorPanel=()=>{
