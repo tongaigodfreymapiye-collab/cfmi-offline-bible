@@ -259,3 +259,34 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - Analytics remains opt-in; events are queued locally while offline and synchronised when connectivity returns.
 - Configured endpoint: https://script.google.com/macros/s/AKfycbyvl46w8GHYSutz7SDsEybzSMpjvaVk7vlMgmUHkK8UDAP4Vec0_GxHHi93uLh2-nOEiw/exec
 - The Apps Script deployment itself must remain accessible to app users as a Web App. Check the deployment access setting if requests do not arrive.
+
+
+## v12.9.4 — Analytics delivery acknowledgement and diagnostics
+
+- Replaced fire-and-forget `fetch(..., mode: "no-cors")` with Apps Script JSONP event submission. The browser removes events from its offline queue only after the backend returns an explicit successful acknowledgement.
+- Failed, timed-out or blocked submissions remain queued for a later retry; the app now displays a sync status to the user.
+- Added a JSONP `action=health` route and **Test connection** control.
+- Added a confirmed-registration marker: `new_installation` is retried for existing opted-in profiles until an acknowledgement is received. PWA-installed status is also marked only after acknowledgement.
+- Updated the Apps Script backend to support JSONP collection and health responses.
+- App version: `12.9.4`; service-worker cache: `cfmi-offline-bible-v37`.
+- The existing `/exec` endpoint URL stays the same when the existing deployment is edited and a new version is deployed.
+- Analytics remains opt-in. The app does not register a browser profile or send usage events before the user chooses **Allow usage statistics**.
+
+
+## v12.9.4 — Reliable analytics event verification
+
+- Uses POST (`doPost`) for event writes. Uses JSONP only for read-only health and event-row verification, following Google's documented JSONP caution.
+- The client checks the Events sheet for the submitted event IDs before removing them from local storage. If the POST or read-only verification fails, the events remain queued for retry.
+- Added a visible **Test connection** action and a live usage-statistics status in the reader footer.
+- Re-attempts the first browser-profile registration until the server confirms the row. PWA-installed status is marked only after confirmation.
+- The existing Apps Script Web App deployment must be updated to a new version after replacing `Code.gs`; its `/exec` URL remains the same.
+- App version: `12.9.4`; service-worker cache: `cfmi-offline-bible-v37`.
+- The registration is consent-based and identifies a browser profile, not a physical hardware serial number. Offline events sync after a connection returns.
+
+
+### Deployment order for v12.9.4
+
+1. Replace Apps Script `Code.gs` with `backend/GoogleAppsScript.gs`.
+2. Edit the existing Web App deployment and select **New version**.
+3. Replace GitHub Pages files with this package.
+4. In the app, use **Test connection**, then choose **Allow usage statistics** if consent has not yet been granted.

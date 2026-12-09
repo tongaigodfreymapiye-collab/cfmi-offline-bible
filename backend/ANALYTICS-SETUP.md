@@ -1,66 +1,59 @@
-# CFMI Bible App — anonymous usage statistics setup
+# CFMI Bible App — Analytics Setup (v12.9.4)
 
-The app is fully usable without analytics. Analytics are **off by default** and only begin after a user chooses **Allow anonymous statistics**.
+## Why the first test showed no rows
 
-## What is recorded
+The earlier app used a cross-origin `no-cors` POST and treated the browser's network completion as proof that Apps Script had saved the event. That was not a reliable acknowledgement. The v12.9.4 app keeps events in its offline queue until it can verify the exact event IDs in the `Events` sheet.
 
-After consent, the app creates a random pseudonymous installation ID for that browser profile and queues:
+## A. Update the existing Apps Script deployment
 
-- `new_installation`: first recorded use after the user opts in (one event per stored browser profile).
-- `visit`: a new browser session.
-- `active_minute`: one event per minute while the Bible reader is visible and the app tab is in the foreground.
-- `pwa_installed`: when the browser reports a PWA installation, or a supported installed-app display mode is detected.
+You have already created the spreadsheet and the Web App deployment. Do not create another project or spreadsheet.
 
-The app does not include names, telephone numbers, Bible references, search history, device fingerprints, precise location or IP addresses in the analytics payload. Google infrastructure may still process ordinary network request metadata as part of providing the Apps Script service. The random ID is pseudonymous, not a physical hardware serial number: clearing browser storage or using another browser/profile creates a new ID. Users who decline analytics are not tracked by this feature.
+1. Open your existing **CFMI Bible App Anonymous Statistics** Apps Script project.
+2. Open `Code.gs`, press Ctrl+A, and replace it with the complete contents of `backend/GoogleAppsScript.gs` from this v12.9.4 package. Paste only JavaScript, not Markdown fences.
+3. Click Save.
+4. Click **Deploy → Manage deployments**.
+5. Select the existing CFMI Analytics Web App deployment and click the pencil (Edit) icon.
+6. Under **Version**, select **New version**.
+7. Keep **Execute as: Me** and **Who has access: Anyone**.
+8. Click **Deploy**. Continue using the same `/exec` URL already configured in the app.
 
-Offline events are stored on that device and queued. They are sent after the device reconnects, provided the user has opted in and the endpoint is configured.
+Google's deployment guide explains that a versioned deployment continues using its previous saved version until you edit the deployment and select a new version. See https://developers.google.com/apps-script/concepts/deployments
 
-## Deploy the Google Sheets backend
+## B. Update the GitHub app
 
-1. Open [Google Apps Script](https://script.google.com/).
-2. Create a new standalone project.
-3. Open `backend/GoogleAppsScript.gs` from this package in a plain-text editor, copy only the JavaScript source (from the opening `/*` comment to the final `}`), then paste it into the Apps Script editor's `Code.gs`. Do not copy this Markdown setup guide, ZIP filenames, or ``` code fences into `Code.gs`.
-4. Save the project.
-5. Select the `setup` function and click **Run** once. Authorise it. The execution log shows the private Google Sheet link created for CFMI.
-6. Select **Deploy → New deployment → Web app**.
-7. Set **Execute as** to **Me**. Set **Who has access** to **Anyone** so the opted-in app clients can submit anonymous statistics. The sheet itself remains private unless you separately share it.
-8. Deploy and copy the Web app URL ending in `/exec`.
-9. Open `assets/analytics-config.js` in the repository and paste that URL into `endpoint`:
+1. Extract the complete `CFMI-Offline-Bible-v12.9.4-Analytics-Acknowledgement-Fix.zip` package.
+2. Back up your GitHub repository.
+3. Replace its contents with the extracted `cfmi-offline-bible-main` contents.
+4. Commit and push to GitHub Pages.
+5. Open the published app while connected to the internet. Wait for the app to load the new service-worker cache `v37`.
 
-```js
-window.CFMI_ANALYTICS_CONFIG = {
-  endpoint: "https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID/exec",
-  appVersion: "12.9"
-};
-```
+The configured analytics endpoint is already present in `assets/analytics-config.js`; do not change it unless you create a different Apps Script deployment.
 
-10. Commit and push that one config change to GitHub Pages. New and returning opted-in clients will sync queued events when online.
+## C. Test the connection and consent
 
-## View counts
+1. Enter CFMI Bible.
+2. Open **Privacy & usage statistics settings** near the bottom of the reader.
+3. Press **Test connection**. It should report: `CFMI statistics server is reachable`.
+4. Choose **Allow usage statistics** if you have not already opted in.
+5. Keep the app online for a few seconds. The footer status should report that events were verified in the CFMI statistics sheet.
 
-Open the Web app URL in a browser to see aggregate JSON counts:
-- total pseudonymous browser-profile installations,
-- visits,
-- active users in the last 24 hours,
-- active minutes, and
-- PWA installation events.
+Existing opted-in browser profiles without a confirmed installation record will retry their registration after the update. If you previously chose **No thanks**, the app will not record that profile until you explicitly opt in.
 
-The private Google Sheet contains two tabs: `Installations` and `Events`. The script deletes event and installation rows older than 365 days when its cleanup runs.
+## D. Where to look
 
-## User choice and withdrawal
+The private Google spreadsheet has two tabs:
 
-The app presents an explicit opt-in choice and allows people to stop future analytics in **Privacy & anonymous statistics settings**. When the endpoint is available, stopping analytics queues a request to erase that browser profile's rows from the CFMI sheet. If the device is offline, the erasure request stays queued until it reconnects.
+- `Installations`: one row per opted-in browser profile, with first seen, last seen, and whether the app was detected as installed (PWA).
+- `Events`: installation registration, visits, foreground active minutes, and PWA install events.
 
-## Important limits
+`new_installation` registers a browser profile after consent. It is not a hardware serial number. `PWA Installed = Yes` is recorded only where the browser exposes the installed-app state/event. Clearing site data or using a different browser profile creates a different ID.
 
-- Central totals cannot change while a device is offline. The app can queue events locally, then sync them after connection returns.
-- Browser storage identifies an app/browser profile, not a guaranteed unique physical device. No fingerprinting is used.
-- `new_installation` means first recorded browser-profile use after consent. `pwa_installed` is the browser's install signal where supported. Some browsers do not expose a PWA install event.
-- The web app endpoint is public so opted-in app copies can write to it. Keep the spreadsheet private, review activity periodically, and redeploy if the endpoint is abused.
+The public `/exec` URL returns only an endpoint health response and read-only verification results. Aggregate counts remain in the private Google Sheet.
 
+## E. Offline behaviour and privacy
 
-## Troubleshooting: "SyntaxError: Invalid or unexpected token line: 1"
-
-This is commonly caused by pasting the Markdown setup guide (which begins with `#`) or Markdown code fences into `Code.gs`. `Code.gs` must contain only JavaScript.
-
-Use the standalone `CFMI-Analytics-Code.gs` file provided with the release. Its first line is `/*`, it is plain ASCII text without a byte-order mark or Markdown fences, and it has been checked with a JavaScript syntax parser. In Apps Script, select all existing `Code.gs` content, delete it, and paste only the contents of this `.gs` file.
+- Analytics are off until a user chooses **Allow usage statistics**.
+- When offline, events are stored locally. They are POSTed and verified after connectivity returns.
+- A batch remains queued if Apps Script cannot confirm that its event IDs are in the Events sheet.
+- No names, phone numbers, Bible references, search history, device fingerprints or precise location are included in app analytics events.
+- The user can withdraw consent in **Privacy & usage statistics settings**. The app queues an erase request for the browser profile and syncs it when online.

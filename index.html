@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=23"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=24"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -29,7 +29,7 @@
  <section id="analyticsConsentNotice" class="analytics-consent-notice hidden" aria-label="Optional anonymous usage statistics">
   <div><strong>Help improve CFMI Bible?</strong><p>Optionally share a random, pseudonymous installation ID, visits and active-use minutes. Events stay on this device while offline and sync only after you opt in and reconnect. If configured, CFMI stores these statistics in its private Google Sheet for up to 12 months. The app does not send names, phone numbers, Bible references, IP addresses or location in these analytics events. Google may still process standard connection metadata.</p></div>
   <p id="analyticsSyncStatus" class="analytics-sync-status">Analytics are optional. Without a configured CFMI endpoint, events remain on this device only.</p>
-  <div class="analytics-consent-actions"><button id="allowAnalytics" class="primary-btn compact" type="button">Allow usage statistics</button><button id="declineAnalytics" class="secondary-btn" type="button">No thanks</button></div>
+  <div class="analytics-consent-actions"><button id="testAnalyticsConnection" class="secondary-btn" type="button">Test connection</button><button id="allowAnalytics" class="primary-btn compact" type="button">Allow usage statistics</button><button id="declineAnalytics" class="secondary-btn" type="button">No thanks</button></div>
  </section>
  <header class="topbar">
   <div class="mini-brand"><img src="./assets/cfmi-logo.png" alt="CFMI"><div><strong>CFMI</strong><small>OFFLINE BIBLE</small></div></div>
@@ -153,7 +153,7 @@
    <p class="fine-print">Browser alarms cannot be guaranteed when the app is fully closed or Android suspends it. A native Android app is required for reliable background alarms.</p>
   </div></details>
  </section>
- <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).<br><button id="analyticsPrivacySettings" class="privacy-settings-btn" type="button">Privacy & usage statistics settings</button></footer>
+ <footer class="reader-footer">Consuming Fire Ministries International<br>Developed by Engineer Tongai Godfrey Mapiye (2026).<br><small id="analyticsLiveStatus" class="analytics-live-status">Usage statistics: not enabled</small><br><button id="analyticsPrivacySettings" class="privacy-settings-btn" type="button">Privacy & usage statistics settings</button></footer>
  </div>
 </section>
 

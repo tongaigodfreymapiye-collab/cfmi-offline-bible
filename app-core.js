@@ -483,7 +483,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="12.9.3";
+const CFMI_ANALYTICS_VERSION="12.9.4";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){
@@ -510,33 +510,135 @@ function enqueueAnalyticsEvent(type,stableId=""){
  saveAnalyticsQueue(queue);
  flushAnalyticsQueue();
 }
-async function flushAnalyticsQueue(){
- const config=window.CFMI_ANALYTICS_CONFIG||{},endpoint=String(config.endpoint||"").trim();
+let analyticsFlushPromise=null;
+function setAnalyticsLiveStatus(message){
+ const live=$("analyticsLiveStatus");
+ if(live)live.textContent=message;
+ const panel=$("analyticsSyncStatus");
+ if(panel)panel.textContent=message;
+}
+function analyticsJsonpRequest(endpoint,params){
+ return new Promise((resolve,reject)=>{
+  const callbackName="CFMIAnalyticsCallback_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+  const script=document.createElement("script");
+  let finished=false;
+  const cleanup=()=>{
+   if(finished)return;
+   finished=true;
+   clearTimeout(timeout);
+   script.onerror=null;
+   if(script.parentNode)script.parentNode.removeChild(script);
+   try{delete window[callbackName]}catch{window[callbackName]=undefined;}
+  };
+  const timeout=setTimeout(()=>{
+   cleanup();
+   reject(new Error("CFMI analytics response timed out."));
+  },15000);
+  window[callbackName]=function(response){
+   cleanup();
+   resolve(response);
+  };
+  const query=Object.assign({},params,{callback:callbackName,_:Date.now()});
+  const queryString=Object.keys(query).map(key=>encodeURIComponent(key)+"="+encodeURIComponent(String(query[key]))).join("&");
+  const separator=endpoint.indexOf("?")===-1?"?":"&";
+  script.async=true;
+  script.src=endpoint+separator+queryString;
+  script.onerror=()=>{
+   cleanup();
+   reject(new Error("Could not load CFMI analytics response."));
+  };
+  document.head.appendChild(script);
+ });
+}
+function flushAnalyticsQueue(){
+ const config=window.CFMI_ANALYTICS_CONFIG||{};
+ const endpoint=String(config.endpoint||"").trim();
  const consent=analyticsConsent();
- if(!endpoint||!navigator.onLine||!["yes","withdrawn_pending"].includes(consent))return;
- const queue=analyticsQueue();if(!queue.length)return;
- const batch=consent==="withdrawn_pending"?queue.filter(e=>e.event==="erase_installation"):queue.filter(e=>e.event!=="erase_installation");
- if(!batch.length)return;
- try{
-  // text/plain + no-cors avoids a cross-origin preflight for the Apps Script web app.
-  await fetch(endpoint,{method:"POST",mode:"no-cors",cache:"no-store",headers:{"Content-Type":"text/plain;charset=UTF-8"},body:JSON.stringify({events:batch.slice(0,50)})});
-  const sent=new Set(batch.slice(0,50).map(e=>e.eventId));
-  const remain=queue.filter(e=>!sent.has(e.eventId));
-  saveAnalyticsQueue(remain);
-  if(consent==="withdrawn_pending"&&!remain.some(e=>e.event==="erase_installation")){
-   localStorage.removeItem(CFMI_ANALYTICS_ID_KEY);
-   localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"no");
-   updateAnalyticsConsentUI();
+ if(!endpoint||!navigator.onLine||!["yes","withdrawn_pending"].includes(consent)){
+  return Promise.resolve(false);
+ }
+ if(analyticsFlushPromise)return analyticsFlushPromise;
+
+ const queue=analyticsQueue();
+ if(!queue.length)return Promise.resolve(true);
+ const batch=(consent==="withdrawn_pending"
+  ?queue.filter(e=>e.event==="erase_installation")
+  :queue.filter(e=>e.event!=="erase_installation")).slice(0,4);
+ if(!batch.length)return Promise.resolve(true);
+
+ setAnalyticsLiveStatus("Sending usage events to CFMI…");
+ analyticsFlushPromise=(async()=>{
+  try{
+   // POST is the only write route. Use text/plain to keep it a simple request.
+   // A separate read-only JSONP query below verifies that the rows were written.
+   await fetch(endpoint,{
+    method:"POST",
+    mode:"no-cors",
+    cache:"no-store",
+    headers:{"Content-Type":"text/plain;charset=UTF-8"},
+    body:JSON.stringify({events:batch})
+   });
+   await new Promise(resolve=>setTimeout(resolve,900));
+
+   let verification;
+   if(consent==="withdrawn_pending"){
+    verification=await analyticsJsonpRequest(endpoint,{
+     action:"verify",
+     eraseId:batch[0].installationId
+    });
+    if(!verification||verification.ok!==true||verification.erased!==true){
+     throw new Error("CFMI has not confirmed the deletion yet.");
+    }
+   }else{
+    verification=await analyticsJsonpRequest(endpoint,{
+     action:"verify",
+     ids:batch.map(item=>item.eventId).join(",")
+    });
+    if(!verification||verification.ok!==true||verification.allFound!==true){
+     throw new Error("CFMI has not confirmed that all events were saved.");
+    }
+   }
+
+   const sentIds=new Set(batch.map(item=>item.eventId));
+   const remaining=analyticsQueue().filter(item=>!sentIds.has(item.eventId));
+   saveAnalyticsQueue(remaining);
+
+   if(batch.some(item=>item.event==="new_installation")){
+    try{localStorage.setItem("cfmi.analytics.installationReported.v2","1")}catch{}
+   }
+   if(batch.some(item=>item.event==="pwa_installed")){
+    try{localStorage.setItem("cfmi.analytics.pwaInstall.v1","1")}catch{}
+   }
+
+   if(consent==="withdrawn_pending"&&!remaining.some(item=>item.event==="erase_installation")){
+    localStorage.removeItem(CFMI_ANALYTICS_ID_KEY);
+    localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"no");
+    updateAnalyticsConsentUI();
+    setAnalyticsLiveStatus("Analytics stopped and this browser profile's stored statistics were erased.");
+   }else{
+    setAnalyticsLiveStatus("Connected — "+batch.length+" event(s) verified in the CFMI statistics sheet.");
+   }
+
+   if(remaining.length)window.setTimeout(flushAnalyticsQueue,150);
+   return true;
+  }catch(error){
+   // Crucially, a failed write or failed verification never removes queued events.
+   setAnalyticsLiveStatus("Not yet confirmed — events remain queued on this device. "+error.message);
+   return false;
   }
- }catch(error){/* Keep offline or failed events in the local queue for the next connection. */}
+ })().finally(()=>{
+  analyticsFlushPromise=null;
+ });
+ return analyticsFlushPromise;
 }
 function startAnalyticsCollection(){
  if(analyticsSessionReady||analyticsConsent()!=="yes")return;
  analyticsSessionReady=true;
  const id=analyticsInstallId();
- if(!localStorage.getItem("cfmi.analytics.firstOpen.v1")){
-  localStorage.setItem("cfmi.analytics.firstOpen.v1","1");
-  enqueueAnalyticsEvent("new_installation",`${id}:new_installation`);
+ if(!localStorage.getItem("cfmi.analytics.installationReported.v2")){
+  // The marker is written only after the Apps Script confirms receipt.
+  // This also retries profiles whose earlier no-cors send was never acknowledged.
+  enqueueAnalyticsEvent("new_installation",`${id}:new_installation:v2`);
  }
  const sessionKey="cfmi.analytics.visit.v1";
  if(!sessionStorage.getItem(sessionKey)){
@@ -545,7 +647,7 @@ function startAnalyticsCollection(){
  }
  const standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
  if(standalone&&!localStorage.getItem("cfmi.analytics.pwaInstall.v1")){
-  localStorage.setItem("cfmi.analytics.pwaInstall.v1","1");
+  // Mark the installed-app signal only after the backend acknowledges it.
   enqueueAnalyticsEvent("pwa_installed",`${id}:pwa_installed`);
  }
  if(!analyticsActiveTimer){
@@ -565,6 +667,24 @@ function startAnalyticsCollection(){
  }
  flushAnalyticsQueue();
 }
+function testAnalyticsConnection(){
+ const config=window.CFMI_ANALYTICS_CONFIG||{};
+ const endpoint=String(config.endpoint||"").trim();
+ if(!endpoint){
+  setAnalyticsLiveStatus("No CFMI analytics endpoint is configured.");
+  return;
+ }
+ setAnalyticsLiveStatus("Testing the CFMI statistics connection…");
+ analyticsJsonpRequest(endpoint,{action:"health"}).then(response=>{
+  if(response&&response.ok===true&&response.deployment==="reachable"){
+   setAnalyticsLiveStatus("CFMI statistics server is reachable. Choose Allow usage statistics to start sending events.");
+  }else{
+   setAnalyticsLiveStatus("The CFMI server responded, but did not pass its health check. Update the Apps Script deployment.");
+  }
+ }).catch(error=>{
+  setAnalyticsLiveStatus("Connection test failed. Check Apps Script deployment access and deploy the latest version. "+error.message);
+ });
+}
 function updateAnalyticsConsentUI(force=false){
  const panel=$("analyticsConsentNotice");if(!panel)return;
  const consent=analyticsConsent();
@@ -575,6 +695,8 @@ function updateAnalyticsConsentUI(force=false){
   :hasEndpoint
    ?"When you opt in, anonymous event counts are sent to CFMI’s private statistics sheet when this device is online. Offline events sync later."
    :"No central statistics endpoint is configured yet. If you opt in, anonymous events are queued on this device until CFMI configures the endpoint.";
+ const liveStatus=$("analyticsLiveStatus");
+ if(liveStatus&&consent!=="yes")liveStatus.textContent=consent==="withdrawn_pending"?"Usage statistics: deletion pending":"Usage statistics: not enabled";
  if(force||!consent){
   panel.classList.remove("hidden");
   $("allowAnalytics").textContent=consent==="withdrawn_pending"?"Deletion pending":consent==="yes"?"Keep sharing usage statistics":"Allow usage statistics";
@@ -582,10 +704,12 @@ function updateAnalyticsConsentUI(force=false){
   $("declineAnalytics").textContent=consent==="withdrawn_pending"?"Close":consent==="yes"?"Stop sharing & erase my statistics":"No thanks";
  }else panel.classList.add("hidden");
 }
+$("testAnalyticsConnection")?.addEventListener("click",testAnalyticsConnection);
 $("allowAnalytics")?.addEventListener("click",()=>{
  if(analyticsConsent()==="withdrawn_pending")return;
  localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"yes");
  updateAnalyticsConsentUI();
+ setAnalyticsLiveStatus("Usage statistics enabled. Registering this browser profile with CFMI…");
  startAnalyticsCollection();
 });
 $("declineAnalytics")?.addEventListener("click",()=>{
