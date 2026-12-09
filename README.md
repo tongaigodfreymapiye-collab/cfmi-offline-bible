@@ -249,3 +249,13 @@ Attributions for the supplied wildlife photograph used as the quetzal banner: pr
 - The donation info dialog can be opened from both the welcome page and the reader toolbar.
 - Kept the EcoCash QR, USSD code, merchant code, instructions and complete giving guide unchanged.
 - Updated service-worker cache to `cfmi-offline-bible-v35`.
+
+
+## v12.9.3 — CFMI Analytics Endpoint Connected
+
+- Configured the Google Apps Script Web App endpoint in `assets/analytics-config.js`.
+- Updated analytics event version to `12.9.3`.
+- Incremented service-worker cache to `cfmi-offline-bible-v36` so installed clients fetch the non-empty endpoint configuration.
+- Analytics remains opt-in; events are queued locally while offline and synchronised when connectivity returns.
+- Configured endpoint: https://script.google.com/macros/s/AKfycbyvl46w8GHYSutz7SDsEybzSMpjvaVk7vlMgmUHkK8UDAP4Vec0_GxHHi93uLh2-nOEiw/exec
+- The Apps Script deployment itself must remain accessible to app users as a Web App. Check the deployment access setting if requests do not arrive.
