@@ -65,3 +65,19 @@ body.preview #bannerCountdown{display:none!important}
 body.monitor #liveFullscreen{display:none!important}
 body.monitor #stage{cursor:default}
 body.monitor #mediaVideo{pointer-events:none}
+
+
+/* v13.1 — announcement and transparent drawing layers stay above every scene */
+.announcement-overlay{display:none;position:absolute;z-index:18;left:50%;bottom:7%;transform:translateX(-50%);box-sizing:border-box;max-width:96vw;padding:1.1em 1.35em;border:1px solid rgba(255,255,255,.25);border-radius:14px;box-shadow:0 10px 35px rgba(0,0,0,.32);align-items:center;justify-content:center;gap:1em;overflow:hidden;pointer-events:none;backdrop-filter:blur(3px)}
+.announcement-overlay #announcementImage{display:none;object-fit:contain;max-height:24vh;flex:0 0 auto}
+#announcementTextOutput{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.2;font-weight:700;text-shadow:0 2px 4px rgba(0,0,0,.5);}
+.announcement-top-center{top:7%;bottom:auto}
+.announcement-top-left{top:7%;bottom:auto;left:3%;transform:none;justify-content:flex-start}
+.announcement-top-right{top:7%;bottom:auto;left:auto;right:3%;transform:none;justify-content:flex-end}
+.announcement-bottom-left{left:3%;right:auto;transform:none;justify-content:flex-start}
+.announcement-bottom-right{left:auto;right:3%;transform:none;justify-content:flex-end}
+.announcement-middle-center{top:50%;bottom:auto;transform:translate(-50%,-50%)}
+.drawing-overlay-layer{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:16;pointer-events:none}
+#enableLiveVideoAudio{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:40;border:2px solid #f0ce7d;border-radius:999px;padding:14px 24px;background:rgba(12,21,35,.93);color:#fff;font:800 clamp(14px,1.3vw,22px) Arial,sans-serif;letter-spacing:.04em;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer}
+#enableLiveVideoAudio:hover{background:#173f70}
+body.preview #enableLiveVideoAudio,body.monitor #enableLiveVideoAudio{display:none!important}

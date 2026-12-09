@@ -1,6 +1,10 @@
-(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('projectorPanel');if(!panel)return;let win=null,previewWin=null,channel=null,pendingBannerLive=null,livePresentationMode='none',liveSlides=[],liveSlideIndex=0,livePdfPage=1,livePdfUrl=null,liveVerseSequence=[],liveVerseIndex=0,projectorVersionData=null,projectorVersionCode='KJV',versionLoadToken=0,lastBackgroundPayload=null,lastVerseStylePayload=null,lastGraphicsPayload=null,previewChannel=('BroadcastChannel'in window)?new BroadcastChannel('cfmi-live-projector-preview'):null,slides=[],slideIndex=0,presentationMode='verse',pdfPage=1,uploadedUrl=null,pendingPresentation=null,lastLivePayload=null,lastPreviewPayload=null,videoMuted=false,retainedObjectUrls=[],serviceRecorder=null,serviceStream=null,serviceChunks=[],audioContext=null,lastRecordingUrl=null,logoUrl=null;function status(id,msg){const el=$(id);if(el)el.textContent=msg}function send(type,data={}){
+(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('projectorPanel');if(!panel)return;let win=null,previewWin=null,channel=null,pendingBannerLive=null,livePresentationMode='none',liveSlides=[],liveSlideIndex=0,livePdfPage=1,livePdfUrl=null,liveVerseSequence=[],liveVerseIndex=0,projectorVersionData=null,projectorVersionCode='KJV',versionLoadToken=0,lastBackgroundPayload=null,lastVerseStylePayload=null,lastGraphicsPayload=null,previewChannel=('BroadcastChannel'in window)?new BroadcastChannel('cfmi-live-projector-preview'):null,slides=[],slideIndex=0,presentationMode='verse',pdfPage=1,uploadedUrl=null,pendingPresentation=null,lastLivePayload=null,lastPreviewPayload=null,videoMuted=false,retainedObjectUrls=[],announcementImageData=null,lastLiveAnnouncement=null,lastPreviewAnnouncement=null,lastLiveDrawing=null,lastPreviewDrawing=null,drawingHistory=[],serviceRecorder=null,serviceStream=null,serviceChunks=[],audioContext=null,lastRecordingUrl=null,logoUrl=null;function status(id,msg){const el=$(id);if(el)el.textContent=msg}function send(type,data={}){
  const message={type,...data};
  if(['verse','slide','image','media','pdf','banner-live','blank','camera'].includes(type))lastLivePayload={type,data:{...data}};
+ if(type==='announcement')lastLiveAnnouncement={type,data:{...data}};
+ if(type==='clear-announcement')lastLiveAnnouncement=null;
+ if(type==='drawing-overlay')lastLiveDrawing={type,data:{...data}};
+ if(type==='clear-drawing')lastLiveDrawing=null;
  if(channel){channel.postMessage(message);return true;}
  let delivered=false;
  if(win&&!win.closed){try{win.postMessage(message,location.origin);delivered=true}catch{}}
@@ -13,6 +17,10 @@
 function previewSend(type,data={}){
  const message={type,...data};
  if(['verse','slide','image','media','pdf','banner-preview'].includes(type))lastPreviewPayload={type,data:{...data}};
+ if(type==='announcement')lastPreviewAnnouncement={type,data:{...data}};
+ if(type==='clear-announcement')lastPreviewAnnouncement=null;
+ if(type==='drawing-overlay')lastPreviewDrawing={type,data:{...data}};
+ if(type==='clear-drawing')lastPreviewDrawing=null;
  if(previewChannel){previewChannel.postMessage(message);return true;}
  let delivered=false;
  const frame=$('previewFrame');
@@ -25,6 +33,8 @@ function replayPreviewState(){
  if(lastVerseStylePayload)previewSend('verse-style',lastVerseStylePayload);
  if(lastGraphicsPayload)previewSend('graphics',lastGraphicsPayload);
  if(lastPreviewPayload)previewSend(lastPreviewPayload.type,lastPreviewPayload.data);
+ if(lastPreviewAnnouncement)previewSend(lastPreviewAnnouncement.type,lastPreviewAnnouncement.data);
+ if(lastPreviewDrawing)previewSend(lastPreviewDrawing.type,lastPreviewDrawing.data);
 }
 $('previewFrame')?.addEventListener('load',()=>{window.setTimeout(replayPreviewState,120)});
 function replayLiveMonitorState(){
@@ -36,6 +46,8 @@ function replayLiveMonitorState(){
  }catch{}
  if(lastGraphicsPayload)frame.contentWindow.postMessage({type:'graphics',...lastGraphicsPayload},location.origin);
  if(lastLivePayload)frame.contentWindow.postMessage({type:lastLivePayload.type,...lastLivePayload.data},location.origin);
+ if(lastLiveAnnouncement)frame.contentWindow.postMessage({type:lastLiveAnnouncement.type,...lastLiveAnnouncement.data},location.origin);
+ if(lastLiveDrawing)frame.contentWindow.postMessage({type:lastLiveDrawing.type,...lastLiveDrawing.data},location.origin);
 }
 $('liveMonitorFrame')?.addEventListener('load',()=>window.setTimeout(replayLiveMonitorState,150));
 window.setTimeout(replayLiveMonitorState,900);
@@ -64,6 +76,8 @@ function openProjector(){
     if(lastGraphicsPayload)send('graphics',lastGraphicsPayload);
     if(pendingBannerLive){send('banner-live',pendingBannerLive);pendingBannerLive=null;}
     else if(lastLivePayload){send(lastLivePayload.type,lastLivePayload.data);setPresentationButtons();}
+    if(lastLiveAnnouncement)send(lastLiveAnnouncement.type,lastLiveAnnouncement.data);
+    if(lastLiveDrawing)send(lastLiveDrawing.type,lastLiveDrawing.data);
    }
    if(m.type==='next-live'||m.type==='next-verse'||m.type==='next-slide'){
     stepLivePresentation(1);
@@ -582,7 +596,99 @@ $('openPreviewScreen')?.addEventListener('click',openPreviewScreen);$('openProje
 $('projectorVersionSelect')?.addEventListener('change',e=>loadProjectorVersion(e.target.value));
 $('projectorBookSelect')?.addEventListener('change',()=>populateProjectorChapters('1'));
 $('projectorChapterSelect')?.addEventListener('change',()=>populateProjectorVerses('1'));
-$('projectCurrentVerse').addEventListener('click',()=>showVerse(currentVerseNumber(),false));$('previewSelectedVerse')?.addEventListener('click',()=>showVerse(currentVerseNumber(),true));$('projectorVerseSelect')?.addEventListener('change',e=>syncVerseSelection(e.target.value));$('projectorVerseNumber')?.addEventListener('change',e=>syncVerseSelection(e.target.value));$('previousVerse')?.addEventListener('click',()=>stepVerse(-1));$('nextVerse')?.addEventListener('click',()=>stepVerse(1));$('projectChapter').addEventListener('click',projectChapter);$('projectChapterLive').addEventListener('click',publishChapter);$('previewPresentation').addEventListener('click',previewPresentation);$('publishPresentation').addEventListener('click',publishPresentation);$('clearPresentationSelection').addEventListener('click',()=>{
+$('projectCurrentVerse').addEventListener('click',()=>showVerse(currentVerseNumber(),false));$('previewSelectedVerse')?.addEventListener('click',()=>showVerse(currentVerseNumber(),true));$('projectorVerseSelect')?.addEventListener('change',e=>syncVerseSelection(e.target.value));$('projectorVerseNumber')?.addEventListener('change',e=>syncVerseSelection(e.target.value));
+// -----------------------------------------------------------------------------
+// Offline announcement overlays: independent Preview and Live, never replacing the scene.
+function hexToRgba(hex,opacity){
+ const value=String(hex||'#101010').replace('#','');
+ const safe=value.length===3?value.split('').map(c=>c+c).join(''):value;
+ const n=parseInt(safe,16);if(!Number.isFinite(n))return `rgba(16,16,16,${opacity})`;
+ return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0,Math.min(1,opacity))})`;
+}
+function buildAnnouncementPayload(){
+ const text=$('announcementText').value.trim();
+ if(!text&&!announcementImageData){status('announcementStatus','Enter announcement text or choose an image first.');return null;}
+ return {text,image:announcementImageData||'',textColor:$('announcementTextColor').value,bgColor:$('announcementBgColor').value,
+  fontSize:Number($('announcementFontSize').value),width:Number($('announcementWidth').value),opacity:Number($('announcementOpacity').value)/100,
+  imageWidth:Number($('announcementImageWidth').value),position:$('announcementPosition').value,alignment:$('announcementAlignment').value};
+}
+function updateAnnouncementLabels(){
+ $('announcementFontSizeValue').textContent=$('announcementFontSize').value+' px';
+ $('announcementWidthValue').textContent=$('announcementWidth').value+'%';
+ $('announcementOpacityValue').textContent=$('announcementOpacity').value+'%';
+ $('announcementImageWidthValue').textContent=$('announcementImageWidth').value+'%';
+}
+['announcementFontSize','announcementWidth','announcementOpacity','announcementImageWidth'].forEach(id=>$(id)?.addEventListener('input',updateAnnouncementLabels));
+$('announcementImageUpload')?.addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.size>15*1024*1024){status('announcementStatus','Image is larger than 15 MB. Resize it before uploading.');e.target.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{announcementImageData=String(reader.result||'');status('announcementStatus',file.name+' loaded locally. Preview the overlay before publishing it.');};
+ reader.onerror=()=>status('announcementStatus','Could not read the announcement image.');reader.readAsDataURL(file);
+});
+$('previewAnnouncement')?.addEventListener('click',()=>{
+ const payload=buildAnnouncementPayload();if(!payload)return;
+ const ok=previewSend('announcement',payload);status('announcementStatus',ok?'Announcement is visible in Preview only. Live output is unchanged.':'Preview is not connected; reopen the Preview monitor.');
+});
+$('publishAnnouncement')?.addEventListener('click',()=>{
+ const payload=buildAnnouncementPayload();if(!payload)return;
+ const ok=send('announcement',payload);status('announcementStatus',ok?'Announcement is LIVE over the current scene. It is included in projector-window recording.':'Open the Live Screen first, then publish the announcement.');
+});
+$('clearAnnouncementPreview')?.addEventListener('click',()=>{previewSend('clear-announcement');status('announcementStatus','Preview announcement cleared. Live overlay remains unchanged.');});
+$('clearAnnouncementLive')?.addEventListener('click',()=>{const ok=send('clear-announcement');status('announcementStatus',ok?'Live announcement cleared. Preview remains unchanged.':'Open Live Screen to clear the live overlay.');});
+updateAnnouncementLabels();
+
+// Commentary extraction/projection API, also available to pasted teaching notes.
+window.CFMIProjector=window.CFMIProjector||{};
+window.CFMIProjector.previewText=function(text){const value=String(text||'').trim();if(!value){status('commentaryProjectStatus','There is no text to preview.');return false;}const ok=previewSend('slide',{text:value});status('commentaryProjectStatus',ok?'Commentary text is in Preview only.':'Preview is not connected.');return ok;};
+window.CFMIProjector.publishText=function(text){const value=String(text||'').trim();if(!value){status('commentaryProjectStatus','There is no text to publish.');return false;}const ok=send('slide',{text:value});if(ok){livePresentationMode='commentary';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();}status('commentaryProjectStatus',ok?'Commentary text is LIVE.':'Open the Live Screen first.');return ok;};
+
+// Transparent drawing board. Drawing is rendered locally and sent as a PNG overlay.
+(function setupDrawingStudio(){
+ const canvas=$('drawingCanvas');if(!canvas)return;
+ const ctx=canvas.getContext('2d',{alpha:true});ctx.lineCap='round';ctx.lineJoin='round';
+ let drawing=false,startX=0,startY=0,lastX=0,lastY=0,before=null;
+ const history=[];const tool=()=>$('drawingTool').value;
+ const point=e=>{const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
+ const style=()=>{ctx.strokeStyle=$('drawingColor').value;ctx.fillStyle=$('drawingColor').value;ctx.lineWidth=Number($('drawingSize').value)*canvas.width/canvas.clientWidth;};
+ function pushHistory(){try{history.push(ctx.getImageData(0,0,canvas.width,canvas.height));if(history.length>25)history.shift();$('undoDrawing').disabled=history.length===0;}catch{}}
+ function restoreBefore(){if(before)ctx.putImageData(before,0,0);}
+ function drawArrow(x1,y1,x2,y2){const head=Math.max(18,ctx.lineWidth*3),angle=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(angle-Math.PI/6),y2-head*Math.sin(angle-Math.PI/6));ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(angle+Math.PI/6),y2-head*Math.sin(angle+Math.PI/6));ctx.stroke();}
+ function drawShape(x,y){restoreBefore();style();const t=tool();if(t==='line'){ctx.beginPath();ctx.moveTo(startX,startY);ctx.lineTo(x,y);ctx.stroke();}else if(t==='arrow'){drawArrow(startX,startY,x,y);}else if(t==='rect'){const w=x-startX,h=y-startY;if($('drawingFill').checked)ctx.fillRect(startX,startY,w,h);else ctx.strokeRect(startX,startY,w,h);}else if(t==='ellipse'){ctx.beginPath();ctx.ellipse((startX+x)/2,(startY+y)/2,Math.max(1,Math.abs(x-startX)/2),Math.max(1,Math.abs(y-startY)/2),0,0,Math.PI*2);$('drawingFill').checked?ctx.fill():ctx.stroke();}}
+ canvas.addEventListener('pointerdown',e=>{
+  const p=point(e);startX=lastX=p.x;startY=lastY=p.y;drawing=true;canvas.setPointerCapture(e.pointerId);pushHistory();before=ctx.getImageData(0,0,canvas.width,canvas.height);style();
+  if(tool()==='text'){const text=$('drawingTextValue').value.trim();if(text){ctx.font=`bold ${Math.max(28,Number($('drawingSize').value)*8)}px Arial`;ctx.fillText(text,p.x,p.y);}drawing=false;before=null;return;}
+  if(tool()==='pen'||tool()==='eraser'){ctx.beginPath();ctx.moveTo(p.x,p.y);}
+ });
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const p=point(e);if(tool()==='pen'){style();ctx.lineTo(p.x,p.y);ctx.stroke();}else if(tool()==='eraser'){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.lineWidth=Number($('drawingSize').value)*canvas.width/canvas.clientWidth;ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();}else drawShape(p.x,p.y);lastX=p.x;lastY=p.y;});
+ function finish(e){if(!drawing)return;const p=point(e);if(['line','arrow','rect','ellipse'].includes(tool()))drawShape(p.x,p.y);drawing=false;before=null;}
+ canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);canvas.addEventListener('pointerleave',e=>{if(drawing&&e.buttons===0)finish(e)});
+ $('drawingSize').addEventListener('input',()=>$('drawingSizeValue').textContent=$('drawingSize').value+' px');
+ $('undoDrawing').addEventListener('click',()=>{const data=history.pop();if(data)ctx.putImageData(data,0,0);$('undoDrawing').disabled=history.length===0;});
+ $('clearDrawingCanvas').addEventListener('click',()=>{pushHistory();ctx.clearRect(0,0,canvas.width,canvas.height);status('drawingStatus','Drawing board cleared. Previously published drawings remain until you clear their output separately.');});
+ $('addDrawingStamp').addEventListener('click',()=>{const symbol=$('drawingStamp').value;if(!symbol){status('drawingStatus','Choose a symbol first.');return;}pushHistory();style();ctx.font=`${Math.max(80,Number($('drawingSize').value)*18)}px Arial`;ctx.fillText(symbol,canvas.width/2-40,canvas.height/2);status('drawingStatus','Symbol added to the drawing board.');});
+ $('previewDrawing').addEventListener('click',()=>{const dataUrl=canvas.toDataURL('image/png');const ok=previewSend('drawing-overlay',{dataUrl});status('drawingStatus',ok?'Drawing sent to Preview only.':'Preview is not connected.');});
+ $('publishDrawing').addEventListener('click',()=>{const dataUrl=canvas.toDataURL('image/png');const ok=send('drawing-overlay',{dataUrl});status('drawingStatus',ok?'Drawing is LIVE over the current projection and appears in projector-window recording.':'Open Live Screen first.');});
+ $('clearDrawingPreview').addEventListener('click',()=>{previewSend('clear-drawing');status('drawingStatus','Preview drawing cleared. Live drawing is unchanged.');});
+ $('clearDrawingLive').addEventListener('click',()=>{const ok=send('clear-drawing');status('drawingStatus',ok?'Live drawing cleared. Preview is unchanged.':'Open Live Screen first.');});
+ $('drawingSizeValue').textContent=$('drawingSize').value+' px';
+})();
+
+
+$('extractCommentaryText')?.addEventListener('click',()=>{
+ const output=$('commentaryOutput'),target=$('commentaryExtractText');
+ const extracted=output?output.innerText.trim():'';
+ if(!extracted){status('commentaryProjectStatus','Load an installed commentary for the selected chapter first.');return;}
+ target.value=extracted;status('commentaryProjectStatus','Commentary text extracted. You can edit or add notes before previewing or publishing.');
+});
+$('copyCommentaryText')?.addEventListener('click',async()=>{
+ const value=$('commentaryExtractText')?.value||'';if(!value){status('commentaryProjectStatus','There is no extracted text to copy.');return;}
+ try{await navigator.clipboard.writeText(value);status('commentaryProjectStatus','Commentary text copied.');}
+ catch{const box=$('commentaryExtractText');box.focus();box.select();try{document.execCommand('copy');status('commentaryProjectStatus','Commentary text copied.');}catch{status('commentaryProjectStatus','Select the text and copy it manually.');}}
+});
+$('previewCommentaryText')?.addEventListener('click',()=>window.CFMIProjector?.previewText($('commentaryExtractText')?.value||''));
+$('publishCommentaryText')?.addEventListener('click',()=>window.CFMIProjector?.publishText($('commentaryExtractText')?.value||''));
+
+$('previousVerse')?.addEventListener('click',()=>stepVerse(-1));$('nextVerse')?.addEventListener('click',()=>stepVerse(1));$('projectChapter').addEventListener('click',projectChapter);$('projectChapterLive').addEventListener('click',publishChapter);$('previewPresentation').addEventListener('click',previewPresentation);$('publishPresentation').addEventListener('click',publishPresentation);$('clearPresentationSelection').addEventListener('click',()=>{
  if(uploadedUrl){retainedObjectUrls.push(uploadedUrl);uploadedUrl=null;}
  pendingPresentation=null;slides=[];slideIndex=0;pdfPage=1;presentationMode='none';videoMuted=false;
  $('presentationUpload').value='';$('projectChapterLive').disabled=true;pendingChapterPayload=null;

@@ -351,3 +351,22 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 - PPTX import parser tested with a two-slide test package. The browser importer remains text-only; use PDF for original slide layout and embedded content.
 - Physical dual-display and real media playback still require rehearsal on the target browser/projector hardware.
 - Final service-worker cache: `cfmi-offline-bible-v41`; `styles.css?v=27`, `projector-controller.js?v=18`, `projector.css?v=13`, `projector.js?v=14`.
+
+
+## v13.1.0 — Offline announcements, overlays, commentary and drawing studio
+
+- Added announcement text/image overlays with editable text/background colours, opacity, font size, width, image size, alignment and placement. Separate Preview, GO LIVE, Clear Preview and Clear Live actions leave the underlying verse/presentation/video scene unchanged.
+- Added a transparent offline drawing board with freehand pen, eraser, line, arrow, rectangle, ellipse, text labels, colour, stroke width, fill and simple symbol/Clip-Art stamps. Drawings can be sent independently to Preview or Live and overlaid on current content.
+- Added commentary extraction into an editable text area, copy action, Preview action and explicit GO LIVE action. Text may also be pasted or edited before projection.
+- Added a direct-gesture **ENABLE VIDEO SOUND** control on the Live projector window. Video begins muted for browser autoplay compatibility; the presenter enables sound directly on the Live output. Remote Play/Pause/Stop/Mute/Volume remain available.
+- Announcement overlays and drawings remain above verses, presentations, videos, camera output and are included in projector-window screen recording.
+- New functions are local/offline-first and use local images, canvas data URLs and BroadcastChannel messages. No live-stream integration has been added in this release; the streaming connection is a separate subsequent phase.
+- Service-worker cache updated to `cfmi-offline-bible-v42`; `styles.css?v=28`, `projector-controller.js?v=19`, `projector.css?v=14`, `projector.js?v=15`.
+
+
+### v13.1.0 operational notes
+
+- Analytics event version updated to `13.1.0`; the previously configured CFMI Apps Script endpoint is preserved.
+- All new announcement, commentary and drawing content is generated locally and delivered to Preview/Live using same-origin broadcast messaging. No streaming provider or cloud media upload is required.
+- The video sound-enable button is shown on the actual Live projector window because browsers require a user gesture before unmuted video playback in many autoplay scenarios.
+- Internet live-stream integration is intentionally not part of this release and is reserved for the next implementation phase.

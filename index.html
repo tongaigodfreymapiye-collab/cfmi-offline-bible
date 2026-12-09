@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=27"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=28"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -62,7 +62,7 @@
  </aside>
  <div class="workspace-main">
  <section id="projectorPanel" class="projector-panel hidden" aria-label="CFMI live projector">
- <div class="projector-head"><div><p class="eyebrow">CFMI LIVE BROADCAST</p><h2>Live Projector & Service Production</h2><p class="muted">Screen setup: one screen uses the embedded preview; two screens use Preview on display 1 and Live on display 2; with three screens, move this Preparation & Controls window to display 3.</p><p id="displaySetupStatus" class="library-status" aria-live="polite">Connect your second monitor or projector, open the live screen, then select Detect displays.</p></div><div class="display-setup-actions"><button id="openPreviewScreen" class="secondary-btn" type="button">Open Preview Screen</button><button id="openProjector" class="primary-btn">Open Live Screen</button><button id="detectDisplays" class="secondary-btn" type="button">Detect displays</button><label class="display-picker-label">Preview display<select id="previewDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placePreviewDisplay" class="secondary-btn" type="button" disabled>Move preview to display</button><label class="display-picker-label">Live display<select id="liveDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placeLiveDisplay" class="secondary-btn" type="button" disabled>Move live screen to display</button></div></div>
+ <div class="projector-head"><div><p class="eyebrow">CFMI LIVE BROADCAST</p><h2>Live Projector & Service Production</h2><p class="muted">Screen setup: one screen uses the embedded preview; two screens use Preview on display 1 and Live on display 2; with three screens, move this Preparation & Controls window to display 3.</p><p class="offline-stream-note"><strong>Offline-first production:</strong> Bible projection, announcements, commentary extracts, drawings, media playback and local recording run on this device. Internet streaming is not connected in this release; it will be added as a separate next phase.</p><p id="displaySetupStatus" class="library-status" aria-live="polite">Connect your second monitor or projector, open the live screen, then select Detect displays.</p></div><div class="display-setup-actions"><button id="openPreviewScreen" class="secondary-btn" type="button">Open Preview Screen</button><button id="openProjector" class="primary-btn">Open Live Screen</button><button id="detectDisplays" class="secondary-btn" type="button">Detect displays</button><label class="display-picker-label">Preview display<select id="previewDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placePreviewDisplay" class="secondary-btn" type="button" disabled>Move preview to display</button><label class="display-picker-label">Live display<select id="liveDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placeLiveDisplay" class="secondary-btn" type="button" disabled>Move live screen to display</button></div></div>
  <div class="production-preview" id="productionMonitors">
  <div class="production-preview-head">
   <div><strong>Production monitors</strong><small class="muted">Preview is private until published. Live monitor mirrors what the congregation sees on the projector window.</small></div>
@@ -99,6 +99,42 @@
   <div class="projector-actions"><button id="playPresentationMedia" class="secondary-btn" type="button">▶ Play</button><button id="pausePresentationMedia" class="secondary-btn" type="button">Ⅱ Pause</button><button id="stopPresentationMedia" class="secondary-btn" type="button">■ Stop</button><button id="mutePresentationMedia" class="secondary-btn" type="button">Mute</button></div>
   <label class="volume-control">Live video volume <input id="presentationVolume" type="range" min="0" max="100" value="85"></label>
  </div></div>
+
+ <div class="projector-card announcement-studio" id="announcementStudio">
+  <div class="studio-heading"><div><h3>Announcements & live overlays</h3><p class="muted">Place announcements over Scripture, presentations, videos or camera output. Preview and Live are independent. All assets stay on this device.</p></div><span class="studio-chip">OFFLINE READY</span></div>
+  <label>Announcement text<textarea id="announcementText" rows="3" placeholder="Welcome to Consuming Fire Ministries International…"></textarea></label>
+  <label>Optional announcement image / logo<input id="announcementImageUpload" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  <div class="announcement-controls-grid">
+   <label>Text colour<input id="announcementTextColor" type="color" value="#ffffff"></label>
+   <label>Background colour<input id="announcementBgColor" type="color" value="#101010"></label>
+   <label>Font size <output id="announcementFontSizeValue">32 px</output><input id="announcementFontSize" type="range" min="16" max="84" value="32"></label>
+   <label>Overlay width <output id="announcementWidthValue">82%</output><input id="announcementWidth" type="range" min="35" max="100" value="82"></label>
+   <label>Background opacity <output id="announcementOpacityValue">82%</output><input id="announcementOpacity" type="range" min="0" max="100" value="82"></label>
+   <label>Image width <output id="announcementImageWidthValue">24%</output><input id="announcementImageWidth" type="range" min="8" max="70" value="24"></label>
+   <label>Position<select id="announcementPosition"><option value="bottom-center">Bottom centre</option><option value="top-center">Top centre</option><option value="bottom-left">Bottom left</option><option value="bottom-right">Bottom right</option><option value="top-left">Top left</option><option value="top-right">Top right</option><option value="middle-center">Middle centre</option></select></label>
+   <label>Alignment<select id="announcementAlignment"><option value="center">Centre</option><option value="left">Left</option><option value="right">Right</option></select></label>
+  </div>
+  <div class="projector-actions"><button id="previewAnnouncement" class="secondary-btn" type="button">Preview announcement</button><button id="publishAnnouncement" class="primary-btn" type="button">GO LIVE – Announcement</button></div>
+  <div class="projector-actions"><button id="clearAnnouncementPreview" class="secondary-btn" type="button">Clear Preview overlay</button><button id="clearAnnouncementLive" class="secondary-btn" type="button">Clear LIVE overlay</button></div>
+  <p id="announcementStatus" class="library-status" aria-live="polite">An announcement appears over the current scene without replacing the verse, presentation or video.</p>
+ </div>
+
+ <div class="projector-card drawing-studio" id="drawingStudio">
+  <div class="studio-heading"><div><h3>Drawing board & diagram studio</h3><p class="muted">Draw Scripture illustrations, flow diagrams, arrows and teaching notes. The transparent drawing overlays the current Preview or Live scene and works offline.</p></div><span class="studio-chip">LOCAL CANVAS</span></div>
+  <div class="drawing-toolbar">
+   <label>Tool<select id="drawingTool"><option value="pen">Freehand pen</option><option value="line">Line</option><option value="arrow">Arrow</option><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option><option value="text">Text label</option><option value="eraser">Eraser</option></select></label>
+   <label>Ink colour<input id="drawingColor" type="color" value="#e8b94f"></label>
+   <label>Stroke size <output id="drawingSizeValue">6 px</output><input id="drawingSize" type="range" min="1" max="32" value="6"></label>
+   <label class="drawing-fill-option"><input id="drawingFill" type="checkbox"> Fill shape</label>
+   <label>Text label<input id="drawingTextValue" type="text" placeholder="Type label then click canvas"></label>
+   <label>Clip-art / symbol<select id="drawingStamp"><option value="">No symbol</option><option value="✝">Cross ✝</option><option value="★">Star ★</option><option value="♥">Heart ♥</option><option value="☀">Sun ☀</option><option value="➜">Arrow ➜</option><option value="✓">Check ✓</option><option value="📖">Open Bible 📖</option></select></label>
+   <button id="addDrawingStamp" class="secondary-btn" type="button">Add symbol</button>
+  </div>
+  <div class="drawing-canvas-wrap"><canvas id="drawingCanvas" width="1600" height="900" aria-label="Transparent drawing canvas"></canvas></div>
+  <div class="projector-actions"><button id="undoDrawing" class="secondary-btn" type="button" disabled>Undo</button><button id="clearDrawingCanvas" class="secondary-btn" type="button">Clear board</button><button id="previewDrawing" class="secondary-btn" type="button">Preview drawing</button><button id="publishDrawing" class="primary-btn" type="button">GO LIVE – Drawing</button></div>
+  <div class="projector-actions"><button id="clearDrawingPreview" class="secondary-btn" type="button">Clear Preview drawing</button><button id="clearDrawingLive" class="secondary-btn" type="button">Clear LIVE drawing</button></div>
+  <p id="drawingStatus" class="library-status" aria-live="polite">Choose a tool, draw on the board, then send it to Preview or Live.</p>
+ </div>
 
  <div class="projector-card pre-service-card"><div class="pre-service-heading"><div><h3>CFMI pre-service banners</h3><p class="muted">Choose a ministry banner or scenic background. Preview it first, then set it live on the projector. Every live banner starts a fresh two-minute countdown.</p></div><span class="pre-service-chip">12 BANNERS</span></div>
  <div class="pre-service-banner-grid" id="preServiceBannerGrid">
@@ -159,7 +195,7 @@
  <div id="selectionTools" class="selection-tools hidden"><span>Selected passage</span><button id="copySelection" class="small-btn">Copy</button><button id="highlightSelection" class="small-btn">Highlight selection</button></div>
  <section id="verseList" class="verse-list" aria-live="polite"></section>
  <section id="ebookReader" class="ebook-reader hidden" aria-label="My Books reader"><div class="ebook-reader-head"><div><strong id="ebookReaderTitle">Book title</strong><p id="ebookReaderMeta" class="muted"></p></div><button id="closeEbookReader" class="quiet-btn">Close ✕</button></div><div class="ebook-reader-tools"><button id="ebookPrev" class="secondary-btn">Previous</button><span id="ebookChapterLabel" class="muted">Reading</span><input id="ebookSearch" type="search" placeholder="Find in book" aria-label="Find in book"><button id="ebookFind" class="secondary-btn">Find</button><button id="ebookNext" class="secondary-btn">Next</button></div><div id="ebookReaderContent" class="ebook-reader-content"></div><p id="ebookReaderStatus" class="muted"></p></section>
- <details class="study-panel commentary-study" id="commentaryStudyPanel" open><summary>📚 Bible Commentary <span class="count">Study notes</span></summary><div class="panel-body"><label>Installed commentary<select id="commentarySelect" aria-label="Choose installed commentary"><option value="">No commentary installed</option></select></label><button id="loadCommentary" class="secondary-btn" type="button">Show commentary for this chapter</button><p id="commentaryStatus" class="library-status" aria-live="polite">Install a commentary from Library to study the current chapter.</p><div id="commentaryOutput" class="commentary-output"></div></div></details>
+ <details class="study-panel commentary-study" id="commentaryStudyPanel" open><summary>📚 Bible Commentary <span class="count">Study notes</span></summary><div class="panel-body"><label>Installed commentary<select id="commentarySelect" aria-label="Choose installed commentary"><option value="">No commentary installed</option></select></label><button id="loadCommentary" class="secondary-btn" type="button">Show commentary for this chapter</button><p id="commentaryStatus" class="library-status" aria-live="polite">Install a commentary from Library to study the current chapter.</p><div id="commentaryOutput" class="commentary-output"></div><div class="commentary-project-tools"><div class="commentary-project-heading"><strong>Extract & project commentary</strong><small>Load a commentary, then extract its text here. You can edit or paste additional notes before projecting.</small></div><textarea id="commentaryExtractText" rows="7" placeholder="Extracted commentary text will appear here. You can also paste or edit text manually."></textarea><div class="projector-actions"><button id="extractCommentaryText" class="secondary-btn" type="button">Extract displayed commentary</button><button id="copyCommentaryText" class="secondary-btn" type="button">Copy text</button></div><div class="projector-actions"><button id="previewCommentaryText" class="secondary-btn" type="button">Preview commentary</button><button id="publishCommentaryText" class="primary-btn" type="button">GO LIVE – Commentary</button></div><p id="commentaryProjectStatus" class="library-status" aria-live="polite">Commentary is projected as editable text slides. Preview does not change the Live screen.</p></div></div></details>
  <nav class="chapter-nav"><button id="prevChapter" class="secondary-btn">← Previous</button><span id="chapterLabel"></span><button id="nextChapter" class="secondary-btn">Next →</button></nav>
  <section class="study-panels">
   <details class="study-panel" id="bookmarkPanel" open><summary>★ Bookmarks <span id="bookmarkCount" class="count">0</span></summary><div class="panel-body"><button id="saveChapter" class="secondary-btn">☆ Bookmark this chapter</button><div id="bookmarkList" class="chip-list"></div></div></details>
@@ -218,5 +254,5 @@
 </dialog>
 
 </main>
-<script src="./projector-controller.js?v=18"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
+<script src="./projector-controller.js?v=19"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
 </body></html>
