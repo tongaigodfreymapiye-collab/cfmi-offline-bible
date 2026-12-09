@@ -370,3 +370,39 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 - All new announcement, commentary and drawing content is generated locally and delivered to Preview/Live using same-origin broadcast messaging. No streaming provider or cloud media upload is required.
 - The video sound-enable button is shown on the actual Live projector window because browsers require a user gesture before unmuted video playback in many autoplay scenarios.
 - Internet live-stream integration is intentionally not part of this release and is reserved for the next implementation phase.
+
+
+## v13.2.0 — Layered Live Production, Display Recovery and Video Transport
+
+### Live compositing and overlays
+- The projector uses a persistent base scene with independent top-level Live layers for church branding/text, image overlays, transparent drawings, announcements and the banner countdown.
+- Changing the base scene (Scripture, slide, uploaded image, PDF, video or camera) does not remove a published image, drawing or announcement overlay.
+- Added a standalone image-overlay studio with local image upload, width, opacity, X/Y position, Preview, GO LIVE and independent clear actions.
+- Split church graphics into explicit Preview graphics and Update LIVE graphics actions. Added independent Preview/LIVE clear controls.
+- Graphics, image overlays, announcements and drawings are cached independently in the presenter session and replayed to the respective Live or Preview windows after reconnecting.
+- The Live output remains the source used by the projector window recording, so its composited layers are included in recordings of that window.
+
+### Video transport and audio
+- Added Live video seek-back and seek-forward controls (10 seconds), playback speed options (0.25× to 2×), and remote rate/seek messages.
+- Live projector keyboard shortcuts: Left/Right seek by 10 seconds when video is active; Space toggles play/pause; Up/Down adjust volume; [ and ] change playback speed. When video is not active, Left/Right and Page Up/Page Down navigate Live presentation content.
+- The projector starts video muted for browser autoplay compatibility. Click **ENABLE VIDEO SOUND** inside the actual Live projector window to unlock audio for that window. Presenter-window mute/volume controls remain available after the Live video is published.
+
+### Display detection and recovery
+- Detect displays now calls `window.getScreenDetails()` directly from the user-click action so supporting browsers can request Window Management permission.
+- The app listens for the `screenschange` event and refreshes the screen list when a connected display changes.
+- Added a manual display fallback when the browser does not support or denies Window Management. The app keeps the embedded side-by-side Preview and Live confidence monitors available and enables the operator to focus/drag separate Preview and Live windows manually.
+- The Window Management API is not supported in every browser and requires permission. It returns extended displays; mirrored/duplicated screens may not appear as separate addressable displays. Use the operating system's Extend display setting for independently placeable screens.
+
+### Offline and compatibility
+- All new features are local JavaScript/CSS/HTML and use the existing BroadcastChannel and same-origin postMessage transport. No new cloud service or streaming dependency was added.
+- The configured CFMI analytics endpoint was preserved unchanged.
+- App release: `13.2.0`; service-worker cache: `cfmi-offline-bible-v43`.
+- Updated asset URLs: `styles.css?v=29`, `projector-controller.js?v=20`, `projector.css?v=15`, `projector.js?v=17`.
+
+### Validation
+- JavaScript syntax, CSS parsing, HTML parsing, duplicate IDs and service-worker cached asset paths were checked.
+- The projector's Live and Preview channels remain independent.
+- Live browser automation and a physical multi-display/PA-system rehearsal were not available in the build environment; validate actual screen placement, browser permission, sound output and recording on the church computer before service.
+
+
+- Analytics event version and configured app version updated to `13.2.0`; the existing configured Apps Script `/exec` endpoint is preserved.

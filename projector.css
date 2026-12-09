@@ -81,3 +81,15 @@ body.monitor #mediaVideo{pointer-events:none}
 #enableLiveVideoAudio{position:fixed;left:50%;bottom:7%;transform:translateX(-50%);z-index:40;border:2px solid #f0ce7d;border-radius:999px;padding:14px 24px;background:rgba(12,21,35,.93);color:#fff;font:800 clamp(14px,1.3vw,22px) Arial,sans-serif;letter-spacing:.04em;box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer}
 #enableLiveVideoAudio:hover{background:#173f70}
 body.preview #enableLiveVideoAudio,body.monitor #enableLiveVideoAudio{display:none!important}
+
+
+/* v13.2 — always-on compositing layers over Scripture, slides, video and camera */
+#broadcastOverlay{z-index:21!important;pointer-events:none}
+.image-overlay-layer{display:none;position:absolute;z-index:22;left:50%;top:50%;transform:translate(-50%,-50%);height:auto;max-height:92%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 5px 16px rgba(0,0,0,.32))}
+.drawing-overlay-layer{z-index:23!important}
+.announcement-overlay{z-index:24!important;pointer-events:none}
+#bannerCountdown{z-index:28!important}
+#enableLiveVideoAudio{z-index:50!important}
+#liveFullscreen{z-index:60!important}
+#stage #mediaVideo{outline:none}
+body.preview #enableLiveVideoAudio,body.monitor #enableLiveVideoAudio{display:none!important}

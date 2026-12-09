@@ -1,5 +1,9 @@
-(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('projectorPanel');if(!panel)return;let win=null,previewWin=null,channel=null,pendingBannerLive=null,livePresentationMode='none',liveSlides=[],liveSlideIndex=0,livePdfPage=1,livePdfUrl=null,liveVerseSequence=[],liveVerseIndex=0,projectorVersionData=null,projectorVersionCode='KJV',versionLoadToken=0,lastBackgroundPayload=null,lastVerseStylePayload=null,lastGraphicsPayload=null,previewChannel=('BroadcastChannel'in window)?new BroadcastChannel('cfmi-live-projector-preview'):null,slides=[],slideIndex=0,presentationMode='verse',pdfPage=1,uploadedUrl=null,pendingPresentation=null,lastLivePayload=null,lastPreviewPayload=null,videoMuted=false,retainedObjectUrls=[],announcementImageData=null,lastLiveAnnouncement=null,lastPreviewAnnouncement=null,lastLiveDrawing=null,lastPreviewDrawing=null,drawingHistory=[],serviceRecorder=null,serviceStream=null,serviceChunks=[],audioContext=null,lastRecordingUrl=null,logoUrl=null;function status(id,msg){const el=$(id);if(el)el.textContent=msg}function send(type,data={}){
+(()=>{'use strict';const $=id=>document.getElementById(id);const panel=$('projectorPanel');if(!panel)return;let win=null,previewWin=null,channel=null,pendingBannerLive=null,livePresentationMode='none',liveSlides=[],liveSlideIndex=0,livePdfPage=1,livePdfUrl=null,liveVerseSequence=[],liveVerseIndex=0,projectorVersionData=null,projectorVersionCode='KJV',versionLoadToken=0,lastBackgroundPayload=null,lastVerseStylePayload=null,lastGraphicsPayload=null,lastPreviewGraphicsPayload=null,lastLiveImageOverlay=null,lastPreviewImageOverlay=null,projectorImageOverlayData=null,previewChannel=('BroadcastChannel'in window)?new BroadcastChannel('cfmi-live-projector-preview'):null,slides=[],slideIndex=0,presentationMode='verse',pdfPage=1,uploadedUrl=null,pendingPresentation=null,lastLivePayload=null,lastPreviewPayload=null,videoMuted=true,retainedObjectUrls=[],announcementImageData=null,lastLiveAnnouncement=null,lastPreviewAnnouncement=null,lastLiveDrawing=null,lastPreviewDrawing=null,drawingHistory=[],serviceRecorder=null,serviceStream=null,serviceChunks=[],audioContext=null,lastRecordingUrl=null,logoUrl=null;function status(id,msg){const el=$(id);if(el)el.textContent=msg}function send(type,data={}){
  const message={type,...data};
+ if(type==='graphics')lastGraphicsPayload={...data};
+ if(type==='clear-graphics')lastGraphicsPayload=null;
+ if(type==='image-overlay')lastLiveImageOverlay={...data};
+ if(type==='clear-image-overlay')lastLiveImageOverlay=null;
  if(['verse','slide','image','media','pdf','banner-live','blank','camera'].includes(type))lastLivePayload={type,data:{...data}};
  if(type==='announcement')lastLiveAnnouncement={type,data:{...data}};
  if(type==='clear-announcement')lastLiveAnnouncement=null;
@@ -16,6 +20,10 @@
 }
 function previewSend(type,data={}){
  const message={type,...data};
+ if(type==='graphics')lastPreviewGraphicsPayload={...data};
+ if(type==='clear-graphics')lastPreviewGraphicsPayload=null;
+ if(type==='image-overlay')lastPreviewImageOverlay={...data};
+ if(type==='clear-image-overlay')lastPreviewImageOverlay=null;
  if(['verse','slide','image','media','pdf','banner-preview'].includes(type))lastPreviewPayload={type,data:{...data}};
  if(type==='announcement')lastPreviewAnnouncement={type,data:{...data}};
  if(type==='clear-announcement')lastPreviewAnnouncement=null;
@@ -31,7 +39,8 @@ function previewSend(type,data={}){
 function replayPreviewState(){
  if(lastBackgroundPayload)previewSend('verse-background',lastBackgroundPayload);
  if(lastVerseStylePayload)previewSend('verse-style',lastVerseStylePayload);
- if(lastGraphicsPayload)previewSend('graphics',lastGraphicsPayload);
+ if(lastPreviewGraphicsPayload)previewSend('graphics',lastPreviewGraphicsPayload);
+ if(lastPreviewImageOverlay)previewSend('image-overlay',lastPreviewImageOverlay);
  if(lastPreviewPayload)previewSend(lastPreviewPayload.type,lastPreviewPayload.data);
  if(lastPreviewAnnouncement)previewSend(lastPreviewAnnouncement.type,lastPreviewAnnouncement.data);
  if(lastPreviewDrawing)previewSend(lastPreviewDrawing.type,lastPreviewDrawing.data);
@@ -45,55 +54,147 @@ function replayLiveMonitorState(){
   const graphics=localStorage.getItem('cfmi-projector-graphics');if(graphics)frame.contentWindow.postMessage({type:'graphics',...JSON.parse(graphics)},location.origin);
  }catch{}
  if(lastGraphicsPayload)frame.contentWindow.postMessage({type:'graphics',...lastGraphicsPayload},location.origin);
+ if(lastLiveImageOverlay)frame.contentWindow.postMessage({type:'image-overlay',...lastLiveImageOverlay},location.origin);
  if(lastLivePayload)frame.contentWindow.postMessage({type:lastLivePayload.type,...lastLivePayload.data},location.origin);
  if(lastLiveAnnouncement)frame.contentWindow.postMessage({type:lastLiveAnnouncement.type,...lastLiveAnnouncement.data},location.origin);
  if(lastLiveDrawing)frame.contentWindow.postMessage({type:lastLiveDrawing.type,...lastLiveDrawing.data},location.origin);
 }
 $('liveMonitorFrame')?.addEventListener('load',()=>window.setTimeout(replayLiveMonitorState,150));
 window.setTimeout(replayLiveMonitorState,900);
-const REC_DB='cfmi-recording-library',REC_STORE='recordings';function recDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(REC_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(REC_STORE,{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}async function saveRecording(blob,format){const db=await recDb(),id=Date.now()+'-'+Math.random().toString(36).slice(2);await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).put({id,blob,format,created:new Date().toISOString(),size:blob.size});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await renderRecordings()}async function listRecordings(){const db=await recDb(),items=await new Promise((res,rej)=>{const q=db.transaction(REC_STORE).objectStore(REC_STORE).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});db.close();return items.sort((a,b)=>b.created.localeCompare(a.created))}async function renderRecordings(){const host=$('recordingLibrary');if(!host)return;try{const items=await listRecordings();host.replaceChildren();if(!items.length){host.innerHTML='<p class="muted">No saved recordings yet.</p>';return}items.forEach(item=>{const row=document.createElement('div');row.className='recording-item';const info=document.createElement('div');const date=document.createElement('strong');date.textContent=new Date(item.created).toLocaleString();const meta=document.createElement('small');meta.textContent=(item.size/1048576).toFixed(1)+' MB · '+item.format.toUpperCase();info.append(date,meta);const actions=document.createElement('div');actions.className='recording-item-actions';const play=document.createElement('button');play.className='secondary-btn';play.textContent='Replay';play.onclick=()=>{const url=URL.createObjectURL(item.blob);const v=$('recordingReplay');if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=url;v.src=url;v.hidden=false;v.play().catch(()=>{});$('downloadRecording').href=url;$('downloadRecording').download='CFMI-recording-'+item.id+'.'+item.format;$('downloadRecording').hidden=false};const dl=document.createElement('a');dl.className='secondary-btn';dl.textContent='Download';dl.href=URL.createObjectURL(item.blob);dl.download='CFMI-recording-'+item.id+'.'+item.format;const del=document.createElement('button');del.className='secondary-btn';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this saved recording from this device? This cannot be undone.'))return;const db=await recDb();await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).delete(item.id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();renderRecordings()};actions.append(play,dl,del);row.append(info,actions);host.append(row)})}catch(e){host.textContent='Could not load saved recordings: '+e.message}}async function detectCameras(){const selects=[$('cameraSelect1'),$('cameraSelect2'),$('cameraSelect3')];try{let permission;try{permission=await navigator.mediaDevices.getUserMedia({video:true,audio:false});permission.getTracks().forEach(t=>t.stop())}catch(e){status('cameraStatus','Camera permission is needed to list camera devices: '+e.message);return}const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').slice(0,3);selects.forEach((sel,i)=>{sel.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=devices[i]?'Select camera':'No camera detected';sel.append(empty);devices.forEach((d,n)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Camera '+(n+1));sel.append(o)});if(devices[i])sel.value=devices[i].deviceId});status('cameraStatus',devices.length+' camera(s) detected. Choose one and select Start selected camera. Up to three are listed.')}catch(e){status('cameraStatus','Could not detect cameras: '+e.message)}}let detectedScreens=[];async function detectDisplays(){const select=$('liveDisplaySelect');const previewSelect=$('previewDisplaySelect');if(!select)return;if(!('getScreenDetails'in window)){status('displaySetupStatus','Automatic display detection is not supported by this browser. Open the live screen, drag it to the projector display, maximise it, then click Full screen inside that window. Keep this producer window on the laptop.');return}try{const details=await window.getScreenDetails();detectedScreens=details.screens||[];select.replaceChildren();detectedScreens.forEach((screen,i)=>{const option=document.createElement('option');option.value=String(i);option.textContent=(screen.isPrimary?'Main display':'External display')+' · '+screen.width+' × '+screen.height;select.append(option);if(previewSelect){const p=option.cloneNode(true);previewSelect.append(p)}});if(!detectedScreens.length){status('displaySetupStatus','No displays were reported by the browser.');return}const external=detectedScreens.findIndex(x=>!x.isPrimary);if(external>=0)select.value=String(external);const primary=detectedScreens.findIndex(x=>x.isPrimary);if(primary>=0&&previewSelect)previewSelect.value=String(primary);$('placeLiveDisplay').disabled=!win||win.closed;$('placePreviewDisplay').disabled=!previewWin||previewWin.closed;status('displaySetupStatus',detectedScreens.length+' display(s) detected. Choose the projector display and select Move live screen to display. Your producer preview and controls stay on this screen.')}catch(e){status('displaySetupStatus','Display access was not granted or is unavailable: '+e.message+'. You can still drag the live window to the projector display manually.')}}function placePreviewDisplay(){if(!previewWin||previewWin.closed){status('displaySetupStatus','First open the separate Preview Screen.');return}const screen=detectedScreens[Number($('previewDisplaySelect')?.value)];if(!screen){status('displaySetupStatus','Detect displays and select the preview display first.');return}try{previewWin.moveTo(screen.availLeft,screen.availTop);previewWin.resizeTo(screen.availWidth,screen.availHeight);previewWin.focus();status('displaySetupStatus','Preview window moved to the selected display. Keep the live projector on the second display.')}catch(e){status('displaySetupStatus','The browser blocked automatic preview placement. Drag the Preview Screen window to the first display manually.')}}function placeLiveDisplay(){if(!win||win.closed){status('displaySetupStatus','First click Open Live Screen, then detect displays.');return}const idx=Number($('liveDisplaySelect')?.value);const screen=detectedScreens[idx];if(!screen){status('displaySetupStatus','Detect displays and select the projector display first.');return}try{win.moveTo(screen.availLeft,screen.availTop);win.resizeTo(screen.availWidth,screen.availHeight);win.focus();status('displaySetupStatus','Live screen moved and maximised to the selected display. Click Full screen inside the live window if you want browser full-screen mode. Producer Preview remains on the laptop.')}catch(e){status('displaySetupStatus','The browser blocked automatic window placement. Drag the live window to the projector display and maximise it manually.')}}function openPreviewScreen(){
+const REC_DB='cfmi-recording-library',REC_STORE='recordings';function recDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(REC_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(REC_STORE,{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}async function saveRecording(blob,format){const db=await recDb(),id=Date.now()+'-'+Math.random().toString(36).slice(2);await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).put({id,blob,format,created:new Date().toISOString(),size:blob.size});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await renderRecordings()}async function listRecordings(){const db=await recDb(),items=await new Promise((res,rej)=>{const q=db.transaction(REC_STORE).objectStore(REC_STORE).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});db.close();return items.sort((a,b)=>b.created.localeCompare(a.created))}async function renderRecordings(){const host=$('recordingLibrary');if(!host)return;try{const items=await listRecordings();host.replaceChildren();if(!items.length){host.innerHTML='<p class="muted">No saved recordings yet.</p>';return}items.forEach(item=>{const row=document.createElement('div');row.className='recording-item';const info=document.createElement('div');const date=document.createElement('strong');date.textContent=new Date(item.created).toLocaleString();const meta=document.createElement('small');meta.textContent=(item.size/1048576).toFixed(1)+' MB · '+item.format.toUpperCase();info.append(date,meta);const actions=document.createElement('div');actions.className='recording-item-actions';const play=document.createElement('button');play.className='secondary-btn';play.textContent='Replay';play.onclick=()=>{const url=URL.createObjectURL(item.blob);const v=$('recordingReplay');if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=url;v.src=url;v.hidden=false;v.play().catch(()=>{});$('downloadRecording').href=url;$('downloadRecording').download='CFMI-recording-'+item.id+'.'+item.format;$('downloadRecording').hidden=false};const dl=document.createElement('a');dl.className='secondary-btn';dl.textContent='Download';dl.href=URL.createObjectURL(item.blob);dl.download='CFMI-recording-'+item.id+'.'+item.format;const del=document.createElement('button');del.className='secondary-btn';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this saved recording from this device? This cannot be undone.'))return;const db=await recDb();await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).delete(item.id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();renderRecordings()};actions.append(play,dl,del);row.append(info,actions);host.append(row)})}catch(e){host.textContent='Could not load saved recordings: '+e.message}}async function detectCameras(){const selects=[$('cameraSelect1'),$('cameraSelect2'),$('cameraSelect3')];try{let permission;try{permission=await navigator.mediaDevices.getUserMedia({video:true,audio:false});permission.getTracks().forEach(t=>t.stop())}catch(e){status('cameraStatus','Camera permission is needed to list camera devices: '+e.message);return}const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').slice(0,3);selects.forEach((sel,i)=>{sel.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=devices[i]?'Select camera':'No camera detected';sel.append(empty);devices.forEach((d,n)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Camera '+(n+1));sel.append(o)});if(devices[i])sel.value=devices[i].deviceId});status('cameraStatus',devices.length+' camera(s) detected. Choose one and select Start selected camera. Up to three are listed.')}catch(e){status('cameraStatus','Could not detect cameras: '+e.message)}}let detectedScreens=[],screenDetailsObject=null,screenChangeHandler=null,manualDisplayMode=false;
+function populateDisplaySelectors(screens){
+ const liveSelect=$('liveDisplaySelect'),previewSelect=$('previewDisplaySelect');
+ if(!liveSelect||!previewSelect)return;
+ liveSelect.replaceChildren();previewSelect.replaceChildren();
+ screens.forEach((screen,index)=>{
+  const label=(screen.isPrimary?'Main display':'External display')+' · '+screen.width+' × '+screen.height;
+  const liveOption=document.createElement('option');liveOption.value='screen:'+index;liveOption.textContent=label;liveSelect.append(liveOption);
+  const previewOption=liveOption.cloneNode(true);previewSelect.append(previewOption);
+ });
+ const externalIndex=screens.findIndex(screen=>!screen.isPrimary);
+ const primaryIndex=screens.findIndex(screen=>screen.isPrimary);
+ if(externalIndex>=0)liveSelect.value='screen:'+externalIndex;
+ else if(screens.length>1)liveSelect.value='screen:1';
+ else if(screens.length)liveSelect.value='screen:0';
+ if(primaryIndex>=0)previewSelect.value='screen:'+primaryIndex;
+ $('placeLiveDisplay').disabled=!win||win.closed;
+ $('placePreviewDisplay').disabled=!previewWin||previewWin.closed;
+}
+function populateManualDisplayFallback(reason){
+ manualDisplayMode=true;detectedScreens=[];
+ const liveSelect=$('liveDisplaySelect'),previewSelect=$('previewDisplaySelect');
+ if(!liveSelect||!previewSelect)return;
+ liveSelect.replaceChildren();previewSelect.replaceChildren();
+ const primary=document.createElement('option');primary.value='manual-primary';primary.textContent='Primary display · manual placement';liveSelect.append(primary);
+ const external=document.createElement('option');external.value='manual-external';external.textContent='External projector · drag window manually';liveSelect.append(external);liveSelect.value='manual-external';
+ const primaryPreview=primary.cloneNode(true);previewSelect.append(primaryPreview);
+ const externalPreview=external.cloneNode(true);previewSelect.append(externalPreview);previewSelect.value='manual-primary';
+ $('placeLiveDisplay').disabled=!win||win.closed;
+ $('placePreviewDisplay').disabled=!previewWin||previewWin.closed;
+ const extended=typeof screen.isExtended==='boolean'?screen.isExtended:null;
+ const displayHint=extended===true?'The browser confirms an extended display is connected.':'This browser does not expose the external display coordinates to the app.';
+ status('displaySetupStatus',displayHint+' '+(reason||'Automatic placement is unavailable.')+' The embedded Preview and Live monitors remain side by side. Open the separate Preview and Live windows, choose the external projector, then drag the Live window onto it and maximise. No monitor is falsely reported as detected.');
+}
+async function detectDisplays(){
+ const liveSelect=$('liveDisplaySelect');
+ if(!liveSelect)return;
+ if(typeof window.getScreenDetails!=='function'){
+  populateManualDisplayFallback('Multi-screen enumeration is not supported in this browser.');
+  return;
+ }
+ status('displaySetupStatus','Requesting permission to view connected displays…');
+ try{
+  // Must be called directly from the Detect displays click so the browser can show its permission prompt.
+  screenDetailsObject=await window.getScreenDetails();
+  const refresh=()=>{
+   detectedScreens=Array.from(screenDetailsObject.screens||[]);
+   if(detectedScreens.length){
+    manualDisplayMode=false;
+    populateDisplaySelectors(detectedScreens);
+    status('displaySetupStatus',detectedScreens.length+' extended display(s) detected. Choose a target for Preview and Live. Mirrored displays are reported as one display by the browser.');
+   }else{
+    populateManualDisplayFallback('The browser returned no separately addressable extended displays. Check your operating system display mode.');
+   }
+  };
+  refresh();
+  if(screenDetailsObject&&screenChangeHandler&&screenDetailsObject.removeEventListener)screenDetailsObject.removeEventListener('screenschange',screenChangeHandler);
+  screenChangeHandler=refresh;
+  if(screenDetailsObject.addEventListener)screenDetailsObject.addEventListener('screenschange',screenChangeHandler);
+ }catch(error){
+  populateManualDisplayFallback('Display permission was denied or could not be used ('+error.name+'). Grant Window Management permission in the browser site settings, then retry Detect displays.');
+ }
+}
+function placePreviewDisplay(){
+ if(!previewWin||previewWin.closed){status('displaySetupStatus','First open the separate Preview Screen.');return}
+ const selection=$('previewDisplaySelect')?.value||'';
+ if(selection.startsWith('screen:')){
+  const screen=detectedScreens[Number(selection.split(':')[1])];
+  if(!screen){status('displaySetupStatus','The selected Preview display is no longer available. Detect displays again.');return}
+  try{previewWin.moveTo(screen.availLeft,screen.availTop);previewWin.resizeTo(screen.availWidth,screen.availHeight);previewWin.focus();status('displaySetupStatus','Preview window moved to the selected display. Live remains independent.');}
+  catch(error){status('displaySetupStatus','The browser blocked automatic placement. Drag the Preview window to the selected display manually.');}
+ }else{
+  previewWin.focus();status('displaySetupStatus','Preview window focused. Drag it to the selected display and maximise it. Automatic positioning is not exposed by this browser.');
+ }
+}
+function placeLiveDisplay(){
+ if(!win||win.closed){status('displaySetupStatus','First click Open Live Screen, then select Detect displays.');return}
+ const selection=$('liveDisplaySelect')?.value||'';
+ if(selection.startsWith('screen:')){
+  const screen=detectedScreens[Number(selection.split(':')[1])];
+  if(!screen){status('displaySetupStatus','The selected Live display is no longer available. Detect displays again.');return}
+  try{win.moveTo(screen.availLeft,screen.availTop);win.resizeTo(screen.availWidth,screen.availHeight);win.focus();status('displaySetupStatus','Live window moved to the selected display. Click Full screen inside the Live window if required.');}
+  catch(error){win.focus();status('displaySetupStatus','The browser blocked automatic placement. Drag the Live window to the projector display and maximise it manually.');}
+ }else{
+  win.focus();status('displaySetupStatus','Live window focused. Drag it onto the external projector display and maximise it. Preview remains in its separate window and in the side-by-side producer monitors.');
+ }
+}
+function openPreviewScreen(){
  previewWin=window.open('./projector.html?preview=1','CFMIPreview','popup,width=1000,height=650,resizable=yes');
  if(!previewWin){status('presentationStatus','Preview popup was blocked. The embedded side-by-side Preview remains available.');return}
+ $('placePreviewDisplay').disabled=false;
  status('presentationStatus','Separate Preview Screen opened. It receives Preview-only content and never changes the Live output.');
  window.setTimeout(replayPreviewState,300);
 }
+function handleLiveProjectorMessage(m){
+ if(!m||typeof m!=='object')return;
+ if(m.type==='projector-ready'){
+  $('placeLiveDisplay').disabled=false;
+  status('presentationStatus','Live output connected. The side-by-side Live monitor mirrors this screen. Move the separate Live window to your projector and maximise it.');
+  try{
+   const savedBg=localStorage.getItem('cfmi-projector-background');if(savedBg)send('verse-background',JSON.parse(savedBg));
+   const savedStyle=localStorage.getItem('cfmi-projector-style');if(savedStyle)send('verse-style',JSON.parse(savedStyle));
+  }catch{}
+  if(lastGraphicsPayload)send('graphics',lastGraphicsPayload);
+  if(lastLiveImageOverlay)send('image-overlay',lastLiveImageOverlay);
+  if(pendingBannerLive){send('banner-live',pendingBannerLive);pendingBannerLive=null;}
+  else if(lastLivePayload){send(lastLivePayload.type,lastLivePayload.data);setPresentationButtons();}
+  if(lastLiveAnnouncement)send(lastLiveAnnouncement.type,lastLiveAnnouncement.data);
+  if(lastLiveDrawing)send(lastLiveDrawing.type,lastLiveDrawing.data);
+ }
+ if(m.type==='next-live'||m.type==='next-verse'||m.type==='next-slide')stepLivePresentation(1);
+ if(m.type==='previous-live'||m.type==='previous-verse'||m.type==='previous-slide')stepLivePresentation(-1);
+ if(m.type==='camera-ready')status('recordingStatus','Camera is active on the live projector.');
+ if(m.type==='media-status')status('presentationStatus',m.message||'Live video status updated.');
+ if(m.type==='error')status('recordingStatus',m.message);
+ if(m.type==='recording-started'){$('startRecording').disabled=true;$('stopRecording').disabled=false;status('recordingStatus','Recording in progress ('+m.mime+').');}
+ if(m.type==='recording-saved'){$('startRecording').disabled=false;$('stopRecording').disabled=true;status('recordingStatus','Recording saved. File size: '+(m.bytes/1048576).toFixed(1)+' MB. Format: '+m.format.toUpperCase()+'.');}
+ if(m.type==='recording-stopping')status('recordingStatus','Finalising recording and saving the file…');
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!win||event.source!==win)return;
+ handleLiveProjectorMessage(event.data||{});
+});
 function openProjector(){
- if(win&&!win.closed){win.focus();status('presentationStatus','Live projector window is already open and connected.');return}
+ if(win&&!win.closed){win.focus();$('placeLiveDisplay').disabled=false;status('presentationStatus','Live projector window is already open and connected.');return}
  win=window.open('./projector.html','CFMIProjector','popup,width=1280,height=720,resizable=yes');
  if(!win){status('presentationStatus','Your browser blocked the projector pop-up. Allow pop-ups for this site and try again.');return}
+ $('placeLiveDisplay').disabled=false;
  if('BroadcastChannel'in window){
   if(channel)channel.close();
   channel=new BroadcastChannel('cfmi-live-projector');
-  channel.onmessage=e=>{
-   const m=e.data||{};
-   if(m.type==='projector-ready'){
-    $('placeLiveDisplay').disabled=false;
-    status('presentationStatus','Live output connected. The side-by-side Live monitor mirrors this screen. Move the separate Live window to your projector and maximise it.');
-    try{
-     const savedBg=localStorage.getItem('cfmi-projector-background');if(savedBg)send('verse-background',JSON.parse(savedBg));
-     const savedStyle=localStorage.getItem('cfmi-projector-style');if(savedStyle)send('verse-style',JSON.parse(savedStyle));
-    }catch{}
-    if(lastGraphicsPayload)send('graphics',lastGraphicsPayload);
-    if(pendingBannerLive){send('banner-live',pendingBannerLive);pendingBannerLive=null;}
-    else if(lastLivePayload){send(lastLivePayload.type,lastLivePayload.data);setPresentationButtons();}
-    if(lastLiveAnnouncement)send(lastLiveAnnouncement.type,lastLiveAnnouncement.data);
-    if(lastLiveDrawing)send(lastLiveDrawing.type,lastLiveDrawing.data);
-   }
-   if(m.type==='next-live'||m.type==='next-verse'||m.type==='next-slide'){
-    stepLivePresentation(1);
-   }
-   if(m.type==='previous-live'||m.type==='previous-verse'||m.type==='previous-slide'){
-    stepLivePresentation(-1);
-   }
-   if(m.type==='camera-ready')status('recordingStatus','Camera is active on the live projector.');
-   if(m.type==='media-status')status('presentationStatus',m.message||'Live video status updated.');
-   if(m.type==='error')status('recordingStatus',m.message);
-   if(m.type==='recording-started'){$('startRecording').disabled=true;$('stopRecording').disabled=false;status('recordingStatus','Recording in progress ('+m.mime+').');}
-   if(m.type==='recording-saved'){$('startRecording').disabled=false;$('stopRecording').disabled=true;status('recordingStatus','Recording saved. File size: '+(m.bytes/1048576).toFixed(1)+' MB. Format: '+m.format.toUpperCase()+'.');}
-   if(m.type==='recording-stopping')status('recordingStatus','Finalising recording and saving the file…');
-  };
+  channel.onmessage=e=>handleLiveProjectorMessage(e.data||{});
  }else{
-  status('presentationStatus','Live projector opened using direct-window messaging. The embedded Live monitor requires BroadcastChannel support.');
+  status('presentationStatus','Live projector opened using same-origin window messaging. Browser display placement may need manual drag.');
  }
 }
 function projectorBible(){return projectorVersionData||window.CFMI_KJV||null}
@@ -350,7 +451,7 @@ function xmlText(xml){
 
  const liveVideo=livePresentationMode==='video';
  $('mediaPlaybackControls').classList.toggle('hidden',!liveVideo);
- ['playPresentationMedia','pausePresentationMedia','stopPresentationMedia','mutePresentationMedia','presentationVolume'].forEach(id=>{
+ ['playPresentationMedia','pausePresentationMedia','stopPresentationMedia','seekVideoBack','seekVideoForward','mutePresentationMedia','presentationVolume','presentationPlaybackRate'].forEach(id=>{
   const el=$(id);if(el)el.disabled=!liveVideo;
  });
 }
@@ -482,7 +583,7 @@ async function upload(file){
    status('presentationStatus',file.name+' loaded in Preview. Publish it when ready.');
   }else if(file.type.startsWith('video/')){
    presentationMode='video';pendingPresentation={name:file.name,type:'video'};
-   videoMuted=false;previewPresentation();setPresentationButtons();
+   videoMuted=true;$('mutePresentationMedia').textContent='Unmute';previewPresentation();setPresentationButtons();
    status('presentationStatus',file.name+' loaded in muted Preview. Publish it, then use the live video controls.');
   }else throw Error('Unsupported file. Upload PPTX, PDF, PNG/JPG/WebP image, or MP4/WebM/MOV video.');
   $('projectChapterLive').disabled=presentationMode!=='chapter'||!pendingChapterPayload;
@@ -494,7 +595,11 @@ async function upload(file){
 }
 function camera(){const id=$('cameraSelect1')?.value||'';const ok=send('camera',{deviceId:id});livePresentationMode='camera';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();status('presentationStatus',ok?'Camera is being sent to the Live output. Preview is unchanged.':'Open the Live Screen first; the camera selection is ready to publish.');}async function startRecording(){const quality=$('recordQuality').value,format=$('recordFormat').value;if(!navigator.mediaDevices?.getDisplayMedia||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('recordingStatus','Recording requires a modern browser on HTTPS.');return}const candidates=format==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:format==='webm'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){status('recordingStatus','This browser cannot record the selected format. Choose Best supported or WebM.');return}try{status('recordingStatus','Select the CFMI live projector window in the sharing prompt, then allow microphone access.');const display=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:quality==='1080'?1920:1280},height:{ideal:quality==='1080'?1080:720},frameRate:{ideal:30}},audio:false});let mic;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:$('noiseSuppression').checked,noiseSuppression:$('noiseSuppression').checked,autoGainControl:$('noiseSuppression').checked,channelCount:1},video:false})}catch(e){display.getTracks().forEach(t=>t.stop());throw new Error('Microphone permission is required: '+e.message)}audioContext=new (window.AudioContext||window.webkitAudioContext)();const source=audioContext.createMediaStreamSource(mic);const gain=audioContext.createGain();gain.gain.value=Number($('micVolume').value)/100;const destination=audioContext.createMediaStreamDestination();source.connect(gain);gain.connect(destination);$('micVolume').oninput=()=>{gain.gain.setTargetAtTime(Number($('micVolume').value)/100,audioContext.currentTime,.03)};serviceStream=new MediaStream([...display.getVideoTracks(),...destination.stream.getAudioTracks()]);serviceChunks=[];serviceRecorder=new MediaRecorder(serviceStream,{mimeType:mime,videoBitsPerSecond:quality==='1080'?12000000:6000000});serviceRecorder.ondataavailable=e=>{if(e.data?.size)serviceChunks.push(e.data)};serviceRecorder.onerror=e=>status('recordingStatus','Recording failed: '+(e.error?.message||'unknown error'));serviceRecorder.onstop=()=>{const blob=new Blob(serviceChunks,{type:mime}),ext=mime.includes('mp4')?'mp4':'webm';saveRecording(blob,ext).catch(e=>status('recordingStatus','Recording created, but local library save failed: '+e.message));if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=URL.createObjectURL(blob);const video=$('recordingReplay');video.src=lastRecordingUrl;video.hidden=false;const link=$('downloadRecording');link.href=lastRecordingUrl;link.download='CFMI-Service-Recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;link.hidden=false;link.textContent='Download recording ('+ext.toUpperCase()+')';status('recordingStatus','Recording ready. Replay it below or select Download recording to save a local copy. '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase());$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true;serviceStream?.getTracks().forEach(t=>t.stop());audioContext?.close();audioContext=null;};serviceRecorder.start(1000);$('startRecording').disabled=true;$('pauseRecording').disabled=false;$('resumeRecording').disabled=true;$('stopRecording').disabled=false;status('recordingStatus','Recording at '+quality+'p. Pause, resume or stop and save at any time. Noise suppression: '+($('noiseSuppression').checked?'on':'off')+'.');display.getVideoTracks()[0].addEventListener('ended',()=>{if(serviceRecorder?.state==='recording'||serviceRecorder?.state==='paused')serviceRecorder.stop()});}catch(e){status('recordingStatus','Could not start recording: '+e.message);$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true}}
 function pauseRecording(){if(serviceRecorder?.state==='recording'){serviceRecorder.pause();$('pauseRecording').disabled=true;$('resumeRecording').disabled=false;status('recordingStatus','Recording paused. Select Resume to continue.')}}function resumeRecording(){if(serviceRecorder?.state==='paused'){serviceRecorder.resume();$('pauseRecording').disabled=false;$('resumeRecording').disabled=true;status('recordingStatus','Recording resumed.')}}function stopRecording(){if(serviceRecorder&&(serviceRecorder.state==='recording'||serviceRecorder.state==='paused')){serviceRecorder.stop();status('recordingStatus','Finalising recording…')}}
-function applyGraphics(){const payload={logo:logoUrl||'',clearLogo:!logoUrl,logoSize:$('logoSize').value,text:$('overlayText').value,font:$('overlayFont').value,fontSize:$('overlayFontSize').value,color:$('overlayColor').value};lastGraphicsPayload=payload;send('graphics',payload);previewChannel?.postMessage({type:'graphics',...payload})}
+function buildGraphicsPayload(){return {logo:logoUrl||'',clearLogo:!logoUrl,logoSize:$('logoSize').value,text:$('overlayText').value,font:$('overlayFont').value,fontSize:$('overlayFontSize').value,color:$('overlayColor').value};}
+function applyGraphics(){const payload=buildGraphicsPayload();const ok=send('graphics',payload);status('presentationStatus',ok?'Church graphics updated on LIVE output. Preview remains unchanged.':'Graphics are ready; open the Live Screen before applying them.');return ok;}
+function previewGraphics(){const ok=previewSend('graphics',buildGraphicsPayload());status('presentationStatus',ok?'Church graphics visible in Preview only. Live output is unchanged.':'Preview is not connected.');return ok;}
+function clearGraphicsPreview(){const ok=previewSend('clear-graphics');status('presentationStatus',ok?'Preview graphics cleared. Live graphics remain unchanged.':'Preview is not connected.');}
+function clearGraphicsLive(){const ok=send('clear-graphics');status('presentationStatus',ok?'Live graphics text and custom logo cleared. Preview remains unchanged.':'Open the Live Screen first.');}
 let verseBackgroundData=null,verseBackgroundKind='image';
 function sendBackground(payload){
  lastBackgroundPayload=payload;
@@ -605,6 +710,54 @@ function hexToRgba(hex,opacity){
  const n=parseInt(safe,16);if(!Number.isFinite(n))return `rgba(16,16,16,${opacity})`;
  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0,Math.min(1,opacity))})`;
 }
+// Independent transparent image layer: never replaces the current scene.
+function buildProjectorImageOverlayPayload(){
+ if(!projectorImageOverlayData){status('projectorImageOverlayStatus','Choose an image first.');return null;}
+ return {
+  dataUrl:projectorImageOverlayData,
+  width:Number($('projectorImageOverlayWidth').value),
+  opacity:Number($('projectorImageOverlayOpacity').value)/100,
+  x:Number($('projectorImageOverlayX').value),
+  y:Number($('projectorImageOverlayY').value)
+ };
+}
+function updateProjectorImageOverlayLabels(){
+ $('projectorImageOverlayWidthValue').textContent=$('projectorImageOverlayWidth').value+'%';
+ $('projectorImageOverlayOpacityValue').textContent=$('projectorImageOverlayOpacity').value+'%';
+ $('projectorImageOverlayXValue').textContent=$('projectorImageOverlayX').value+'%';
+ $('projectorImageOverlayYValue').textContent=$('projectorImageOverlayY').value+'%';
+}
+['projectorImageOverlayWidth','projectorImageOverlayOpacity','projectorImageOverlayX','projectorImageOverlayY'].forEach(id=>{
+ $(id)?.addEventListener('input',updateProjectorImageOverlayLabels);
+});
+$('projectorImageOverlayUpload')?.addEventListener('change',e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(file.size>20*1024*1024){status('projectorImageOverlayStatus','Image is larger than 20 MB. Resize it before uploading.');e.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{projectorImageOverlayData=String(reader.result||'');status('projectorImageOverlayStatus',file.name+' loaded locally. Preview the image layer or publish it over the current Live scene.');};
+ reader.onerror=()=>status('projectorImageOverlayStatus','Could not read the selected image.');
+ reader.readAsDataURL(file);
+});
+$('previewImageOverlay')?.addEventListener('click',()=>{
+ const payload=buildProjectorImageOverlayPayload();if(!payload)return;
+ const ok=previewSend('image-overlay',payload);
+ status('projectorImageOverlayStatus',ok?'Image overlay is visible in Preview only. Live is unchanged.':'Preview is not connected.');
+});
+$('publishImageOverlay')?.addEventListener('click',()=>{
+ const payload=buildProjectorImageOverlayPayload();if(!payload)return;
+ const ok=send('image-overlay',payload);
+ status('projectorImageOverlayStatus',ok?'Image overlay is LIVE above the current scene. It does not replace the video, Scripture or presentation.':'Open the Live Screen first, then publish the image overlay.');
+});
+$('clearImageOverlayPreview')?.addEventListener('click',()=>{
+ previewSend('clear-image-overlay');
+ status('projectorImageOverlayStatus','Preview image layer cleared. Live image remains unchanged.');
+});
+$('clearImageOverlayLive')?.addEventListener('click',()=>{
+ const ok=send('clear-image-overlay');
+ status('projectorImageOverlayStatus',ok?'Live image layer cleared. Preview remains unchanged.':'Open the Live Screen first.');
+});
+updateProjectorImageOverlayLabels();
+
 function buildAnnouncementPayload(){
  const text=$('announcementText').value.trim();
  if(!text&&!announcementImageData){status('announcementStatus','Enter announcement text or choose an image first.');return null;}
@@ -709,6 +862,10 @@ $('mutePresentationMedia').addEventListener('click',()=>{
  send('media-mute',{muted:videoMuted});
 });
 $('presentationVolume').addEventListener('input',e=>send('media-volume',{volume:Number(e.target.value)/100}));
-$('projectCamera').addEventListener('click',camera);$('startCamera').addEventListener('click',camera);$('stopCamera').addEventListener('click',()=>{send('stop-camera');livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();status('presentationStatus','Live camera stopped. Preview is unchanged.');});$('projectBlank').addEventListener('click',()=>{livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();const ok=send('blank');status('presentationStatus',ok?'Live output blanked. Preview is unchanged.':'Blank command queued. Open the Live Screen to apply it.');});$('startRecording').addEventListener('click',startRecording);$('stopRecording').addEventListener('click',stopRecording);$('pauseRecording').addEventListener('click',pauseRecording);$('resumeRecording').addEventListener('click',resumeRecording);$('applyOverlay').addEventListener('click',applyGraphics);$('broadcastLogo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoUrl=String(reader.result||'');applyGraphics()};reader.onerror=()=>status('presentationStatus','Could not read the selected logo image.');reader.readAsDataURL(f)});$('minimizePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.add('preview-minimized');$('minimizePreview').hidden=true;$('restorePreview').hidden=false});$('restorePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.remove('preview-minimized');$('minimizePreview').hidden=false;$('restorePreview').hidden=true});$('fullscreenProjector').addEventListener('click',()=>{if(win&&!win.closed){win.focus();status('presentationStatus','Live screen focused. Click its own Full screen button to enter browser fullscreen; browsers require that direct click for security.')}else status('presentationStatus','Open the Live Screen first.')});$('resetProjectorLogo')?.addEventListener('click',()=>{logoUrl=null;applyGraphics();status('presentationStatus','Bundled CFMI logo restored on projector only. The application logo is unchanged.')});$('micVolume').addEventListener('input',()=>{if(audioContext)status('recordingStatus','Microphone gain: '+$('micVolume').value+'%.')});
+$('seekVideoBack')?.addEventListener('click',()=>send('media-seek',{seconds:-10}));
+$('seekVideoForward')?.addEventListener('click',()=>send('media-seek',{seconds:10}));
+$('presentationPlaybackRate')?.addEventListener('change',e=>send('media-rate',{rate:Number(e.target.value)}));
+
+$('projectCamera').addEventListener('click',camera);$('startCamera').addEventListener('click',camera);$('stopCamera').addEventListener('click',()=>{send('stop-camera');livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();status('presentationStatus','Live camera stopped. Preview is unchanged.');});$('projectBlank').addEventListener('click',()=>{livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();const ok=send('blank');status('presentationStatus',ok?'Live output blanked. Preview is unchanged.':'Blank command queued. Open the Live Screen to apply it.');});$('startRecording').addEventListener('click',startRecording);$('stopRecording').addEventListener('click',stopRecording);$('pauseRecording').addEventListener('click',pauseRecording);$('resumeRecording').addEventListener('click',resumeRecording);$('previewOverlay')?.addEventListener('click',previewGraphics);$('applyOverlay').addEventListener('click',applyGraphics);$('clearGraphicsPreview')?.addEventListener('click',clearGraphicsPreview);$('clearGraphicsLive')?.addEventListener('click',clearGraphicsLive);$('broadcastLogo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoUrl=String(reader.result||'');applyGraphics()};reader.onerror=()=>status('presentationStatus','Could not read the selected logo image.');reader.readAsDataURL(f)});$('minimizePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.add('preview-minimized');$('minimizePreview').hidden=true;$('restorePreview').hidden=false});$('restorePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.remove('preview-minimized');$('minimizePreview').hidden=false;$('restorePreview').hidden=true});$('fullscreenProjector').addEventListener('click',()=>{if(win&&!win.closed){win.focus();status('presentationStatus','Live screen focused. Click its own Full screen button to enter browser fullscreen; browsers require that direct click for security.')}else status('presentationStatus','Open the Live Screen first.')});$('resetProjectorLogo')?.addEventListener('click',()=>{logoUrl=null;applyGraphics();status('presentationStatus','Bundled CFMI logo restored on projector only. The application logo is unchanged.')});$('micVolume').addEventListener('input',()=>{if(audioContext)status('recordingStatus','Microphone gain: '+$('micVolume').value+'%.')});
 setPresentationButtons();
 document.querySelectorAll('.side-link[data-target="projectorPanel"]').forEach(b=>b.addEventListener('click',()=>{panel.classList.remove('hidden');document.querySelectorAll('.side-link').forEach(x=>x.classList.toggle('active',x===b));}));})();
