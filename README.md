@@ -606,3 +606,58 @@ No Apps Script redeployment is required for this code-scope correction. The conf
 - No Shona lyric content is bundled in the app ZIP; source JSON files are fetched only after the user explicitly chooses to install.
 - Sources checked: WorshipCommonsContent catalogue and WorshipCommons License 1.0; Rejnac Foundation `Kristu MuNzwiyo Lyrics.json` and the repository MIT licence.
 - Release version `13.4.9`; song workspace `study-workspace.js?v=10`; styles `styles.css?v=38`; service-worker cache `cfmi-offline-bible-v57`.
+
+
+## v13.5.0 — Central Resource Library Navigation and Licensed Bible Catalogue
+
+### Central Resource Library
+- Repaired the top-bar **Library** button. It opens the full CFMI Resource Library, selects the All category and scrolls the panel into view.
+- Top-bar Library, sidebar Resource Library and the resource tabs now use the same navigation handler.
+- Added a **Licensed add-ons** tab alongside the existing Bible, Commentary, Dictionary, References and My Books categories.
+- The resource catalogue lists AMP, The Message (MSG) and NLT with publisher permission links and their licensing status.
+
+### AMP, The Message (MSG) and NLT
+- Added clearly labelled catalogue entries for Amplified Bible (AMP), The Message (MSG) and New Living Translation (NLT).
+- These are copyrighted translations, not unrestricted free-download/full-offline resources. The current build does **not** download, bundle, proxy, cache or display their text.
+- API.Bible lists these editions under publisher-standard copyright/licence terms. Access depends on the selected API.Bible plan and the relevant publisher permissions.
+- API.Bible's terms also require effective DRM restrictions covering copying, printing, territory and device access. CFMI's browser app does not yet provide that level of DRM, so no install button is enabled for these translations.
+- API.Bible Starter is no-cost only for qualifying strictly non-commercial apps, with limits on selected copyrighted Bibles and monthly requests. Its current terms allow only minor, non-intrusive tithe/donation links; interstitial or disruptive donation prompts are prohibited. CFMI has a timed donation prompt, so Starter suitability must be confirmed in writing by API.Bible before it is considered. A paid/API or separate publisher licence may be required.
+- Existing bundled and verified open-licence Bible translations continue to use the current installer and remain available offline. No existing translation or resource has been removed.
+
+### Backend and privacy
+- The incomplete API.Bible proxy experiment was removed from the browser app and Apps Script backend. No API.Bible key is requested, stored or exposed by this release.
+- The existing CFMI anonymous analytics endpoint is preserved unchanged. No Google Apps Script update is required for this release.
+
+### Technical release
+- Repaired the top Library button navigation, active-tab state and scroll-to-library behaviour.
+- Added the Licensed add-ons catalogue with publisher links and DRM/licensing notice.
+- JavaScript, Apps Script syntax, HTML and CSS validation passed; duplicate HTML IDs and offline cache-path checks passed.
+- App/analytics version: `13.5.0`; core `app-core.js?v=25`; resource manager `resource-manager.js?v=13`; styles `styles.css?v=39`; service-worker cache `cfmi-offline-bible-v59`.
+
+
+## v13.6.0 — Offline Open-Licence Library and Production Projector Workspace
+
+### Bible & commentary catalogue
+- Removed the former Licensed add-ons catalogue and its AMP / MSG / NLT entries. No licensed translation installer is shipped in this release.
+- The Bibles catalogue retains the bundled King James Version, Berean Standard Bible, and live English/Shona translations from Free Use Bible API only when the source reports a complete 66-book edition and either `publicDomain: true` or both `commercialUse: allowed` and `derivatives: allowed`.
+- Every Bible install checks the downloaded translation's own licence metadata again before storing the complete text. If the source no longer verifies the required rights, installation stops and the Bible is not saved.
+- The commentary catalogue now filters live metadata to English resources whose licence URL is explicitly Public Domain Mark 1.0, CC BY 4.0, or CC BY-SA 4.0. The curated offline names are Matthew Henry, Jamieson-Fausset-Brown, John Calvin, John Gill, Keil & Delitzsch, and Tyndale Open Study Notes.
+- The same commentary licence check is enforced when installing and when displaying installed commentaries, so old or unverified records are hidden from the selectable list.
+- On startup, previously installed Bible records whose saved metadata cannot verify public-domain or compatible open-licence status are removed from this device's Bible resource store. KJV and verified open-licence records are retained. Unverified commentary records are hidden from the Library and reader selector.
+
+### Projector production workspace
+- Added a projector control shortcut bar that links Scripture, Songs, Commentary, Presentations, Image overlays, Announcements, Drawing, Pre-service banners, Backgrounds, Branding, Camera & audio, and Streaming.
+- Added a detachable, draggable and resizable Preview monitor. It can be floated above the controller workspace, docked back into its original grid, minimised/restored and its position/size are remembered on the device.
+- Preview remains isolated from Live; docking or detaching it does not change congregation output.
+- Added a Projector Songs & Hymns panel that reads `cfmi.worship.songs.v1` (the same offline store as Worship Library), filters by English/Shona and title/lyrics, and sends selected songs to Preview or Live. Preview and Live song navigation are independent.
+- Added an automatic same-tab songbook update event so saving, importing or removing a song in the Worship Library refreshes the projector song list immediately; cross-tab storage updates are also supported.
+- PowerPoint `.pptx` files continue in editable text-slide mode. The UI explains that direct `.pptx` import extracts slide text and does not reproduce original animations, charts, media or layout faithfully.
+- For original PowerPoint appearance, export the deck to PDF in PowerPoint and upload the PDF. The projector sends PDF pages without reformatting, preserving the exported slide appearance.
+- Added optional background mode for editable PPTX text slides: keep the current background, select a solid colour, or use the selected Scripture/landscape background. The overlay shade slider applies to these backgrounds. Preview and Live application buttons are separate.
+- Existing projector controls for multiple displays, live media, volume/playback, announcements, drawings, overlays, camera, audio, recording, banners, backgrounds and streaming remain in place.
+
+### Validation / compatibility
+- Current Free Use Bible API translation and commentary catalogue metadata was reviewed. Commentary IDs and licence URLs were checked against the live API data.
+- Commentary language detection now accepts `eng`, `en`, and `English`.
+- App version: `13.6.0`; core `app-core.js?v=26`; resource manager `resource-manager.js?v=14`; study workspace `study-workspace.js?v=11`; projector controller `projector-controller.js?v=24`; styles `styles.css?v=40`; service-worker cache `cfmi-offline-bible-v60`.
+- The existing CFMI analytics Apps Script endpoint is preserved; no backend redeployment is required.

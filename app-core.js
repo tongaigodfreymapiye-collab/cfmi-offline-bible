@@ -443,7 +443,7 @@ async function renderLibrary(){
   }catch(error){libraryStatus.textContent='Showing the built-in resource catalogue. Connect to the internet to refresh available commentary titles.';}
   const installed=await window.CFMIResources.all();
   const supportedBibleLanguage=x=>{if(x.id==='KJV'||x.id==='BSB')return 'English';const code=String(x.translation?.language||'').trim().toLowerCase();const name=String(x.translation?.languageEnglishName||x.translation?.languageName||x.language||'').trim().toLowerCase();if(code==='eng'||code==='en'||name==='english')return 'English';if(code==='sna'||name==='shona')return 'Shona';return null;};
-  installed.filter(x=>x.kind==='bible'&&supportedBibleLanguage(x)&&!window.CFMIResources.catalog.some(y=>y.id===x.id)).forEach(x=>window.CFMIResources.catalog.push({id:x.id,name:x.name,kind:'bible',language:supportedBibleLanguage(x),description:`Installed ${supportedBibleLanguage(x)} Bible translation · Available offline`,source:'Previously installed resource',licenseUrl:x.licenseUrl||null}));
+  installed.filter(x=>x.kind==='bible'&&supportedBibleLanguage(x)&&window.CFMIResources.isVerifiedOpenBibleRecord(x)&&!window.CFMIResources.catalog.some(y=>y.id===x.id)).forEach(x=>window.CFMIResources.catalog.push({id:x.id,name:x.name,kind:'bible',language:supportedBibleLanguage(x),description:`Verified public-domain / open-licence ${supportedBibleLanguage(x)} translation · Available offline`,source:'Previously installed open resource',licenseUrl:x.licenseUrl||null}));
   const allEbooks=await window.CFMIResources.getEbooks();const ebooks=allEbooks.filter(book=>String(book.id).startsWith('import-')||book.source==='User imported');const ebookIds=new Set(ebooks.map(x=>x.id));$('ebookCount').textContent=`${ebooks.length} personal books on this device`;ebooks.forEach(book=>{if(!window.CFMIResources.catalog.some(x=>x.id===book.id))window.CFMIResources.catalog.push({id:book.id,name:book.title,kind:'ebook',language:'Personal',description:`${book.author||'Imported book'} · ${book.format.toUpperCase()} · Stored on this device`,source:'User imported',sourceUrl:null,licenseUrl:null});});resourceList.replaceChildren();
   window.CFMIResources.catalog.filter(item=>(libraryFilter==='all'||item.kind===libraryFilter)&&(item.kind!=='ebook'||ebookIds.has(item.id))&&(item.kind!=='bible'||['english','shona'].includes(String(item.language||'').toLowerCase()))).forEach(item=>{
     const savedRecord=installed.find(x=>x.id===item.id),saved=(!!savedRecord&&!savedRecord.installing)||item.id==='KJV'||(item.kind==='ebook'&&ebookIds.has(item.id)),card=document.createElement('article');card.className='resource-card';
@@ -472,7 +472,7 @@ const remove=document.createElement('button');remove.className='small-btn';remov
   });
 }
 async function refreshCommentaryOptions(){
-  const select=$('commentarySelect');if(!select)return;const previous=select.value,installed=(await window.CFMIResources.all()).filter(x=>x.kind==='commentary');select.replaceChildren();
+  const select=$('commentarySelect');if(!select)return;const previous=select.value,installed=(await window.CFMIResources.all()).filter(x=>x.kind==='commentary'&&window.CFMIResources.isVerifiedOpenCommentary(x));select.replaceChildren();
   if(!installed.length){const option=document.createElement('option');option.value='';option.textContent='No commentary installed';select.append(option);$('commentaryStatus').textContent='Install a commentary from Library to study the current chapter.';return;}
   installed.forEach(item=>{const option=document.createElement('option');option.value=item.id;option.textContent=item.name;select.append(option);});
   select.value=installed.some(x=>x.id===previous)?previous:installed[0].id;
@@ -481,7 +481,7 @@ async function renderCommentaryForCurrent(){
   const host=$('commentaryOutput'),status=$('commentaryStatus'),select=$('commentarySelect');if(!host||!status||!select)return;
   if(!select.options.length||!select.value)await refreshCommentaryOptions();
   const id=select.value;if(!id){host.replaceChildren();return;}
-  const installed=await window.CFMIResources.get(id);if(!installed){status.textContent='This commentary is not installed on this device.';host.replaceChildren();return;}
+  const installed=await window.CFMIResources.get(id);if(!installed||!window.CFMIResources.isVerifiedOpenCommentary(installed)){status.textContent='This commentary is not installed or does not have a verified open licence.';host.replaceChildren();return;}
   const match=(installed.books||[]).find(b=>(b.commonName||b.name||'').toLowerCase()===currentBook.toLowerCase()||(b.name||'').toLowerCase()===currentBook.toLowerCase());
   if(!match){status.textContent=`${installed.name} does not contain ${currentBook}. Its available coverage is shown in the Library.`;host.replaceChildren();return;}
   const record=await window.CFMIResources.getCommentaryChapter(id,match.id,Number(currentChapter));host.replaceChildren();
@@ -552,7 +552,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="13.4.9";
+const CFMI_ANALYTICS_VERSION="13.6.0";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){
@@ -902,7 +902,15 @@ updateAnalyticsConsentUI();
 if(analyticsConsent()==="yes")startAnalyticsCollection();
 else if(analyticsConsent()==="withdrawn_pending")flushAnalyticsQueue();
 
-$("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hidden");renderLibrary().catch(err=>libraryStatus.textContent=err.message);});
+function openResourceLibrary(kind="all"){
+  libraryFilter=kind;
+  libraryPanel.classList.remove("hidden");
+  document.querySelectorAll(".library-tab").forEach(tab=>tab.classList.toggle("active",tab.dataset.kind===kind));
+  renderLibrary().catch(err=>libraryStatus.textContent=err.message);
+  libraryPanel.scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll(".side-link").forEach(item=>item.classList.toggle("active",item.dataset.action==="library"&&(item.dataset.kind||"all")===kind));
+}
+$("libraryBtn").addEventListener("click",()=>openResourceLibrary("all"));
 const openProjectorPanel=()=>{
   const panel=$("projectorPanel");
   if(!panel)return;
@@ -920,15 +928,12 @@ document.querySelectorAll('.side-link').forEach(button=>button.addEventListener(
   const target=button.dataset.target;
   if(target){if(target==='projectorPanel'){openProjectorPanel();return;}const section=$(target);if(section){if(section.tagName==='DETAILS')section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'});}return;}
   if(button.dataset.action==='library'){
-    const kind=button.dataset.kind||'all';libraryPanel.classList.remove('hidden');
-    document.querySelectorAll('.library-tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.kind===kind));
-    libraryFilter=kind;renderLibrary().catch(err=>libraryStatus.textContent=err.message);
-    libraryPanel.scrollIntoView({behavior:'smooth',block:'start'});
+    openResourceLibrary(button.dataset.kind||'all');
   }
 }));
 
 $("closeLibrary").addEventListener("click",()=>libraryPanel.classList.add("hidden"));
-document.querySelectorAll(".library-tab").forEach(tab=>tab.addEventListener("click",()=>{document.querySelectorAll(".library-tab").forEach(x=>x.classList.toggle("active",x===tab));libraryFilter=tab.dataset.kind;renderLibrary();}));
+document.querySelectorAll(".library-tab").forEach(tab=>tab.addEventListener("click",()=>{openResourceLibrary(tab.dataset.kind||"all");}));
 window.CFMIResources.all().then(items=>{const bsb=items.find(x=>x.id==="BSB");if(bsb){const opt=document.createElement("option");opt.value="BSB";opt.textContent="Berean Standard Bible";}}).catch(()=>{});
 // Offline theological eBook bookshelf and reader.
 let currentEbookId=null,currentEbookSections=[],currentEbookIndex=0;
@@ -943,9 +948,18 @@ $('ebookFind').addEventListener('click',()=>{const q=$('ebookSearch').value.trim
 $('ebookPrev').addEventListener('click',()=>{if(currentEbookIndex>0){currentEbookIndex--;renderEbookSection();}});$('ebookNext').addEventListener('click',()=>{if(currentEbookIndex<currentEbookSections.length-1){currentEbookIndex++;renderEbookSection();}});
 $('closeEbookReader').addEventListener('click',()=>{$('ebookReader').classList.add('hidden');$('verseList').classList.remove('hidden');$('commentaryStudyPanel').classList.remove('hidden');});
 $('ebookImport').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const book=await window.CFMIResources.importEbook(file);libraryStatus.textContent=`${book.title} imported and stored offline.`;libraryFilter='ebook';document.querySelectorAll('.library-tab').forEach(t=>t.classList.toggle('active',t.dataset.kind==='ebook'));await renderLibrary();}catch(err){libraryStatus.textContent=`Could not import PDF/eBook: ${err.message}`;}e.target.value='';});
-async function refreshTranslationSelect(){const select=$('translationSelect'),previous=currentTranslation;const saved=(await window.CFMIResources.all()).filter(x=>x.kind==='bible');select.replaceChildren();[{id:'KJV',name:'King James Version'},...saved.filter(x=>x.id!=='KJV')].forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;select.append(option);});select.value=[...select.options].some(x=>x.value===previous)?previous:'KJV';}
+async function removeUnverifiedInstalledBibles(){
+  const records=await window.CFMIResources.all();
+  const blocked=records.filter(item=>item.kind==='bible'&&!window.CFMIResources.isVerifiedOpenBibleRecord(item));
+  for(const item of blocked){
+    await window.CFMIResources.remove(item.id);
+    console.info('Removed unverified Bible from this device:',item.name||item.id);
+  }
+  return blocked.length;
+}
+async function refreshTranslationSelect(){const select=$('translationSelect'),previous=currentTranslation;const saved=(await window.CFMIResources.all()).filter(x=>x.kind==='bible'&&window.CFMIResources.isVerifiedOpenBibleRecord(x));select.replaceChildren();[{id:'KJV',name:'King James Version'},...saved.filter(x=>x.id!=='KJV')].forEach(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.name;select.append(option);});select.value=[...select.options].some(x=>x.value===previous)?previous:'KJV';}
 $('translationSelect').addEventListener('change',e=>activateTranslation(e.target.value));
 function openEbookFromLibrary(id){return openEbook(id).catch(err=>{libraryStatus.textContent=err.message;});}
-setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});$("translationSubtitle").textContent=`${bookNames.length} Books · Available offline`;refreshCommentaryOptions().catch(()=>{});renderCurrent();
+setupBooks();setupChapters();removeUnverifiedInstalledBibles().then(()=>refreshTranslationSelect()).catch(()=>refreshTranslationSelect().catch(()=>{}));$("translationSubtitle").textContent=`${bookNames.length} Books · Available offline`;refreshCommentaryOptions().catch(()=>{});renderCurrent();
 
 })();

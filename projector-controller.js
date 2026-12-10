@@ -49,6 +49,74 @@ function replayPreviewState(){
  if(lastPreviewDrawing)previewSend(lastPreviewDrawing.type,lastPreviewDrawing.data);
 }
 $('previewFrame')?.addEventListener('load',()=>{window.setTimeout(replayPreviewState,120)});
+// Detachable private Preview monitor. It remains in the projector workspace,
+// but floats above any controller section so operators can keep it in view.
+const previewMonitorCard=$('previewMonitorCard'),previewMonitorPlaceholder=$('previewMonitorPlaceholder');
+function setPreviewFloatButtons(floating,minimized=false){
+ $('detachPreview')?.toggleAttribute('hidden',floating);
+ $('dockPreview')?.toggleAttribute('hidden',!floating);
+ $('minimizeFloatingPreview')?.toggleAttribute('hidden',!floating||minimized);
+ $('restoreFloatingPreview')?.toggleAttribute('hidden',!floating||!minimized);
+}
+function floatPreviewMonitor(restoreSaved=true){
+ if(!previewMonitorCard)return;
+ previewMonitorCard.classList.add('is-floating');
+ if(previewMonitorPlaceholder)previewMonitorPlaceholder.hidden=false;
+ const saved=restoreSaved?(()=>{try{return JSON.parse(localStorage.getItem('cfmi.preview.float.position.v1')||'null')}catch{return null}})():null;
+ const width=Math.min(Math.max(340,Number(saved?.width)||460),Math.max(300,window.innerWidth-24));
+ const height=Math.min(Math.max(230,Number(saved?.height)||330),Math.max(200,window.innerHeight-24));
+ const left=Math.max(8,Math.min(Number(saved?.left??(window.innerWidth-width-22)),window.innerWidth-width-8));
+ const top=Math.max(8,Math.min(Number(saved?.top??(window.innerHeight-height-22)),window.innerHeight-height-8));
+ previewMonitorCard.style.left=left+'px';previewMonitorCard.style.top=top+'px';
+ previewMonitorCard.style.right='auto';previewMonitorCard.style.bottom='auto';
+ previewMonitorCard.style.width=width+'px';previewMonitorCard.style.height=height+'px';
+ previewMonitorCard.classList.toggle('is-minimized',!!saved?.minimized);
+ setPreviewFloatButtons(true,!!saved?.minimized);
+}
+function savePreviewFloatPosition(){
+ if(!previewMonitorCard?.classList.contains('is-floating'))return;
+ const rect=previewMonitorCard.getBoundingClientRect();
+ try{localStorage.setItem('cfmi.preview.float.position.v1',JSON.stringify({left:rect.left,top:rect.top,width:rect.width,height:rect.height,minimized:previewMonitorCard.classList.contains('is-minimized')}))}catch{}
+}
+function dockPreviewMonitor(){
+ if(!previewMonitorCard)return;
+ previewMonitorCard.classList.remove('is-floating','is-minimized');
+ ['left','top','right','bottom','width','height'].forEach(key=>previewMonitorCard.style.removeProperty(key));
+ if(previewMonitorPlaceholder)previewMonitorPlaceholder.hidden=true;
+ setPreviewFloatButtons(false,false);
+ try{localStorage.removeItem('cfmi.preview.float.position.v1')}catch{}
+}
+$('detachPreview')?.addEventListener('click',()=>floatPreviewMonitor(false));
+$('dockPreview')?.addEventListener('click',dockPreviewMonitor);
+$('dockPreviewFromPlaceholder')?.addEventListener('click',dockPreviewMonitor);
+$('minimizeFloatingPreview')?.addEventListener('click',()=>{
+ previewMonitorCard?.classList.add('is-minimized');setPreviewFloatButtons(true,true);savePreviewFloatPosition();
+});
+$('restoreFloatingPreview')?.addEventListener('click',()=>{
+ previewMonitorCard?.classList.remove('is-minimized');setPreviewFloatButtons(true,false);savePreviewFloatPosition();
+});
+$('previewDragHandle')?.addEventListener('pointerdown',event=>{
+ if(!previewMonitorCard?.classList.contains('is-floating')||event.target.closest('button'))return;
+ const rect=previewMonitorCard.getBoundingClientRect(),startX=event.clientX,startY=event.clientY;
+ const offsetX=startX-rect.left,offsetY=startY-rect.top;
+ event.preventDefault();
+ const move=moveEvent=>{
+  const width=previewMonitorCard.offsetWidth,height=previewMonitorCard.offsetHeight;
+  const left=Math.max(6,Math.min(window.innerWidth-width-6,moveEvent.clientX-offsetX));
+  const top=Math.max(6,Math.min(window.innerHeight-height-6,moveEvent.clientY-offsetY));
+  previewMonitorCard.style.left=left+'px';previewMonitorCard.style.top=top+'px';
+ };
+ const finish=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',finish);window.removeEventListener('pointercancel',finish);savePreviewFloatPosition();};
+ window.addEventListener('pointermove',move);window.addEventListener('pointerup',finish);window.addEventListener('pointercancel',finish);
+});
+previewMonitorCard?.addEventListener('pointerup',()=>{if(previewMonitorCard.classList.contains('is-floating'))window.setTimeout(savePreviewFloatPosition,100)});
+window.addEventListener('resize',()=>{if(previewMonitorCard?.classList.contains('is-floating')){
+ const rect=previewMonitorCard.getBoundingClientRect();
+ previewMonitorCard.style.left=Math.max(6,Math.min(window.innerWidth-rect.width-6,rect.left))+'px';
+ previewMonitorCard.style.top=Math.max(6,Math.min(window.innerHeight-rect.height-6,rect.top))+'px';savePreviewFloatPosition();
+}});
+try{if(localStorage.getItem('cfmi.preview.float.position.v1'))floatPreviewMonitor(true)}catch{}
+
 function replayLiveMonitorState(){
  const frame=$('liveMonitorFrame');if(!frame?.contentWindow)return;
  try{
@@ -101,15 +169,17 @@ function publishCurrentPreview(){
  }else if(type==='banner-live'){
   livePresentationMode='banner';liveSlides=[];livePdfUrl=null;liveVerseSequence=[];
  }
- setPresentationButtons();
+ if(type==='slide'&&pendingPresentation?.source==='song')liveProjectorSongId=previewedProjectorSongId;
+ else liveProjectorSongId='';
+ setPresentationButtons();updateProjectorSongSelection();
  updateMonitorActionState((type==='banner-live'?'Banner':type==='verse'?'Scripture':type==='slide'?'Presentation':type==='media'?'Video':type.toUpperCase())+' is now LIVE.');
  status('presentationStatus','Preview content published to the Live projector.');
  return true;
 }
 function stopLiveProjection(){
  const ok=send('blank');
- livePresentationMode='none';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;livePdfPage=1;liveVerseSequence=[];liveVerseIndex=0;
- setPresentationButtons();
+ liveProjectorSongId='';livePresentationMode='none';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;livePdfPage=1;liveVerseSequence=[];liveVerseIndex=0;
+ setPresentationButtons();updateProjectorSongSelection();
  updateMonitorActionState(ok?'Live output stopped and blanked. Preview is unchanged.':'Live output stop is queued. Open the Live Screen to apply it.');
  status('presentationStatus',ok?'Live presentation stopped. The projector is blank; Preview remains unchanged.':'Stop command queued. Open the Live Screen to blank it.');
  return ok;
@@ -421,10 +491,10 @@ function showVerse(n,previewOnly=false){
  const payload={reference:data.reference,text:data.text};
  if(previewOnly){
   // Preview navigation replaces only the private Preview selection.
-  presentationMode='verse';slides=[];slideIndex=0;pendingPresentation=null;pendingChapterPayload=null;
+  presentationMode='verse';slides=[];slideIndex=0;pendingPresentation=null;pendingChapterPayload=null;previewedProjectorSongId='';
   $('projectChapterLive').disabled=true;
   previewSend('verse',payload);
-  setPresentationButtons();
+  setPresentationButtons();updateProjectorSongSelection();
   status('verseProjectionStatus',`Previewing ${data.reference}. The Live output is unchanged. Press GO LIVE to publish this verse.`);
   return;
  }
@@ -433,9 +503,9 @@ function showVerse(n,previewOnly=false){
  const sequence=getCurrentChapterVerseSequence();
  liveVerseSequence=sequence;
  liveVerseIndex=Math.max(0,sequence.findIndex(item=>item.number===Number(n)));
- livePresentationMode='verse';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;
+ liveProjectorSongId='';livePresentationMode='verse';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;
  const delivered=send('verse',payload);
- setPresentationButtons();
+ setPresentationButtons();updateProjectorSongSelection();
  status('verseProjectionStatus',delivered?`${data.reference} is LIVE. Use the Live Previous/Next verse buttons or projector-window arrow keys to navigate Live independently of Preview.`:'Open the Live Screen first; this verse is queued to publish when it connects.');
 }
 function syncVerseSelection(n){const select=$('projectorVerseSelect'),input=$('projectorVerseNumber');if(select)select.value=String(n);if(input)input.value=n;const label=$('selectedProjectionVerse');const data=verseData(n);if(label&&data)label.textContent=`Selected: ${data.reference}`;}
@@ -460,18 +530,18 @@ function projectChapter(){
  if(!slides.length){status('presentationStatus','No verses were found in this chapter.');return}
  slideIndex=0;
  pendingChapterPayload={text:slides[0].text};
- presentationMode='chapter';pendingPresentation=null;
+ presentationMode='chapter';pendingPresentation=null;previewedProjectorSongId='';
  $('projectChapterLive').disabled=false;
  previewSend('slide',pendingChapterPayload);
- setPresentationButtons();updateChapterNavigation();
+ setPresentationButtons();updateChapterNavigation();updateProjectorSongSelection();
  status('verseProjectionStatus',`${book} ${chapter} is ready in Preview (${slides.length} verse slides). Use Previous/Next to review, then GO LIVE – Project chapter.`);
 }
 function publishChapter(){
  if(!pendingChapterPayload){status('verseProjectionStatus','Preview a chapter first.');return}
  publishVisualSettings();
  const ok=send('slide',pendingChapterPayload);
- livePresentationMode='chapter';liveSlides=slides.slice();liveSlideIndex=slideIndex;livePdfUrl=null;liveVerseSequence=[];
- updateChapterNavigation();setPresentationButtons();
+ liveProjectorSongId='';livePresentationMode='chapter';liveSlides=slides.slice();liveSlideIndex=slideIndex;livePdfUrl=null;liveVerseSequence=[];
+ updateChapterNavigation();setPresentationButtons();updateProjectorSongSelection();
  status('verseProjectionStatus',ok?'Chapter is LIVE, one verse per slide. Use Live Previous/Next to navigate Live; Preview Previous/Next remains independent.':'Chapter is queued. Open the Live Screen to publish it.');
 }
 
@@ -484,19 +554,19 @@ function xmlText(xml){
  ).map(text=>text.trim()).filter(Boolean);
  return paragraphs.join('\n');
 }function setPresentationButtons(){
- const hasPreview=!!pendingPresentation;
+ const hasPreview=!!pendingPresentation&&pendingPresentation.source!=='song';
  $('previewPresentation').disabled=!hasPreview;
  $('publishPresentation').disabled=!hasPreview;
  $('clearPresentationSelection').disabled=!hasPreview;
 
- const previewPaged=((presentationMode==='pptx'||presentationMode==='chapter')&&slides.length>1)||presentationMode==='pdf';
+ const previewPaged=((presentationMode==='pptx'||presentationMode==='chapter')&&slides.length>1&&pendingPresentation?.source!=='song')||presentationMode==='pdf';
  $('previewPreviousSlide').disabled=!previewPaged||
   (presentationMode==='pdf'&&pdfPage<=1)||
   ((presentationMode==='pptx'||presentationMode==='chapter')&&slideIndex<=0);
  $('previewNextSlide').disabled=!previewPaged||
   ((presentationMode==='pptx'||presentationMode==='chapter')&&slideIndex>=slides.length-1);
 
- const livePaged=((livePresentationMode==='pptx'||livePresentationMode==='chapter')&&liveSlides.length>1)||
+ const livePaged=((livePresentationMode==='pptx'||livePresentationMode==='chapter')&&liveSlides.length>1&&!liveProjectorSongId)||
   livePresentationMode==='pdf';
  $('previousSlide').disabled=!livePaged||
   (livePresentationMode==='pdf'&&livePdfPage<=1)||
@@ -525,6 +595,7 @@ function presentationPayload(){
 function previewPresentation(){
  const item=presentationPayload();
  if(!item){status('presentationStatus','Upload a presentation first.');return}
+ if(presentationMode==='pptx'&&pendingPresentation?.source==='pptx')applyPptxBackground('preview');
  const ok=previewSend(item.type,item.data);
  if(ok){
   const detail=presentationMode==='pptx'?`PowerPoint slide ${slideIndex+1} of ${slides.length}`:
@@ -536,8 +607,10 @@ function previewPresentation(){
 function publishPresentation(){
  const item=presentationPayload();
  if(!item){status('presentationStatus','Upload a presentation first.');return}
+ if(presentationMode==='pptx'&&pendingPresentation?.source==='pptx')applyPptxBackground('live');
  const data=presentationMode==='video'?{...item.data,muted:videoMuted}:item.data;
  const ok=send(item.type,data);
+ liveProjectorSongId='';
  livePresentationMode=presentationMode;
  liveSlides=(presentationMode==='pptx'||presentationMode==='chapter')?slides.slice():[];
  liveSlideIndex=slideIndex;livePdfPage=pdfPage;
@@ -548,10 +621,11 @@ function publishPresentation(){
 function showSlide(){
  if(!slides.length)return;
  presentationMode='pptx';
- pendingPresentation={name:'PowerPoint',type:'pptx'};
+ previewedProjectorSongId='';
+ pendingPresentation={name:'PowerPoint',type:'pptx',source:'pptx'};
  previewPresentation();
- status('presentationStatus',`PowerPoint slide ${slideIndex+1} of ${slides.length} is in Preview. Text is extracted from PPTX; export as PDF to retain original layout, images, fonts and animations.`);
- setPresentationButtons();
+ status('presentationStatus',`PowerPoint slide ${slideIndex+1} of ${slides.length} is in Preview. Editable text-slide mode is active; export from PowerPoint to PDF for original slide layout and visuals.`);
+ setPresentationButtons();updateProjectorSongSelection();
 }
 function stepPresentation(delta){
  if((presentationMode==='pptx'||presentationMode==='chapter')&&slides.length){
@@ -619,17 +693,17 @@ function stepLivePresentation(delta){
 async function upload(file){
  if(!file)return;
  if(uploadedUrl){retainedObjectUrls.push(uploadedUrl);uploadedUrl=null;}
- slides=[];slideIndex=0;pdfPage=1;pendingChapterPayload=null;$('projectChapterLive').disabled=true;presentationMode='none';pendingPresentation=null;
+ slides=[];slideIndex=0;pdfPage=1;pendingChapterPayload=null;previewedProjectorSongId='';$('projectChapterLive').disabled=true;presentationMode='none';pendingPresentation=null;updateProjectorSongSelection();
  const ext=file.name.split('.').pop().toLowerCase();
  try{
   if(file.size>500*1024*1024)throw Error('This file is larger than 500 MB. Please use a smaller presentation or video.');
   uploadedUrl=URL.createObjectURL(file);
   if(ext==='pptx'){
-   status('presentationStatus','Reading PowerPoint slide text…');
+   status('presentationStatus','Reading PowerPoint slide text for editable projection. For original layout, export this file to PDF and upload the PDF instead.');
    const entries=await unzipEntries(file);
    slides=entries.map(e=>({text:xmlText(e.text)})).filter(s=>s.text.trim());
    if(!slides.length)throw Error('No readable slide text was found. Export the presentation as PDF and upload that file.');
-   presentationMode='pptx';pendingPresentation={name:file.name,type:'pptx'};
+   presentationMode='pptx';pendingPresentation={name:file.name,type:'pptx',source:'pptx'};
    slideIndex=0;showSlide();
   }else if(ext==='pdf'){
    presentationMode='pdf';pendingPresentation={name:file.name,type:'pdf'};
@@ -651,7 +725,7 @@ async function upload(file){
   status('presentationStatus','Could not load presentation: '+error.message);
  }
 }
-function camera(){const id=$('cameraSelect1')?.value||'';const ok=send('camera',{deviceId:id});livePresentationMode='camera';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();status('presentationStatus',ok?'Camera is being sent to the Live output. Preview is unchanged.':'Open the Live Screen first; the camera selection is ready to publish.');}async function startRecording(){const quality=$('recordQuality').value,format=$('recordFormat').value;if(!navigator.mediaDevices?.getDisplayMedia||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('recordingStatus','Recording requires a modern browser on HTTPS.');return}const candidates=format==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:format==='webm'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){status('recordingStatus','This browser cannot record the selected format. Choose Best supported or WebM.');return}try{status('recordingStatus','Select the CFMI live projector window in the sharing prompt, then allow microphone access.');const display=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:quality==='1080'?1920:1280},height:{ideal:quality==='1080'?1080:720},frameRate:{ideal:30}},audio:false});let mic;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:$('noiseSuppression').checked,noiseSuppression:$('noiseSuppression').checked,autoGainControl:$('noiseSuppression').checked,channelCount:1},video:false})}catch(e){display.getTracks().forEach(t=>t.stop());throw new Error('Microphone permission is required: '+e.message)}audioContext=new (window.AudioContext||window.webkitAudioContext)();const source=audioContext.createMediaStreamSource(mic);const gain=audioContext.createGain();gain.gain.value=Number($('micVolume').value)/100;const destination=audioContext.createMediaStreamDestination();source.connect(gain);gain.connect(destination);$('micVolume').oninput=()=>{gain.gain.setTargetAtTime(Number($('micVolume').value)/100,audioContext.currentTime,.03)};serviceStream=new MediaStream([...display.getVideoTracks(),...destination.stream.getAudioTracks()]);serviceChunks=[];serviceRecorder=new MediaRecorder(serviceStream,{mimeType:mime,videoBitsPerSecond:quality==='1080'?12000000:6000000});serviceRecorder.ondataavailable=e=>{if(e.data?.size)serviceChunks.push(e.data)};serviceRecorder.onerror=e=>status('recordingStatus','Recording failed: '+(e.error?.message||'unknown error'));serviceRecorder.onstop=()=>{const blob=new Blob(serviceChunks,{type:mime}),ext=mime.includes('mp4')?'mp4':'webm';saveRecording(blob,ext).catch(e=>status('recordingStatus','Recording created, but local library save failed: '+e.message));if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=URL.createObjectURL(blob);const video=$('recordingReplay');video.src=lastRecordingUrl;video.hidden=false;const link=$('downloadRecording');link.href=lastRecordingUrl;link.download='CFMI-Service-Recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;link.hidden=false;link.textContent='Download recording ('+ext.toUpperCase()+')';status('recordingStatus','Recording ready. Replay it below or select Download recording to save a local copy. '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase());$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true;serviceStream?.getTracks().forEach(t=>t.stop());audioContext?.close();audioContext=null;};serviceRecorder.start(1000);$('startRecording').disabled=true;$('pauseRecording').disabled=false;$('resumeRecording').disabled=true;$('stopRecording').disabled=false;status('recordingStatus','Recording at '+quality+'p. Pause, resume or stop and save at any time. Noise suppression: '+($('noiseSuppression').checked?'on':'off')+'.');display.getVideoTracks()[0].addEventListener('ended',()=>{if(serviceRecorder?.state==='recording'||serviceRecorder?.state==='paused')serviceRecorder.stop()});}catch(e){status('recordingStatus','Could not start recording: '+e.message);$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true}}
+function camera(){const id=$('cameraSelect1')?.value||'';const ok=send('camera',{deviceId:id});liveProjectorSongId='';livePresentationMode='camera';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();updateProjectorSongSelection();status('presentationStatus',ok?'Camera is being sent to the Live output. Preview is unchanged.':'Open the Live Screen first; the camera selection is ready to publish.');}async function startRecording(){const quality=$('recordQuality').value,format=$('recordFormat').value;if(!navigator.mediaDevices?.getDisplayMedia||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status('recordingStatus','Recording requires a modern browser on HTTPS.');return}const candidates=format==='mp4'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4']:format==='webm'?['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']:['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){status('recordingStatus','This browser cannot record the selected format. Choose Best supported or WebM.');return}try{status('recordingStatus','Select the CFMI live projector window in the sharing prompt, then allow microphone access.');const display=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:quality==='1080'?1920:1280},height:{ideal:quality==='1080'?1080:720},frameRate:{ideal:30}},audio:false});let mic;try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:$('noiseSuppression').checked,noiseSuppression:$('noiseSuppression').checked,autoGainControl:$('noiseSuppression').checked,channelCount:1},video:false})}catch(e){display.getTracks().forEach(t=>t.stop());throw new Error('Microphone permission is required: '+e.message)}audioContext=new (window.AudioContext||window.webkitAudioContext)();const source=audioContext.createMediaStreamSource(mic);const gain=audioContext.createGain();gain.gain.value=Number($('micVolume').value)/100;const destination=audioContext.createMediaStreamDestination();source.connect(gain);gain.connect(destination);$('micVolume').oninput=()=>{gain.gain.setTargetAtTime(Number($('micVolume').value)/100,audioContext.currentTime,.03)};serviceStream=new MediaStream([...display.getVideoTracks(),...destination.stream.getAudioTracks()]);serviceChunks=[];serviceRecorder=new MediaRecorder(serviceStream,{mimeType:mime,videoBitsPerSecond:quality==='1080'?12000000:6000000});serviceRecorder.ondataavailable=e=>{if(e.data?.size)serviceChunks.push(e.data)};serviceRecorder.onerror=e=>status('recordingStatus','Recording failed: '+(e.error?.message||'unknown error'));serviceRecorder.onstop=()=>{const blob=new Blob(serviceChunks,{type:mime}),ext=mime.includes('mp4')?'mp4':'webm';saveRecording(blob,ext).catch(e=>status('recordingStatus','Recording created, but local library save failed: '+e.message));if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=URL.createObjectURL(blob);const video=$('recordingReplay');video.src=lastRecordingUrl;video.hidden=false;const link=$('downloadRecording');link.href=lastRecordingUrl;link.download='CFMI-Service-Recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+ext;link.hidden=false;link.textContent='Download recording ('+ext.toUpperCase()+')';status('recordingStatus','Recording ready. Replay it below or select Download recording to save a local copy. '+(blob.size/1048576).toFixed(1)+' MB · '+ext.toUpperCase());$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true;serviceStream?.getTracks().forEach(t=>t.stop());audioContext?.close();audioContext=null;};serviceRecorder.start(1000);$('startRecording').disabled=true;$('pauseRecording').disabled=false;$('resumeRecording').disabled=true;$('stopRecording').disabled=false;status('recordingStatus','Recording at '+quality+'p. Pause, resume or stop and save at any time. Noise suppression: '+($('noiseSuppression').checked?'on':'off')+'.');display.getVideoTracks()[0].addEventListener('ended',()=>{if(serviceRecorder?.state==='recording'||serviceRecorder?.state==='paused')serviceRecorder.stop()});}catch(e){status('recordingStatus','Could not start recording: '+e.message);$('startRecording').disabled=false;$('pauseRecording').disabled=true;$('resumeRecording').disabled=true;$('stopRecording').disabled=true}}
 function pauseRecording(){if(serviceRecorder?.state==='recording'){serviceRecorder.pause();$('pauseRecording').disabled=true;$('resumeRecording').disabled=false;status('recordingStatus','Recording paused. Select Resume to continue.')}}function resumeRecording(){if(serviceRecorder?.state==='paused'){serviceRecorder.resume();$('pauseRecording').disabled=false;$('resumeRecording').disabled=true;status('recordingStatus','Recording resumed.')}}function stopRecording(){if(serviceRecorder&&(serviceRecorder.state==='recording'||serviceRecorder.state==='paused')){serviceRecorder.stop();status('recordingStatus','Finalising recording…')}}
 function buildGraphicsPayload(){return {logo:logoUrl||'',clearLogo:!logoUrl,logoSize:$('logoSize').value,text:$('overlayText').value,font:$('overlayFont').value,fontSize:$('overlayFontSize').value,color:$('overlayColor').value};}
 function applyGraphics(){const payload=buildGraphicsPayload();const ok=send('graphics',payload);status('presentationStatus',ok?'Church graphics updated on LIVE output. Preview remains unchanged.':'Graphics are ready; open the Live Screen before applying them.');return ok;}
@@ -667,6 +741,45 @@ function selectedBackgroundPayload(){
  if(!verseBackgroundData)return null;
  return {kind:verseBackgroundKind,url:verseBackgroundKind==='color'?'':verseBackgroundData,color:verseBackgroundKind==='color'?verseBackgroundData:undefined,shade:verseBackgroundKind==='color'?0:Number($('backgroundShade')?.value||42)};
 }
+
+function getPptxBackgroundPayload(){
+ const mode=$('pptxBackgroundMode')?.value||'keep';
+ const shade=Math.max(0,Math.min(85,Number($('pptxBackgroundShade')?.value??24)));
+ if(mode==='keep')return null;
+ if(mode==='solid')return {kind:'color',color:$('pptxBackgroundColor')?.value||'#101d36',shade};
+ if(mode==='selected'){
+  const payload=selectedBackgroundPayload();
+  if(payload)payload.shade=shade;
+  return payload;
+ }
+ return null;
+}
+function applyPptxBackground(target){
+ if(presentationMode!=='pptx'||pendingPresentation?.source!=='pptx')return false;
+ const payload=getPptxBackgroundPayload();
+ if(!payload){
+  if(target==='preview')status('pptxBackgroundStatus','No custom PPTX background applied. The existing projector background is unchanged.');
+  return true;
+ }
+ if(target==='live'){
+  lastBackgroundPayload=payload;
+  try{localStorage.setItem('cfmi-projector-background',JSON.stringify(payload))}catch{}
+  const ok=send('verse-background',payload);
+  status('pptxBackgroundStatus',ok?'PPTX background applied to Live. Slide text will remain transparent over this background.':'Open the Live Screen first; the PPTX background is ready.');
+  return ok;
+ }
+ const ok=previewSend('verse-background',payload);
+ status('pptxBackgroundStatus',ok?'PPTX background updated in Preview only. Live is unchanged.':'Preview is not connected.');
+ return ok;
+}
+$('previewPptxBackground')?.addEventListener('click',()=>applyPptxBackground('preview'));
+$('publishPptxBackground')?.addEventListener('click',()=>applyPptxBackground('live'));
+['pptxBackgroundMode','pptxBackgroundColor','pptxBackgroundShade'].forEach(id=>{
+ const control=$(id);
+ control?.addEventListener('change',()=>{
+  status('pptxBackgroundStatus','PPTX background settings changed. Preview the selected background before applying it to Live.');
+ });
+});
 function applySelectedBackground(){
  const payload=selectedBackgroundPayload();
  if(!payload){status('backgroundStatus','Choose a built-in background, solid colour, or upload an image/video first.');return false;}
@@ -790,23 +903,30 @@ function openSecondaryProjector(){
  status('secondaryOutputStatus','Output 2 window opened. Move it to a separate display and maximise.');return true;
 }
 window.CFMIProjector={
- previewText:function(text,title){
+ previewText:function(text,title,songId){
   const body=String(text||'').trim();if(!body)return false;
   const pages=body.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   presentationMode='pptx';
+  pendingPresentation={name:title||'Text slides',type:'pptx',source:songId?'song':'text'};
   slides=pages.map((page,index)=>({text:(title&&index===0?title+'\n\n':'')+page}));
   slideIndex=0;
+  previewedProjectorSongId=songId||'';
   setPresentationButtons();
-  return previewSend('slide',{text:slides[0]?.text||body});
+  const ok=previewSend('slide',{text:slides[0]?.text||body});
+  if(songId)updateProjectorSongSelection();
+  return ok;
  },
- publishText:function(text,title){
+ publishText:function(text,title,songId){
   const body=String(text||'').trim();if(!body)return false;
   const pages=body.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
   livePresentationMode='pptx';
   liveSlides=pages.map((page,index)=>({text:(title&&index===0?title+'\n\n':'')+page}));
   liveSlideIndex=0;liveVerseSequence=[];livePdfUrl=null;
+  liveProjectorSongId=songId||'';
   setPresentationButtons();
-  return send('slide',{text:liveSlides[0]?.text||body});
+  const ok=send('slide',{text:liveSlides[0]?.text||body});
+  if(songId)updateProjectorSongSelection();
+  return ok;
  },
  previewBackground:function(payload){
   if(!payload)return false;
@@ -822,14 +942,14 @@ window.CFMIProjector={
  previewMedia:function(type,data){
   if(!['image','pdf','media'].includes(type)||!data)return false;
   presentationMode=type==='media'?'video':type;
-  slides=[];slideIndex=0;setPresentationButtons();
+  previewedProjectorSongId='';slides=[];slideIndex=0;setPresentationButtons();updateProjectorSongSelection();
   if(data.url&&String(data.url).startsWith('blob:'))retainedObjectUrls.push(data.url);
   return previewSend(type,data);
  },
  publishMedia:function(type,data){
   if(!['image','pdf','media'].includes(type)||!data)return false;
   livePresentationMode=type==='media'?'video':type;
-  liveSlides=[];liveSlideIndex=0;liveVerseSequence=[];livePdfUrl=type==='pdf'?data.url:null;setPresentationButtons();
+  liveProjectorSongId='';liveSlides=[];liveSlideIndex=0;liveVerseSequence=[];livePdfUrl=type==='pdf'?data.url:null;setPresentationButtons();updateProjectorSongSelection();
   if(data.url&&String(data.url).startsWith('blob:'))retainedObjectUrls.push(data.url);
   return send(type,data);
  },
@@ -1021,6 +1141,79 @@ $('seekVideoBack')?.addEventListener('click',()=>send('media-seek',{seconds:-10}
 $('seekVideoForward')?.addEventListener('click',()=>send('media-seek',{seconds:10}));
 $('presentationPlaybackRate')?.addEventListener('change',e=>send('media-rate',{rate:Number(e.target.value)}));
 
-$('projectCamera').addEventListener('click',camera);$('startCamera').addEventListener('click',camera);$('stopCamera').addEventListener('click',()=>{send('stop-camera');livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();status('presentationStatus','Live camera stopped. Preview is unchanged.');});$('projectBlank').addEventListener('click',()=>{livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();const ok=send('blank');status('presentationStatus',ok?'Live output blanked. Preview is unchanged.':'Blank command queued. Open the Live Screen to apply it.');});$('startRecording').addEventListener('click',startRecording);$('stopRecording').addEventListener('click',stopRecording);$('pauseRecording').addEventListener('click',pauseRecording);$('resumeRecording').addEventListener('click',resumeRecording);$('previewOverlay')?.addEventListener('click',previewGraphics);$('applyOverlay').addEventListener('click',applyGraphics);$('clearGraphicsPreview')?.addEventListener('click',clearGraphicsPreview);$('clearGraphicsLive')?.addEventListener('click',clearGraphicsLive);$('broadcastLogo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoUrl=String(reader.result||'');applyGraphics()};reader.onerror=()=>status('presentationStatus','Could not read the selected logo image.');reader.readAsDataURL(f)});$('minimizePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.add('preview-minimized');$('minimizePreview').hidden=true;$('restorePreview').hidden=false});$('restorePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.remove('preview-minimized');$('minimizePreview').hidden=false;$('restorePreview').hidden=true});$('fullscreenProjector').addEventListener('click',()=>{if(win&&!win.closed){win.focus();status('presentationStatus','Live screen focused. Click its own Full screen button to enter browser fullscreen; browsers require that direct click for security.')}else status('presentationStatus','Open the Live Screen first.')});$('resetProjectorLogo')?.addEventListener('click',()=>{logoUrl=null;applyGraphics();status('presentationStatus','Bundled CFMI logo restored on projector only. The application logo is unchanged.')});$('micVolume').addEventListener('input',()=>{if(audioContext)status('recordingStatus','Microphone gain: '+$('micVolume').value+'%.')});
+$('projectCamera').addEventListener('click',camera);$('startCamera').addEventListener('click',camera);$('stopCamera').addEventListener('click',()=>{send('stop-camera');liveProjectorSongId='';livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();updateProjectorSongSelection();status('presentationStatus','Live camera stopped. Preview is unchanged.');});$('projectBlank').addEventListener('click',()=>{liveProjectorSongId='';livePresentationMode='blank';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;liveVerseSequence=[];setPresentationButtons();updateProjectorSongSelection();const ok=send('blank');status('presentationStatus',ok?'Live output blanked. Preview is unchanged.':'Blank command queued. Open the Live Screen to apply it.');});$('startRecording').addEventListener('click',startRecording);$('stopRecording').addEventListener('click',stopRecording);$('pauseRecording').addEventListener('click',pauseRecording);$('resumeRecording').addEventListener('click',resumeRecording);$('previewOverlay')?.addEventListener('click',previewGraphics);$('applyOverlay').addEventListener('click',applyGraphics);$('clearGraphicsPreview')?.addEventListener('click',clearGraphicsPreview);$('clearGraphicsLive')?.addEventListener('click',clearGraphicsLive);$('broadcastLogo').addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{logoUrl=String(reader.result||'');applyGraphics()};reader.onerror=()=>status('presentationStatus','Could not read the selected logo image.');reader.readAsDataURL(f)});$('minimizePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.add('preview-minimized');$('minimizePreview').hidden=true;$('restorePreview').hidden=false});$('restorePreview').addEventListener('click',()=>{document.querySelector('.production-preview').classList.remove('preview-minimized');$('minimizePreview').hidden=false;$('restorePreview').hidden=true});$('fullscreenProjector').addEventListener('click',()=>{if(win&&!win.closed){win.focus();status('presentationStatus','Live screen focused. Click its own Full screen button to enter browser fullscreen; browsers require that direct click for security.')}else status('presentationStatus','Open the Live Screen first.')});$('resetProjectorLogo')?.addEventListener('click',()=>{logoUrl=null;applyGraphics();status('presentationStatus','Bundled CFMI logo restored on projector only. The application logo is unchanged.')});$('micVolume').addEventListener('input',()=>{if(audioContext)status('recordingStatus','Microphone gain: '+$('micVolume').value+'%.')});
+
+// Offline songs and hymns are loaded from the same local store used by the Worship Library.
+const CFMI_PROJECTOR_SONGS_KEY='cfmi.worship.songs.v1';
+let projectorSongRows=[],selectedProjectorSongId='',previewedProjectorSongId='',liveProjectorSongId='';
+function readProjectorSongs(){
+ try{const rows=JSON.parse(localStorage.getItem(CFMI_PROJECTOR_SONGS_KEY)||'[]');return Array.isArray(rows)?rows:[]}
+ catch{return []}
+}
+function renderProjectorSongs(){
+ const host=$('projectorSongList');if(!host)return;
+ projectorSongRows=readProjectorSongs();
+ const query=String($('projectorSongSearch')?.value||'').trim().toLowerCase();
+ const language=$('projectorSongLanguage')?.value||'all';
+ const visible=projectorSongRows.filter(song=>(language==='all'||song.language===language)&&(!query||[song.title,song.language,song.credit,song.lyrics].join(' ').toLowerCase().includes(query)));
+ host.replaceChildren();
+ if(!visible.length){const empty=document.createElement('p');empty.className='muted';empty.textContent=projectorSongRows.length?'No saved songs match this search.':'No songs are saved on this device yet. Create or import songs in Worship Library, then refresh.';host.append(empty);}
+ visible.forEach(song=>{
+  const button=document.createElement('button');button.type='button';button.className='projector-song-option'+(song.id===selectedProjectorSongId?' selected':'');button.dataset.songId=song.id;button.setAttribute('role','option');button.setAttribute('aria-selected',song.id===selectedProjectorSongId?'true':'false');
+  const title=document.createElement('strong');title.textContent=song.title||'Untitled song';
+  const meta=document.createElement('small');meta.textContent=[song.language||'English',song.credit||'Credit not supplied'].join(' · ');
+  button.append(title,meta);host.append(button);
+ });
+ updateProjectorSongSelection();
+}
+function selectedProjectorSong(){return projectorSongRows.find(song=>song.id===selectedProjectorSongId)||null;}
+function updateProjectorSongSelection(){
+ const song=selectedProjectorSong(),label=$('projectorSongSelection');
+ if(label)label.textContent=song?`${song.title} · ${song.language||'English'}${song.credit?' · '+song.credit:''}`:'No song selected.';
+ ['previewProjectorSong','publishProjectorSong'].forEach(id=>{const el=$(id);if(el)el.disabled=!song||!String(song.lyrics||'').trim()});
+ const multi=!!(song&&String(song.lyrics||'').trim().split(/\n\s*\n/).filter(Boolean).length>1);
+ const previewActive=!!(song&&previewedProjectorSongId===song.id);
+ const liveActive=!!(song&&liveProjectorSongId===song.id);
+ ['previousProjectorSongPreview','nextProjectorSongSlide'].forEach(id=>{const el=$(id);if(el)el.disabled=!multi||!previewActive||slides.length<2});
+ ['previousProjectorSongLive','nextProjectorSongLive'].forEach(id=>{const el=$(id);if(el)el.disabled=!multi||!liveActive||liveSlides.length<2});
+}
+function projectSelectedSavedSong(live){
+ const song=selectedProjectorSong();
+ if(!song){status('projectorSongStatus','Select a saved song first.');return false;}
+ const lyrics=String(song.lyrics||'').trim();
+ if(!lyrics){status('projectorSongStatus','This song has no lyrics. Open it in Worship Library and add lyrics before projection.');return false;}
+ if(!window.CFMIProjector){status('projectorSongStatus','Projector text controls are not ready. Refresh the app and try again.');return false;}
+ const api=window.CFMIProjector;
+ const ok=live?api.publishText(lyrics,song.title,song.id):api.previewText(lyrics,song.title,song.id);
+ if(ok){
+  if(live)liveProjectorSongId=song.id;else previewedProjectorSongId=song.id;
+  status('projectorSongStatus',live?song.title+' is LIVE. Use Live Previous/Next to move through verses and choruses.':'Previewing '+song.title+'. Preview navigation is independent from Live.');
+  updateProjectorSongSelection();
+ }else status('projectorSongStatus','The song could not be sent. Check the preview/live projector window and try again.');
+ return !!ok;
+}
+$('projectorSongSearch')?.addEventListener('input',renderProjectorSongs);
+$('projectorSongLanguage')?.addEventListener('change',renderProjectorSongs);
+$('refreshProjectorSongs')?.addEventListener('click',()=>{renderProjectorSongs();status('projectorSongStatus',projectorSongRows.length+' song(s) refreshed from this device.');});
+$('projectorSongList')?.addEventListener('click',event=>{
+ const button=event.target.closest('[data-song-id]');if(!button)return;
+ selectedProjectorSongId=button.dataset.songId;renderProjectorSongs();
+});
+$('previewProjectorSong')?.addEventListener('click',()=>projectSelectedSavedSong(false));
+$('publishProjectorSong')?.addEventListener('click',()=>projectSelectedSavedSong(true));
+$('previousProjectorSongPreview')?.addEventListener('click',()=>stepPresentation(-1));
+$('nextProjectorSongSlide')?.addEventListener('click',()=>stepPresentation(1));
+$('previousProjectorSongLive')?.addEventListener('click',()=>stepLivePresentation(-1));
+$('nextProjectorSongLive')?.addEventListener('click',()=>stepLivePresentation(1));
+window.addEventListener('storage',event=>{if(event.key===CFMI_PROJECTOR_SONGS_KEY)renderProjectorSongs()});
+window.addEventListener('cfmi:songs-updated',renderProjectorSongs);
+renderProjectorSongs();
+
+document.querySelectorAll('[data-projector-jump]').forEach(button=>button.addEventListener('click',()=>{
+ const target=$(button.dataset.projectorJump);if(!target)return;
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+ target.classList.remove('projector-jump-highlight');void target.offsetWidth;target.classList.add('projector-jump-highlight');
+ window.setTimeout(()=>target.classList.remove('projector-jump-highlight'),850);
+}));
 setPresentationButtons();
 document.querySelectorAll('.side-link[data-target="projectorPanel"]').forEach(b=>b.addEventListener('click',()=>{panel.classList.remove('hidden');document.querySelectorAll('.side-link').forEach(x=>x.classList.toggle('active',x===b));}));})();

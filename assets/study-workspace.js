@@ -8,7 +8,7 @@
     playlist:'cfmi.service.playlist.v1', scenes:'cfmi.service.scenes.v1', selectedScene:'cfmi.service.sceneSelected.v1', songCollections:'cfmi.worship.collections.v1'
   };
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
-  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(error){console.warn('CFMI local save failed:',error);return false}};
+  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));if(key===KEYS.songs)window.dispatchEvent(new CustomEvent('cfmi:songs-updated'));return true}catch(error){console.warn('CFMI local save failed:',error);return false}};
   const text=(node,value)=>{if(node)node.textContent=value;};
   const uid=()=>window.crypto?.randomUUID?.()||('cfmi-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
   let initialised=false, currentEditor='study', currentSongId=null, currentDictionaryId='', selectedServiceIndex=-1, countdownTimer=null, countdownEnd=0, projectCountdownLive=false;

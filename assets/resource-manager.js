@@ -2,23 +2,40 @@
 (() => {
   'use strict';
   const DB_NAME='cfmi-bible-resources', DB_VERSION=5, STORE='resources', CHAPTER_STORE='commentaryChapters', EBOOK_STORE='ebooks';
-  const MANAGER_VERSION='5.0.0';
+  const MANAGER_VERSION='5.2.0';
   const API='https://bible.helloao.org/api';
   const CATALOG=[
     {id:'KJV',name:'King James Version',kind:'bible',language:'English',description:'Original CFMI bundled Bible. Always included and available offline.',source:'CFMI Bible',sourceUrl:null,licenseUrl:null,builtin:true},
-    {id:'BSB',name:'Berean Standard Bible',kind:'bible',language:'English',description:'Complete 66-book translation with audio links and chapter metadata.',endpoint:`${API}/BSB/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/guide/getting-started.html',licenseUrl:'https://berean.bible/',size:'Download size varies'},
-    {id:'matthew-henry',name:'Matthew Henry Commentary',kind:'commentary',language:'English',description:'Classic commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'adam-clarke',name:'Adam Clarke Bible Commentary',kind:'commentary',language:'English',description:'Classic commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'john-gill',name:'John Gill Exposition',kind:'commentary',language:'English',description:'Verse-by-verse exposition. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'tyndale',name:'Tyndale Bible Commentary',kind:'commentary',language:'English',description:'Commentary and biblical people profiles. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'jamieson-fausset-brown',name:'Jamieson-Fausset-Brown Commentary',kind:'commentary',language:'English',description:'Classic biblical commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'keil-delitzsch',name:'Keil and Delitzsch Commentary',kind:'commentary',language:'English',description:'Old Testament commentary. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
-    {id:'tsk',name:'Treasury of Scripture Knowledge',kind:'commentary',language:'English',description:'Extensive Scripture cross-references. Download the available books to read offline.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:null},
+    {id:'BSB',name:'Berean Standard Bible',kind:'bible',language:'English',description:'Complete 66-book translation with audio links and chapter metadata. Public domain.',endpoint:`${API}/BSB/complete.json`,source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/guide/getting-started.html',licenseUrl:'https://berean.bible/',license:{publicDomain:true}},
+    {id:'matthew-henry',name:'Matthew Henry Bible Commentary',kind:'commentary',language:'English',description:'Public-domain Bible commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
+    {id:'jamieson-fausset-brown',name:'Jamieson-Fausset-Brown Bible Commentary',kind:'commentary',language:'English',description:'Public-domain Bible commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
+    {id:'john-calvin',name:"John Calvin's Commentaries",kind:'commentary',language:'English',description:'Public-domain English edition. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
+    {id:'john-gill',name:'John Gill Bible Commentary',kind:'commentary',language:'English',description:'Public-domain Bible commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
+    {id:'keil-delitzsch',name:'Keil and Delitzsch Old Testament Commentary',kind:'commentary',language:'English',description:'Public-domain Old Testament commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
+    {id:'tyndale',name:'Tyndale Open Study Notes',kind:'commentary',language:'English',description:'Open study notes under Creative Commons Attribution-ShareAlike 4.0. Attribution and ShareAlike terms apply.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'},
     {id:'eastons',name:"Easton's Bible Dictionary",kind:'dictionary',language:'English',description:'3,962 dictionary entries. Download once and search offline.',source:'Easton (1897) · NEUU structured dataset',sourceUrl:'https://github.com/neuu-org/bible-dictionary-dataset',licenseUrl:'https://github.com/neuu-org/bible-dictionary-dataset#license'},
     {id:'smiths',name:"Smith's Bible Dictionary",kind:'dictionary',language:'English',description:'4,561 dictionary entries. Download once and search offline.',source:'Smith (1863) · NEUU structured dataset',sourceUrl:'https://github.com/neuu-org/bible-dictionary-dataset',licenseUrl:'https://github.com/neuu-org/bible-dictionary-dataset#license'},
-    {id:'open-cross-ref',name:'Open Cross References',kind:'cross-reference',language:'English',description:'Download verse-level Scripture cross-references for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:null},
-    {id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',language:'Hebrew / Greek / English',description:'Original-language lexical entries and Strong’s-number lookup data.',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:null}
+    {id:'open-cross-ref',name:'Open Cross References',kind:'cross-reference',language:'English',description:'Download verse-level Scripture cross-references for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:'https://bible.helloao.org/docs/terms.html'},
+    {id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',language:'Hebrew / Greek / English',description:'Original-language lexical entries and Strong’s-number lookup data.',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:'https://bible.helloao.org/docs/terms.html'}
   ];
+  const OPEN_COMMENTARY_LICENSES=[
+    'https://creativecommons.org/publicdomain/mark/1.0/',
+    'https://creativecommons.org/licenses/by-sa/4.0/',
+    'https://creativecommons.org/licenses/by/4.0/'
+  ];
+  function isVerifiedOpenCommentary(info){
+    if(!info)return false;
+    const language=String(info.language||info.languageEnglishName||'eng').trim().toLowerCase();
+    if(!['eng','en','english'].includes(language))return false;
+    const url=String(info.licenseUrl||'').trim().toLowerCase();
+    return OPEN_COMMENTARY_LICENSES.some(allowed=>url.startsWith(allowed));
+  }
+  function isVerifiedOpenBibleRecord(record){
+    if(!record)return false;
+    if(record.id==='KJV')return true;
+    const licence=record.license||record.translation?.license||{};
+    return licence.publicDomain===true || (licence.commercialUse==='allowed'&&licence.derivatives==='allowed');
+  }
   let commentaryCatalog=null;
   function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(CHAPTER_STORE))db.createObjectStore(CHAPTER_STORE,{keyPath:'id'});if(!db.objectStoreNames.contains(EBOOK_STORE))db.createObjectStore(EBOOK_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
   async function get(id){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
@@ -55,7 +72,11 @@
     onProgress(`Downloading ${item.name}…`);const raw=await fetchJSON(item.endpoint||`${API}/${encodeURIComponent(id)}/complete.json`);
     onProgress('Preparing the complete translation for offline reading…');const data=normalizeComplete(raw);
     const translation=raw.translation||{};
-    await put({id:item.id,name:item.name,kind:'bible',installedAt:new Date().toISOString(),licenseUrl:translation.licenseUrl||item.licenseUrl,license:translation.license||item.license||{},licenseNotice:translation.licenseNotice||item.licenseNotice||'',sourceUrl:item.sourceUrl,translation,data});
+    const licence=translation.license||item.license||{};
+    if(!(licence.publicDomain===true||(licence.commercialUse==='allowed'&&licence.derivatives==='allowed'))){
+      throw new Error('The translation source no longer verifies public-domain status or a compatible open licence. It was not installed.');
+    }
+    await put({id:item.id,name:item.name,kind:'bible',installedAt:new Date().toISOString(),licenseUrl:translation.licenseUrl||item.licenseUrl,license:licence,licenseNotice:translation.licenseNotice||item.licenseNotice||'',sourceUrl:item.sourceUrl,translation,data});
     onProgress(`${item.name} installed: ${Object.keys(data).length} books available offline.`);return {id:item.id,name:item.name,books:Object.keys(data).length};
   }
   async function installEbook(itemId,onProgress=()=>{}){
@@ -116,7 +137,9 @@
   async function deleteEbook(id){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(EBOOK_STORE,'readwrite');tx.objectStore(EBOOK_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
   async function getAvailableCommentaries(force=false){
     if(commentaryCatalog&&!force)return commentaryCatalog;
-    const raw=await fetchJSON(`${API}/available_commentaries.json`);commentaryCatalog=raw.commentaries||[];return commentaryCatalog;
+    const raw=await fetchJSON(`${API}/available_commentaries.json`);
+    commentaryCatalog=(raw.commentaries||[]).filter(isVerifiedOpenCommentary);
+    return commentaryCatalog;
   }
   function chapterText(value){
     if(typeof value==='string')return value;
@@ -127,7 +150,7 @@
     const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(CHAPTER_STORE,'readwrite');tx.objectStore(CHAPTER_STORE).put(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
   }
   async function installCommentary(id,onProgress=()=>{}){
-    const catalogue=await getAvailableCommentaries(),info=catalogue.find(x=>x.id===id);if(!info)throw new Error('This commentary is not listed by the API.');
+    const catalogue=await getAvailableCommentaries(),info=catalogue.find(x=>x.id===id);if(!info||!isVerifiedOpenCommentary(info))throw new Error('This commentary does not have a verified public-domain or open licence and cannot be installed.');
     const booksUrl=info.listOfBooksApiLink?.startsWith('http')?info.listOfBooksApiLink:info.listOfBooksApiLink?`https://bible.helloao.org${info.listOfBooksApiLink}`:`${API}/c/${id}/books.json`;
     onProgress('Retrieving commentary book list…');const bookData=await fetchJSON(booksUrl),books=bookData.books||[];
     if(!books.length)throw new Error('No books were listed for this commentary.');
@@ -189,5 +212,5 @@
     onProgress('Downloading STEP Bible lexicon…');const raw=await fetchJSON(`${API}/d/stepbible-lexicon/lexicon.json`);const item={id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',installedAt:new Date().toISOString(),data:raw};await put(item);return item;
   }
   async function getCommentaryChapter(commentaryId,bookId,chapter){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(CHAPTER_STORE).objectStore(CHAPTER_STORE).get(`${commentaryId}|${bookId}|${chapter}`);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
-  window.CFMIResources={version:MANAGER_VERSION,catalog:CATALOG,all,get,put,remove,installBible,installCommentary,installCrossReferences,installDictionary,importDictionary,searchDictionary,installStepLexicon,getAvailableCommentaries,getCommentaryChapter,getAvailableTranslations,installEbook,importEbook,getEbooks,getEbook,deleteEbook};
+  window.CFMIResources={version:MANAGER_VERSION,catalog:CATALOG,all,get,put,remove,installBible,installCommentary,installCrossReferences,installDictionary,importDictionary,searchDictionary,installStepLexicon,getAvailableCommentaries,getCommentaryChapter,getAvailableTranslations,isVerifiedOpenCommentary,isVerifiedOpenBibleRecord,installEbook,importEbook,getEbooks,getEbook,deleteEbook};
 })();

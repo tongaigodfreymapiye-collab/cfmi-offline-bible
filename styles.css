@@ -966,3 +966,72 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
  .song-resource-footer{grid-template-columns:1fr}
  .song-resource-local-import{grid-column:auto}
 }
+
+
+/* v13.6 — movable preview, projector control navigation, songs and presentation fidelity */
+.projector-workspace-nav{
+ position:sticky;top:8px;z-index:120;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+ margin:12px 0;padding:9px 10px;border:1px solid var(--line,#444);border-radius:12px;
+ background:color-mix(in srgb,var(--panel,#171717) 91%,transparent);backdrop-filter:blur(14px);
+ box-shadow:0 6px 22px rgba(0,0,0,.2)
+}
+.projector-workspace-nav>span{padding:0 7px;color:var(--gold,#d7b25c);font-size:.62rem;font-weight:900;letter-spacing:.14em}
+.projector-workspace-nav button{padding:7px 10px;border:1px solid var(--line,#444);border-radius:999px;background:transparent;color:var(--ink,#eee);font-size:.7rem;font-weight:700;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.projector-workspace-nav button:hover{background:#d5ae4b18;border-color:#c49c47;transform:translateY(-1px)}
+.projector-card[id]{scroll-margin-top:94px}
+.preview-monitor-card.is-floating{
+ position:fixed!important;z-index:10020;left:auto;top:auto;right:22px;bottom:22px;
+ width:min(500px,48vw);height:350px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);
+ resize:both;overflow:hidden;padding:9px;border:1px solid #c69b42;border-radius:13px;
+ background:#090909;box-shadow:0 18px 70px rgba(0,0,0,.68),0 0 0 1px rgba(221,179,84,.18)
+}
+.preview-monitor-card.is-floating iframe{width:100%;height:calc(100% - 42px);min-height:0;border-radius:8px}
+.preview-monitor-card.is-floating .preview-drag-handle{cursor:grab;touch-action:none;user-select:none;min-height:34px}
+.preview-monitor-card.is-floating .preview-drag-handle:active{cursor:grabbing}
+.preview-monitor-card.is-floating.is-minimized{height:48px;min-height:48px;resize:none}
+.preview-monitor-card.is-floating.is-minimized iframe{display:none}
+.monitor-label-copy{display:flex;align-items:center;gap:9px;min-width:0}
+.monitor-label-copy>span{color:#aaa;letter-spacing:0;font-size:.68rem;font-weight:500;white-space:normal}
+.preview-float-actions{display:flex;align-items:center;gap:5px;margin-left:auto;flex:0 0 auto;letter-spacing:0}
+.preview-float-actions button{min-height:27px;padding:4px 8px;font-size:.64rem;letter-spacing:0;white-space:nowrap}
+.preview-monitor-placeholder{display:flex;min-width:0;min-height:220px;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:18px;border:1px dashed #9b7a3d;border-radius:12px;background:linear-gradient(145deg,#191714,#101010);color:#e8c879;text-align:center}
+.preview-monitor-placeholder[hidden]{display:none!important}
+.preview-monitor-placeholder span{max-width:220px;color:#aaa;font-size:.72rem;line-height:1.45}
+.preview-monitor-placeholder button{font-size:.68rem}
+.projector-songs-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.projector-songs-head h3{margin:0 0 5px}
+.projector-song-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,150px) auto;gap:7px;margin:12px 0;align-items:center}
+.projector-song-filters input,.projector-song-filters select{min-width:0;width:100%;padding:9px;border:1px solid #555;border-radius:8px;background:#101010;color:#fff}
+.projector-song-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:230px;overflow:auto;padding:2px;scrollbar-color:#b8903f transparent}
+.projector-song-option{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border:1px solid #404040;border-radius:9px;background:#111;color:#eee;text-align:left;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.projector-song-option strong{font-size:.76rem;line-height:1.3;overflow-wrap:anywhere}
+.projector-song-option small{color:#aaa;font-size:.65rem;line-height:1.35;overflow-wrap:anywhere}
+.projector-song-option:hover,.projector-song-option.selected{border-color:#d1a947;background:#352b18}
+.projector-song-selection{margin-top:9px;padding:9px 10px;border-radius:8px;background:#101010;color:#d9bd78;font-size:.72rem;line-height:1.45;overflow-wrap:anywhere}
+.projector-song-actions button{font-size:.72rem}
+.pptx-fidelity-guide{margin:12px 0;padding:13px;border:1px solid #575044;border-radius:11px;background:linear-gradient(140deg,#171614,#111);color:#ddd}
+.pptx-fidelity-guide>strong{display:block;color:#e5c16c;font-size:.88rem;margin-bottom:6px}
+.pptx-fidelity-guide p{margin:6px 0;color:#b8b8b8;font-size:.72rem;line-height:1.5;overflow-wrap:anywhere}
+.pptx-fidelity-guide p b{color:#f2db9e}
+.pptx-background-options{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;align-items:end;margin-top:10px}
+.pptx-background-options label{min-width:0;margin:5px 0;font-size:.72rem}
+.pptx-background-options input,.pptx-background-options select{width:100%;min-width:0}
+.pptx-background-options input[type=range]{accent-color:#c9a34f}
+#pptxBackgroundStatus{margin:6px 0 0;color:#a8a8a8}
+@media(max-width:980px){
+ .pptx-background-options{grid-template-columns:1fr 1fr}
+ .pptx-background-options label:first-child{grid-column:1/-1}
+ .preview-monitor-card.is-floating{width:min(460px,66vw);height:310px}
+}
+@media(max-width:700px){
+ .projector-workspace-nav{top:4px;gap:4px}
+ .projector-workspace-nav>span{width:100%;padding:2px 4px}
+ .projector-workspace-nav button{font-size:.65rem;padding:6px 8px}
+ .preview-monitor-card.is-floating{left:10px!important;right:10px!important;top:auto!important;bottom:10px!important;width:auto;height:255px;max-height:55vh;resize:vertical}
+ .projector-song-filters{grid-template-columns:1fr 1fr}
+ .projector-song-filters input{grid-column:1/-1}
+ .projector-song-list{grid-template-columns:1fr;max-height:190px}
+ .pptx-background-options{grid-template-columns:1fr}
+ .pptx-background-options label:first-child{grid-column:auto}
+ .preview-float-actions button{font-size:.59rem;padding:4px 6px}
+}
