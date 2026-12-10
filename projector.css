@@ -93,3 +93,10 @@ body.preview #enableLiveVideoAudio,body.monitor #enableLiveVideoAudio{display:no
 #liveFullscreen{z-index:60!important}
 #stage #mediaVideo{outline:none}
 body.preview #enableLiveVideoAudio,body.monitor #enableLiveVideoAudio{display:none!important}
+
+/* v13.4 transition effects for content scene changes */
+.scene.transition-fade{animation:cfmiSceneFade .36s ease both}
+.scene.transition-slide{animation:cfmiSceneSlide .34s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cfmiSceneFade{from{opacity:0}to{opacity:1}}
+@keyframes cfmiSceneSlide{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.scene.transition-fade,.scene.transition-slide{animation:none!important}}

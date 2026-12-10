@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=30"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=34"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -72,6 +72,9 @@
   <button class="side-link" data-action="library" data-kind="cross-reference"><span>↗</span> Cross-references</button>
   <button class="side-link" data-action="library" data-kind="ebook"><span>▣</span> Theological Books</button>
   <div class="sidebar-label">MY STUDY</div>
+  <button class="side-link" data-workspace-view="study"><span>▦</span> Study Desk</button>
+  <button class="side-link" data-workspace-view="worship"><span>♫</span> Worship Library</button>
+  <button class="side-link" data-workspace-view="service"><span>☷</span> Service Planner</button>
   <button class="side-link" data-target="bookmarkPanel"><span>☆</span> Bookmarks</button>
   <button class="side-link" data-target="highlightPanel"><span>✦</span> Highlights</button>
   <button class="side-link" data-target="readingPlanPanel"><span>☷</span> Reading Plan</button>
@@ -79,6 +82,114 @@
   <div class="sidebar-note"><span class="sidebar-status-dot"></span><div><strong>Offline study</strong><small>Resources stored on this device</small></div></div>
  </aside>
  <div class="workspace-main">
+ <section id="studyDesk" class="study-desk" aria-label="CFMI Bible study workspace">
+  <div class="study-desk-head">
+   <div><p class="eyebrow">CFMI STUDY WORKSPACE</p><h2>Scripture Study Desk</h2><p class="muted">Arrange your Bible, commentaries, dictionaries and saved notes in one offline workspace.</p></div>
+   <div class="study-desk-settings">
+    <label>Theme<select id="workspaceTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="contrast">High contrast</option><option value="navy">Midnight blue</option><option value="forest">Forest green</option><option value="parchment">Warm parchment</option></select></label>
+    <label>Study font <output id="studyFontValue">15px</output><input id="studyFontSize" type="range" min="12" max="22" value="15"></label>
+    <label>Verse font <output id="verseFontValue">1.1rem</output><input id="verseFontSize" type="range" min="85" max="160" value="110"></label>
+   </div>
+  </div>
+  <div class="workspace-view-tabs" role="tablist" aria-label="Workspace views">
+   <button class="workspace-view-tab active" data-view="study" type="button">Bible Study</button>
+   <button class="workspace-view-tab" data-view="worship" type="button">Worship Library</button>
+   <button class="workspace-view-tab" data-view="service" type="button">Service Planner</button>
+  </div>
+  <div class="dock-toolbar">
+   <div class="dock-toolbar-label">PANELS</div>
+   <div id="dockRestoreButtons" class="dock-restore-buttons"></div>
+   <label class="dock-width-control">Book pane <input id="booksPaneWidth" type="range" min="160" max="340" value="220"></label>
+   <label class="dock-width-control">Commentary pane <input id="commentaryPaneWidth" type="range" min="240" max="520" value="340"></label>
+   <button id="resetStudyLayout" class="secondary-btn" type="button">Reset layout</button>
+  </div>
+  <div id="studyView" class="workspace-view">
+   <div id="dockGrid" class="dock-grid">
+    <section class="dock-panel dock-books" id="dockBooks" data-panel="books">
+     <header class="dock-panel-head" draggable="true"><strong>📖 Bible Books</strong><div class="dock-panel-actions"><button type="button" data-minimize title="Minimise">−</button><button type="button" data-maximize title="Maximise">□</button><button type="button" data-close title="Close">×</button></div></header>
+     <div class="dock-panel-body"><input id="bookFilter" type="search" placeholder="Find a Bible book…" aria-label="Filter Bible books"><div id="bookNavigator" class="book-navigator"></div></div>
+    </section>
+    <section class="dock-panel dock-bible" id="dockBible" data-panel="bible">
+     <header class="dock-panel-head" draggable="true"><strong>📜 Bibles</strong><div id="bibleVersionTabs" class="bible-version-tabs"><button class="active" data-translation="KJV" type="button">KJV</button></div><div class="dock-panel-actions"><button type="button" data-minimize title="Minimise">−</button><button type="button" data-maximize title="Maximise">□</button><button type="button" data-close title="Close">×</button></div></header>
+     <div class="dock-panel-body" id="dockBibleSlot"></div>
+     <div class="parallel-bible-tools">
+ <div class="parallel-bible-toolbar">
+  <strong>Parallel Bible comparison</strong>
+  <div class="parallel-bible-actions">
+   <button id="openParallelCompare" class="secondary-btn compact" type="button">Compare translations</button>
+   <button id="closeParallelCompare" class="secondary-btn compact hidden" type="button">Close comparison</button>
+  </div>
+ </div>
+ <div id="parallelBiblePanel" class="parallel-bible-panel hidden">
+  <label>Installed translations to compare <select id="parallelTranslationSelect" multiple size="3" aria-label="Select installed Bible translations to compare"></select></label>
+  <button id="refreshParallelBibles" class="secondary-btn compact" type="button">Refresh comparison</button>
+  <p class="parallel-bible-note">Compares the selected book and chapter using Bible translations already installed on this device. No internet connection is used.</p>
+  <div id="parallelBibleColumns" class="parallel-bible-columns" aria-live="polite"></div>
+ </div>
+</div>
+    </section>
+    <section class="dock-panel dock-commentary" id="dockCommentary" data-panel="commentary">
+     <header class="dock-panel-head" draggable="true"><strong>📚 Commentaries</strong><div class="dock-panel-actions"><button type="button" data-minimize title="Minimise">−</button><button type="button" data-maximize title="Maximise">□</button><button type="button" data-close title="Close">×</button></div></header>
+     <div class="dock-panel-body" id="dockCommentarySlot"></div>
+    </section>
+    <section class="dock-panel dock-dictionary" id="dockDictionary" data-panel="dictionary">
+     <header class="dock-panel-head" draggable="true"><strong>🔎 Dictionaries & Research</strong><div class="dock-panel-actions"><button type="button" data-minimize title="Minimise">−</button><button type="button" data-maximize title="Maximise">□</button><button type="button" data-close title="Close">×</button></div></header>
+     <div class="dock-panel-body">
+      <div class="dock-subtabs"><button class="active" data-dock-tab="dictionary" type="button">Dictionary</button><button data-dock-tab="assistant" type="button">Research Assistant</button></div>
+      <div id="dictionaryTab" class="dock-tab-content"><label>Installed dictionary<select id="studyDictionarySelect"><option value="">Loading installed dictionaries…</option></select></label><div class="inline-search"><input id="dictionaryQuery" type="search" placeholder="Search terms…"><button id="dictionarySearchBtn" class="secondary-btn" type="button">Search</button></div><div id="dictionaryResults" class="research-results" aria-live="polite"></div></div>
+      <div id="assistantTab" class="dock-tab-content hidden"><p class="muted">Search the Bible and locally installed dictionaries/commentaries. Results are generated on this device.</p><div class="inline-search"><input id="researchQuery" type="search" placeholder="e.g. covenant, faith, redemption…"><button id="researchSearchBtn" class="primary-btn compact" type="button">Research</button></div><div id="researchResults" class="research-results" aria-live="polite"></div></div>
+     </div>
+    </section>
+    <section class="dock-panel dock-editors" id="dockEditors" data-panel="editors">
+     <header class="dock-panel-head" draggable="true"><strong>✍ Editors & Study Notes</strong><div class="dock-panel-actions"><button type="button" data-minimize title="Minimise">−</button><button type="button" data-maximize title="Maximise">□</button><button type="button" data-close title="Close">×</button></div></header>
+     <div class="dock-panel-body">
+      <div class="editor-tabs" role="tablist"><button class="active" data-editor-tab="journal" type="button">Journal Notes</button><button data-editor-tab="study" type="button">Study Notes</button><button data-editor-tab="topic" type="button">Topic Notes</button><button data-editor-tab="presenter" type="button">Presenter Notes</button></div>
+      <div class="editor-context"><strong id="noteReference">Genesis 1 · Study notebook</strong><span id="noteSaveStatus" aria-live="polite">Saved locally on this device</span></div>
+      <div class="editor-fields"><label id="topicTitleWrap" class="hidden">Topic title<input id="topicNoteTitle" type="text" placeholder="e.g. The faithfulness of God"></label><textarea id="studyNoteEditor" rows="9" placeholder="Write your notes for this chapter. Notes save automatically and remain available offline."></textarea></div>
+      <div class="dock-editor-actions"><button id="saveStudyNote" class="primary-btn compact" type="button">Save note</button><button id="exportStudyNotes" class="secondary-btn" type="button">Export notes</button><button id="clearStudyNote" class="secondary-btn" type="button">Clear this note</button><span id="noteCount" class="muted"></span></div>
+      <div id="savedNotesList" class="saved-notes-list"></div>
+     </div>
+    </section>
+   </div>
+  </div>
+  <section id="worshipView" class="workspace-view hidden">
+   <div class="worship-layout">
+    <section class="workspace-card"><header class="workspace-card-head"><div><strong>♫ Offline Hymn & Worship Library</strong><p class="muted">Create, import, search and organise English and Shona songs on this device.</p></div><span class="offline-chip">OFFLINE READY</span></header>
+     <div class="inline-search"><input id="songSearch" type="search" placeholder="Search song title, language or lyrics…"><select id="songLanguageFilter"><option value="all">All languages</option><option value="English">English</option><option value="Shona">Shona</option></select></div>
+     <div id="songLibraryList" class="song-library-list"></div>
+    </section>
+    <section class="workspace-card song-editor-card"><header class="workspace-card-head"><div><strong>Song Lyrics Editor</strong><p class="muted">Organise verses, choruses and bridges for projection.</p></div></header>
+     <input id="songId" type="hidden"><label>Song title<input id="songTitle" type="text" placeholder="Song or hymn title"></label>
+     <div class="song-meta-grid"><label>Language<select id="songLanguage"><option>English</option><option>Shona</option></select></label><label>Author / source<input id="songCredit" type="text" placeholder="Author, translator or source"></label></div>
+     <div class="song-structure-buttons"><button type="button" data-insert-section="Verse 1">+ Verse</button><button type="button" data-insert-section="Chorus">+ Chorus</button><button type="button" data-insert-section="Bridge">+ Bridge</button></div>
+     <label>Lyrics<textarea id="songLyrics" rows="11" placeholder="[Verse 1]\nEnter the first verse…\n\n[Chorus]\nEnter the chorus…"></textarea></label>
+     <div class="projector-actions"><button id="saveSong" class="primary-btn compact" type="button">Save song</button><button id="newSong" class="secondary-btn" type="button">New</button><button id="deleteSong" class="secondary-btn" type="button" disabled>Delete</button></div>
+     <div class="projector-actions"><button id="importSongbook" class="secondary-btn" type="button">Import songbook JSON</button><button id="exportSongbook" class="secondary-btn" type="button">Export songbook</button><input id="songbookFile" type="file" accept=".json,application/json" hidden></div>
+     <p id="songStatus" class="library-status" aria-live="polite">Songs are saved locally. Import only lyrics you own or are permitted to use.</p>
+     <div class="projector-actions"><button id="previewSelectedSong" class="secondary-btn" type="button" disabled>Preview song</button><button id="publishSelectedSong" class="primary-btn compact" type="button" disabled>GO LIVE – Song</button><button id="addSongToPlaylist" class="secondary-btn" type="button" disabled>Add selected song to service playlist</button></div>
+    </section>
+   </div>
+  </section>
+  <section id="serviceView" class="workspace-view hidden">
+   <div class="service-planner-grid">
+    <section class="workspace-card"><header class="workspace-card-head"><div><strong>☷ Service Playlist</strong><p class="muted">Build and save an offline service order. Drag items to rearrange.</p></div><span class="offline-chip">AUTO-SAVED</span></header>
+     <div class="service-add-actions"><button id="addCurrentVerseToService" class="secondary-btn" type="button">+ Current Scripture</button><button id="addSelectedSongToService" class="secondary-btn" type="button">+ Selected song</button></div>
+     <label>Announcement / service item<textarea id="serviceAnnouncementText" rows="2" placeholder="Welcome, offering notice, service instruction…"></textarea></label><button id="addAnnouncementToService" class="secondary-btn" type="button">+ Add announcement</button>
+     <label class="service-media-import">Add offline image, PDF or video<input id="serviceMediaUpload" type="file" accept="image/*,application/pdf,video/mp4,video/webm,video/quicktime"></label><p id="serviceMediaStatus" class="library-status" aria-live="polite">Imported media is stored in this browser for offline service use.</p><div id="servicePlaylist" class="service-playlist" aria-live="polite"></div>
+     <div class="projector-actions"><button id="previewServiceItem" class="secondary-btn" type="button" disabled>Preview selected</button><button id="publishServiceItem" class="primary-btn compact" type="button" disabled>GO LIVE – Selected</button><button id="sendServiceItemOutput2" class="secondary-btn" type="button" disabled>Send to Output 2</button><button id="removeServiceItem" class="secondary-btn" type="button" disabled>Remove</button></div>
+     <div class="projector-actions"><button id="servicePrevious" class="secondary-btn" type="button">← Previous item</button><button id="serviceNext" class="secondary-btn" type="button">Next item →</button><button id="saveServicePlaylist" class="secondary-btn" type="button">Save service</button><button id="clearServicePlaylist" class="secondary-btn" type="button">Clear playlist</button></div>
+     <p id="serviceStatus" class="library-status" aria-live="polite">Playlist changes save automatically on this device.</p>
+    </section>
+    <section class="workspace-card"><header class="workspace-card-head"><div><strong>Scene Manager & Production Tools</strong><p class="muted">Save layouts and production settings for Sunday services, Bible study or conferences.</p></div></header>
+     <div class="scene-tools"><label>Scene name<input id="sceneName" type="text" placeholder="Sunday service – opening"></label><button id="saveScene" class="secondary-btn" type="button">Save current scene</button><div id="savedScenes" class="saved-scenes"></div></div>
+     <div class="service-timer-tools"><strong>Service countdown</strong><div class="inline-search"><input id="serviceCountdownMinutes" type="number" min="1" max="180" value="5"><button id="startServiceCountdown" class="secondary-btn" type="button">Start countdown</button><button id="stopServiceCountdown" class="secondary-btn" type="button">Stop</button><button id="projectServiceCountdown" class="secondary-btn" type="button">Project countdown LIVE</button></div><output id="serviceCountdownDisplay">05:00</output></div>
+     <label>Scene transition<select id="sceneTransition"><option value="cut">Cut</option><option value="fade" selected>Fade</option><option value="slide">Slide</option></select></label>
+     <div class="secondary-output-tools"><strong>Secondary output screen</strong><p class="muted">Open another projector window and send different text content to it when the browser supports separate windows/displays.</p><button id="openSecondaryOutput" class="secondary-btn" type="button">Open Output 2</button><label>Output 2 content<textarea id="secondaryOutputText" rows="3" placeholder="Separate content for the second output…"></textarea></label><div class="projector-actions"><button id="sendSecondaryOutput" class="primary-btn compact" type="button">Send to Output 2</button><button id="blankSecondaryOutput" class="secondary-btn" type="button">Blank Output 2</button></div><p id="secondaryOutputStatus" class="library-status" aria-live="polite"></p></div>
+     <button id="emergencyBlackout" class="emergency-blackout-btn" type="button">■ EMERGENCY BLACKOUT – LIVE</button>
+    </section>
+   </div>
+  </section>
+ </section>
  <section id="projectorPanel" class="projector-panel hidden" aria-label="CFMI live projector">
  <div class="projector-head"><div><p class="eyebrow">CFMI LIVE BROADCAST</p><h2>Live Projector & Service Production</h2><p class="muted">Screen setup: one screen uses the embedded preview; two screens use Preview on display 1 and Live on display 2; with three screens, move this Preparation & Controls window to display 3.</p><p class="offline-stream-note"><strong>Offline-first production:</strong> Bible projection, announcements, commentary extracts, drawings, media playback and local recording run on this device. Internet streaming is not connected in this release; it will be added as a separate next phase.</p><p id="displaySetupStatus" class="library-status" aria-live="polite">Connect the projector, open the Live Screen, then select Detect displays. Allow the browser display-management permission when prompted. If the browser cannot enumerate screens, use the manual drag-and-maximise fallback.</p></div><div class="display-setup-actions"><button id="openPreviewScreen" class="secondary-btn" type="button">Open Preview Screen</button><button id="openProjector" class="primary-btn">Open Live Screen</button><button id="detectDisplays" class="secondary-btn" type="button">Detect displays</button><label class="display-picker-label">Preview display<select id="previewDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placePreviewDisplay" class="secondary-btn" type="button" disabled>Move preview to display</button><label class="display-picker-label">Live display<select id="liveDisplaySelect"><option value="">Detect displays first</option></select></label><button id="placeLiveDisplay" class="secondary-btn" type="button" disabled>Move live screen to display</button></div></div>
  <div class="production-preview" id="productionMonitors">
@@ -220,8 +331,8 @@
  </div></section>
  <div class="reader-heading" id="bibleWorkspace"><p class="eyebrow">THE HOLY BIBLE</p><h2 id="translationTitle">King James Version</h2><p class="muted" id="translationSubtitle">66 Books · 31,102 verses · Available offline</p></div>
  <section id="libraryPanel" class="library-panel hidden" aria-label="Bible resource library"><div class="panel-heading"><div><strong>CFMI Resource Library</strong><p class="muted">Your own PDFs and eBooks · Stored on this device</p></div><button id="closeLibrary" class="quiet-btn">Close ✕</button></div><div class="library-tabs"><button class="library-tab active" data-kind="all">All</button><button class="library-tab" data-kind="bible">Bibles</button><button class="library-tab" data-kind="commentary">Commentaries</button><button class="library-tab" data-kind="dictionary">Dictionaries</button><button class="library-tab" data-kind="cross-reference">References</button><button class="library-tab" data-kind="ebook">My Books</button></div><div class="ebook-tools"><label class="ebook-import-label">Import your own PDF or eBook (PDF, EPUB)<input id="ebookImport" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf"></label><span id="ebookCount" class="muted"></span></div><div id="resourceList" class="resource-list"></div><p id="libraryStatus" class="library-status" aria-live="polite">Select a resource to see its installation options.</p><p class="fine-print">Only personally imported PDF and EPUB books appear in My Books. Online theological book downloads have been removed. Downloads are stored on this device after installation. Resources are free to access through this library. Each resource retains its own copyright and licence conditions. Check the licence before copying or redistributing downloaded material.</p></section>
- <div class="controls"><label>Translation<select id="translationSelect" aria-label="Choose Bible translation"><option value="KJV">King James Version</option></select></label><label>Book<select id="bookSelect" aria-label="Choose Bible book"></select></label><label>Chapter<select id="chapterSelect" aria-label="Choose chapter"></select></label></div>
- <div class="tools"><input id="searchInput" type="search" placeholder="Search words or phrases…" aria-label="Search Bible"><button id="searchBtn" class="secondary-btn">Search</button><button id="contentsBtn" class="secondary-btn">Books</button></div>
+ <div class="controls" id="bibleControls"><label>Translation<select id="translationSelect" aria-label="Choose Bible translation"><option value="KJV">King James Version</option></select></label><label>Book<select id="bookSelect" aria-label="Choose Bible book"></select></label><label>Chapter<select id="chapterSelect" aria-label="Choose chapter"></select></label></div>
+ <div class="tools" id="bibleTools"><input id="searchInput" type="search" placeholder="Search words or phrases…" aria-label="Search Bible"><button id="searchBtn" class="secondary-btn">Search</button><button id="contentsBtn" class="secondary-btn">Books</button></div>
  <div id="contentsPanel" class="contents-panel hidden"><div class="panel-heading"><strong>Choose a book</strong><button id="closeContents" class="quiet-btn">Close ✕</button></div><div id="bookGrid" class="book-grid"></div></div>
  <div id="searchStatus" class="search-status" aria-live="polite"></div>
  <div id="selectionTools" class="selection-tools hidden"><span>Selected passage</span><button id="copySelection" class="small-btn">Copy</button><button id="highlightSelection" class="small-btn">Highlight selection</button></div>
@@ -286,5 +397,5 @@
 </dialog>
 
 </main>
-<script src="./projector-controller.js?v=20"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script>
+<script src="./projector-controller.js?v=22"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=5"></script>
 </body></html>

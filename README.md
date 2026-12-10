@@ -426,3 +426,54 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 - Replace the existing GitHub Pages repository contents with this release package and push the update.
 - The service-worker version is `cfmi-offline-bible-v44`. Close/reopen or refresh the app online once so the new welcome experience is cached.
 - No Google Apps Script update is required for this release; the existing analytics endpoint is unchanged.
+
+
+## v13.4.0 — Dockable Bible Study Desk, Worship Library and Service Planner
+
+- Added an e-Sword-inspired study desk with docked Bible Books, Bible text, Commentaries, Dictionaries/Research and Editors/Notes panes.
+- Existing Bible reader, installed commentary renderer and resource library are moved into the dockable study desk; their existing controls are retained rather than duplicated.
+- Panels can be dragged to reorder, closed/reopened, minimised/maximised and resized. User layout order, visibility, collapse state and dimensions are stored locally.
+- Added six interface themes: Dark, Light, High Contrast, Midnight Blue, Forest Green and Warm Parchment. Added independent study-interface and verse font size controls.
+- Added saved Journal, Study, Topic and private Presenter notes. Notes autosave locally per Bible passage (journal notes per date), can be explicitly saved, reopened and exported as JSON.
+- Added an offline Scripture Research Assistant searching the currently installed Bible translation, locally installed dictionaries and the current chapter in installed commentaries. It requires no network connection.
+- Added an offline Shona/English hymn and worship songbook editor with verse/chorus/bridge markers, song search, language filter, import/export JSON and song projection. Song lyrics are user-provided; the release does not bundle copyrighted song lyrics.
+- Added an auto-saved service playlist with Scripture, song and announcement items, drag-and-drop ordering, Preview, Live and previous/next actions.
+- Added saved production scenes, countdown timer, emergency blackout shortcut, and a separate Output 2 projector window/channel that can show independent content.
+- Added Cut/Fade/Slide scene transitions. Existing primary Live and Preview outputs, projector, commentary, drawing, image overlays, analytics and donation features remain in place.
+- Offline cache updated to `cfmi-offline-bible-v45`; styles `styles.css?v=31`; core `app-core.js?v=19`; projector controller `projector-controller.js?v=21`; projector renderer `projector.js?v=18`.
+- Analytics endpoint is preserved; event version set to `13.4.0`.
+
+### Notes and limitations
+- Notes, songs, scenes and playlists are stored in the browser's local storage on the current device. Export the notes/songbook when you need a portable backup or transfer.
+- Multiple displays depend on browser popup permissions and operating-system extended-display mode. Output 2 is a separate projector window/channel; browser/device support should be rehearsed before a service.
+- Songbook starts as an empty local library. Import or enter lyrics that CFMI owns or is licensed to project.
+- The Research Assistant only searches data already installed on the device. It does not generate doctrinal conclusions or download material while offline.
+
+
+## v13.4.1 — e-Sword-style Study Workspace & Worship/Service Planner
+
+- Added an e-Sword-inspired multi-pane Study Desk: Bible Books, Bible versions, Commentaries, Dictionaries/Research and Editors/Notes.
+- Added draggable dock panels with close/restore, minimise, maximise, resize handles, persisted pane order and persisted dimensions.
+- Added six interface themes: Dark, Light, High Contrast, Midnight Blue, Forest Green and Warm Parchment.
+- Added adjustable interface and Bible verse font sizing, text wrapping and independently scrollable pane content.
+- Added offline notes in Journal, Study, Topic and private Presenter Notes tabs. Notes autosave locally by book/chapter and can be exported.
+- Added an offline Scripture Research Assistant searching the installed/current Bible dataset, installed dictionaries and the selected chapter of installed commentaries. It does not call an online AI service.
+- Added an editable Shona/English songbook with search, lyric editor, verse/chorus/bridge markers, song playlists, JSON import/export and Preview/Live projection. The library starts empty; users add or import songs. Copyrighted lyrics are not bundled.
+- Added an offline Service Planner with autosaved playlist, drag/drop ordering, saved scenes, local countdown, emergency blackout and two-output support.
+- Added image/PDF/video import to the service playlist using IndexedDB. Binary files are stored on the current browser/device for offline use.
+- Added missing public projector methods for Preview/Live text, backgrounds and locally stored media. Service playlist navigation now previews the selected item before explicit GO LIVE.
+- Existing projector, donations, analytics endpoint, translations and reading plan are preserved.
+- Analytics event version: `13.4.1`; configured endpoint unchanged.
+- Service-worker cache: `cfmi-offline-bible-v46`; styles `v32`; projector controller `v22`; study workspace `v2`.
+
+
+## v13.4.2 — Parallel Bible comparison and persistence safeguards
+
+- Added an e-Sword-style Compare / Parallel Bible view in the Bible pane. The current book/chapter is compared side by side against other full Bible translations already installed in local IndexedDB. No external API or network request is made by this comparison.
+- Added safe initial selection of one additional installed translation; more can be selected in the multi-select list.
+- Fixed the projector API used by Worship Library and Service Planner: preview/publish text, backgrounds and locally stored image/PDF/video media are exposed separately.
+- Service playlist Previous/Next now sends the selected item to Preview first. A separate GO LIVE action is required to publish it.
+- Fixed study-note tab switching so pending edits save before the editor changes tabs. Saved notes retain the book/chapter encoded in their note key, and selecting a saved note can return to its saved Bible passage.
+- Named service scenes now snapshot and restore their service playlist as well as visual/layout settings.
+- Song lyrics are stored locally and imported/exported as a JSON songbook. The songbook intentionally starts empty; add or import Shona/English lyrics that CFMI owns or is licensed to use.
+- Release version: `13.4.2`; analytics endpoint preserved; service-worker cache `cfmi-offline-bible-v49`; styles `v34`; controller `v22`; study workspace `v5`.

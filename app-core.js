@@ -62,7 +62,18 @@ function renderVerses(verses,book=currentBook,chapter=currentChapter){
 function renderCurrent(){
   searchMode=false;$("searchInput").value="";$("searchStatus").textContent="";
   renderVerses(booksData[currentBook].chapters[currentChapter]);
+  window.dispatchEvent(new CustomEvent("cfmi:chapter-rendered",{detail:{book:currentBook,chapter:currentChapter,translation:currentTranslation}}));
 }
+window.CFMI_BIBLE_API={
+  getBooks:()=>bookNames.slice(),
+  getChapters:book=>booksData?.[book]?.chapters?Object.keys(booksData[book].chapters).sort((a,b)=>Number(a)-Number(b)):[],
+  getCurrent:()=>({book:currentBook,chapter:currentChapter,translation:currentTranslation}),
+  getChapter:(book,chapter)=>booksData?.[book]?.chapters?.[String(chapter)]||{},
+  getVerse:(book,chapter,verse)=>booksData?.[book]?.chapters?.[String(chapter)]?.[String(verse)]||"",
+  getSelectedVerse:()=>selectedVerseNumber,
+  changeBook:(book,chapter="1")=>{if(booksData[book])changeBook(book,String(chapter));},
+  getTranslation:()=>currentTranslation
+};
 
 // CFMI schedule engine: anchored to Numbers 14 on Monday 30 November 2026.
 // It advances one chapter per Monday-Saturday, skips Sundays, and follows
@@ -539,7 +550,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="13.3.0";
+const CFMI_ANALYTICS_VERSION="13.4.2";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){
