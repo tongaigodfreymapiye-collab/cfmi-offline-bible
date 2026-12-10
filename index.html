@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=36"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=37"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -164,8 +164,8 @@
      <div class="song-structure-buttons"><button type="button" data-insert-section="Verse 1">+ Verse</button><button type="button" data-insert-section="Chorus">+ Chorus</button><button type="button" data-insert-section="Bridge">+ Bridge</button></div>
      <label>Lyrics<textarea id="songLyrics" rows="11" placeholder="[Verse 1]\nEnter the first verse…\n\n[Chorus]\nEnter the chorus…"></textarea></label>
      <div class="projector-actions"><button id="saveSong" class="primary-btn compact" type="button">Save song</button><button id="newSong" class="secondary-btn" type="button">New</button><button id="deleteSong" class="secondary-btn" type="button" disabled>Delete</button></div>
-     <div class="projector-actions"><button id="importSongbook" class="secondary-btn" type="button">Import songbook JSON</button><button id="exportSongbook" class="secondary-btn" type="button">Export songbook</button><input id="songbookFile" type="file" accept=".json,application/json" hidden></div>
-     <p id="songStatus" class="library-status" aria-live="polite">Songs are saved locally. Import only lyrics you own or are permitted to use.</p>
+     <div class="projector-actions"><button id="importSongbook" class="secondary-btn" type="button">Import songbook JSON</button><button id="importPublicDomainHymns" class="primary-btn compact" type="button">Import free public-domain English hymns</button><button id="exportSongbook" class="secondary-btn" type="button">Export songbook</button><input id="songbookFile" type="file" accept=".json,application/json" hidden></div>
+     <p id="songStatus" class="library-status" aria-live="polite">Songs are saved locally. Import free public-domain English hymns while online; imported songs remain available offline. No Shona collection with a clear redistribution licence was found in the selected catalogue.</p>
      <div class="projector-actions"><button id="previewSelectedSong" class="secondary-btn" type="button" disabled>Preview song</button><button id="publishSelectedSong" class="primary-btn compact" type="button" disabled>GO LIVE – Song</button><button id="addSongToPlaylist" class="secondary-btn" type="button" disabled>Add selected song to service playlist</button></div>
     </section>
    </div>
@@ -420,5 +420,5 @@
 </dialog>
 
 </main>
-<script src="./projector-controller.js?v=23"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=6"></script>
+<script src="./projector-controller.js?v=23"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=7"></script>
 </body></html>

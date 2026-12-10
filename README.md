@@ -560,3 +560,21 @@ No Apps Script redeployment is required for this code-scope correction. The conf
 - Usage statistics remain opt-in for each browser profile. A new endpoint URL does not itself enable tracking for users. Visitors must select **Enable / manage usage statistics**, then **Enable anonymous usage statistics**.
 - The endpoint could not be independently health-checked during this build. After deployment, use **Enable / manage usage statistics → Test connection** and check for the server-reachable confirmation.
 - If the connection test fails, deploy the bundled `backend/GoogleAppsScript.gs` to this Apps Script project as a Web App with access set to Anyone, and confirm the deployment contains the `health` and `verify` actions.
+
+
+## v13.4.8 — Public-Domain Hymn Catalogue Import
+
+- Added a one-click **Import free public-domain English hymns** action to the Offline Hymn & Worship Library.
+- The importer downloads the WorshipCommonsContent JSON catalogue only after the user clicks the button and the device is online. It filters to `status === approved`, `language === English`, and `license === PD`; no WC, CC-NC, or other restricted songs are imported.
+- Imports up to 100 of the most-used entries, removes ChordPro chord symbols while retaining Verse/Chorus/Bridge section markers, skips duplicates by source ID/title, and saves the lyrics and provenance in the existing local song library.
+- The imported collection remains available offline after the first successful import. The existing JSON import/export tools are retained.
+- The WorshipCommons licence index describes `PD` as public domain/CC0, but also states that licensing is best-effort and territorial copyright laws vary. Verify entries for the countries where CFMI distributes or projects songs.
+- The catalogue currently has no Shona entries. No Shona lyrics have been imported; manually add/import Shona texts CFMI owns or has permission to redistribute.
+- Source: https://github.com/ChurchApps/WorshipCommonsContent ; catalogue: https://raw.githubusercontent.com/ChurchApps/WorshipCommonsContent/main/catalog.json ; licence index: https://github.com/ChurchApps/WorshipCommonsContent/blob/main/LICENSE.md
+- App version `13.4.8`; analytics endpoint preserved; service-worker cache `v55`; styles `v37`; study workspace `v7`.
+
+
+### Additional import details
+- The existing **Import songbook JSON** action also recognises a downloaded WorshipCommons `catalog.json` file and applies the same English + approved + PD filter.
+- Per-song attribution text from the source catalogue is included in the song credit, and a source folder link is retained.
+- See `assets/WORSHIPCOMMONS-HYMN-DATA-NOTICE.md` for source and licensing notes.

@@ -291,12 +291,76 @@
 }
   function exportNotes(){const blob=new Blob([JSON.stringify(noteCache,null,2)],{type:'application/json'});downloadBlob(blob,'CFMI-Study-Notes.json');}
 
+  const WORSHIPCOMMONS_CATALOG_URL='https://raw.githubusercontent.com/ChurchApps/WorshipCommonsContent/main/catalog.json';
+  const WORSHIPCOMMONS_SOURCE_URL='https://github.com/ChurchApps/WorshipCommonsContent';
+  function cleanPublicDomainChordPro(value){
+    const chordPattern=/\[\s*[A-G](?:#|b)?(?:(?:maj|min|m|dim|aug|sus|add|M)?\d*)?(?:\/[A-G](?:#|b)?(?:maj|min|m)?\d*)?\s*\]/g;
+    return String(value||'').replace(/\r/g,'').split('\n').map(line=>{
+      const trimmed=line.trim();
+      if(!trimmed)return '';
+      if(/^\{(?:c|comment):\s*([^}]+)\}$/i.test(trimmed))return '['+trimmed.replace(/^\{(?:c|comment):\s*|\}$/gi,'').trim()+']';
+      if(/^(?:Verse|Chorus|Bridge|Refrain|Pre-Chorus|Intro|Outro|Tag)\s*\d*$/i.test(trimmed))return '['+trimmed.replace(/\s+/g,' ').trim()+']';
+      return line.replace(chordPattern,'').replace(/\{(?:[^{}]+)\}/g,'').replace(/[ \t]+$/,'');
+    }).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  }
+  async function importPublicDomainHymns(){
+    const button=$('importPublicDomainHymns');if(!button)return;
+    if(!navigator.onLine){text($('songStatus'),'Connect to the internet once to download the public-domain catalogue. Imported songs will then be available offline.');return;}
+    button.disabled=true;const originalLabel=button.textContent;button.textContent='Downloading public-domain catalogue…';
+    text($('songStatus'),'Connecting to WorshipCommons and checking song-level licences. Only approved English songs explicitly marked PD will be imported.');
+    try{
+      const response=await fetch(WORSHIPCOMMONS_CATALOG_URL,{mode:'cors',cache:'no-store',credentials:'omit'});
+      if(!response.ok)throw new Error('Catalogue download failed (HTTP '+response.status+').');
+      const catalogue=await response.json();
+      if(!catalogue||!Array.isArray(catalogue.rows))throw new Error('The downloaded catalogue did not contain a valid rows array.');
+      const existingIds=new Set(songs.map(song=>song.sourceId).filter(Boolean));
+      const existingTitles=new Set(songs.map(song=>(song.language+'|'+song.title).toLowerCase()));
+      const candidates=catalogue.rows.filter(row=>row&&row.status==='approved'&&row.license==='PD'&&row.language==='English'&&typeof row.chordPro==='string'&&row.chordPro.trim());
+      candidates.sort((a,b)=>((Number(b.churchCount)||0)+(Number(b.hymnalCount)||0))-((Number(a.churchCount)||0)+(Number(a.hymnalCount)||0)));
+      const selected=candidates.slice(0,100);
+      const imported=[];let skipped=0,empty=0;
+      selected.forEach(row=>{
+        const sourceId=String(row.id||'');
+        const title=String(row.title||'').trim();
+        const lyrics=cleanPublicDomainChordPro(row.chordPro);
+        if(!title||!lyrics){empty++;return;}
+        if((sourceId&&existingIds.has(sourceId))||existingTitles.has(('English|'+title).toLowerCase())){skipped++;return;}
+        const sourceAsset=String(row.midiUrl||row.artUrl||row.compositionZipUrl||'songs/en');
+        const sourceFolder=sourceAsset.split('/').slice(0,3).join('/');
+        const creditParts=[row.writer||'Traditional',row.attribution||'','Public domain (WorshipCommons)'].filter(Boolean);
+        imported.push({
+          id:uid(),title,language:'English',
+          credit:creditParts.join(' · '),
+          lyrics,sourceId,sourceName:'WorshipCommons Content',
+          sourceUrl:WORSHIPCOMMONS_SOURCE_URL+'/tree/main/'+sourceFolder,
+          license:'PD',year:row.year||'',
+          createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+        });
+        existingIds.add(sourceId);existingTitles.add(('English|'+title).toLowerCase());
+      });
+      if(!imported.length){
+        text($('songStatus'),skipped?'No new hymns imported. '+skipped+' matching song(s) are already in your local library.':'No importable English PD lyrics were found in the catalogue.');
+        return;
+      }
+      const merged=[...songs,...imported];
+      if(!write(KEYS.songs,merged))throw new Error('The browser could not save the songs. Device storage may be full; export or remove some songs and retry.');
+      songs=merged;renderSongLibrary();
+      text($('songStatus'),'Imported '+imported.length+' public-domain English hymns and saved them on this device. '+skipped+' duplicates skipped. They are now available offline. Source: WorshipCommons. Shona songs were not imported because this catalogue contains no Shona entries.');
+    }catch(error){
+      console.error('CFMI public-domain hymn import failed:',error);
+      const isCors=/Failed to fetch|NetworkError|CORS/i.test(error.message||'');
+      text($('songStatus'),'Could not download the free hymn catalogue: '+error.message+(isCors?' The browser may be blocking the GitHub request; use Import songbook JSON with a downloaded JSON file instead.':''));
+    }finally{
+      button.disabled=false;button.textContent=originalLabel;
+    }
+  }
+
   function setupSongs(){
     $('songSearch').addEventListener('input',renderSongLibrary);$('songLanguageFilter').addEventListener('change',renderSongLibrary);
     $('saveSong').addEventListener('click',saveSong);$('newSong').addEventListener('click',clearSongEditor);$('deleteSong').addEventListener('click',deleteSong);
     $('songLibraryList').addEventListener('click',e=>{const card=e.target.closest('[data-song-id]');if(card)loadSong(card.dataset.songId);});
     document.querySelectorAll('[data-insert-section]').forEach(b=>b.addEventListener('click',()=>insertSongSection(b.dataset.insertSection)));
-    $('importSongbook').addEventListener('click',()=>$('songbookFile').click());$('songbookFile').addEventListener('change',importSongs);
+    $('importSongbook').addEventListener('click',()=>$('songbookFile').click());$('songbookFile').addEventListener('change',importSongs);$('importPublicDomainHymns').addEventListener('click',importPublicDomainHymns);
     $('exportSongbook').addEventListener('click',()=>downloadBlob(new Blob([JSON.stringify(songs,null,2)],{type:'application/json'}),'CFMI-Worship-Songbook.json'));
     $('addSongToPlaylist').addEventListener('click',()=>{const song=songs.find(x=>x.id===currentSongId);if(song)addServiceItem({type:'song',title:song.title,text:song.lyrics,language:song.language});});
     $('previewSelectedSong').addEventListener('click',()=>projectSelectedSong(false));$('publishSelectedSong').addEventListener('click',()=>projectSelectedSong(true));
@@ -308,7 +372,33 @@
   function clearSongEditor(){currentSongId=null;$('songId').value='';$('songTitle').value='';$('songCredit').value='';$('songLyrics').value='';$('songLanguage').value='English';$('deleteSong').disabled=true;$('addSongToPlaylist').disabled=true;$('previewSelectedSong').disabled=true;$('publishSelectedSong').disabled=true;renderSongLibrary();text($('songStatus'),'New song. Enter or paste lyrics, then save.');}
   function deleteSong(){if(!currentSongId)return;const song=songs.find(x=>x.id===currentSongId);if(!confirm('Delete '+(song?.title||'this song')+' from this device?'))return;songs=songs.filter(x=>x.id!==currentSongId);write(KEYS.songs,songs);clearSongEditor();}
   function insertSongSection(label){const box=$('songLyrics'),marker='['+label+']\n';const start=box.selectionStart,end=box.selectionEnd;box.setRangeText((box.value.trim()?'\n\n':'')+marker,start,end,'end');box.focus();}
-  async function importSongs(e){const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw new Error('Songbook JSON must be an array.');const valid=data.filter(x=>x&&x.title&&x.lyrics).map(x=>({id:x.id||uid(),title:String(x.title),language:x.language==='Shona'?'Shona':'English',credit:String(x.credit||''),lyrics:String(x.lyrics),updatedAt:new Date().toISOString()}));songs=[...songs,...valid];write(KEYS.songs,songs);renderSongLibrary();text($('songStatus'),valid.length+' song(s) imported and stored offline.');}catch(error){text($('songStatus'),'Could not import songbook: '+error.message);}finally{e.target.value='';}}
+  async function importSongs(e){
+    const file=e.target.files?.[0];if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());let records=[];
+      if(Array.isArray(data))records=data;
+      else if(data&&Array.isArray(data.rows)){
+        records=data.rows.filter(row=>row&&row.status==='approved'&&row.license==='PD'&&row.language==='English'&&typeof row.chordPro==='string'&&row.chordPro.trim());
+        records.sort((a,b)=>((Number(b.churchCount)||0)+(Number(b.hymnalCount)||0))-((Number(a.churchCount)||0)+(Number(a.hymnalCount)||0)));
+        records=records.slice(0,100).map(row=>{
+          const asset=String(row.midiUrl||row.artUrl||row.compositionZipUrl||'songs/en');
+          const folder=asset.split('/').slice(0,3).join('/');
+          return {id:uid(),title:row.title,language:'English',credit:[row.writer||'Traditional',row.attribution||'','Public domain (WorshipCommons)'].filter(Boolean).join(' · '),lyrics:cleanPublicDomainChordPro(row.chordPro),sourceId:row.id||'',sourceUrl:WORSHIPCOMMONS_SOURCE_URL+'/tree/main/'+folder,sourceName:'WorshipCommons Content',license:'PD',year:row.year||''};
+        });
+      }else throw new Error('Choose a CFMI songbook array or a supported WorshipCommons catalogue JSON file.');
+      const existingIds=new Set(songs.map(song=>song.sourceId).filter(Boolean));
+      const existingTitles=new Set(songs.map(song=>(song.language+'|'+song.title).toLowerCase()));
+      const valid=records.filter(x=>x&&x.title&&x.lyrics).map(x=>({id:x.id||uid(),title:String(x.title),language:x.language==='Shona'?'Shona':'English',credit:String(x.credit||''),lyrics:String(x.lyrics),sourceId:x.sourceId||'',sourceUrl:x.sourceUrl||'',sourceName:x.sourceName||'',license:x.license||'',year:x.year||'',updatedAt:new Date().toISOString()})).filter(song=>{
+        const titleKey=(song.language+'|'+song.title).toLowerCase();
+        if((song.sourceId&&existingIds.has(song.sourceId))||existingTitles.has(titleKey))return false;
+        if(song.sourceId)existingIds.add(song.sourceId);existingTitles.add(titleKey);return true;
+      });
+      const merged=[...songs,...valid];
+      if(!write(KEYS.songs,merged))throw new Error('Could not save imported songs. Device storage may be full.');
+      songs=merged;renderSongLibrary();text($('songStatus'),valid.length+' song(s) imported and stored offline.');
+    }catch(error){text($('songStatus'),'Could not import songbook: '+error.message);}
+    finally{e.target.value='';}
+  }
 
   function setupServicePlanner(){
     $('addCurrentVerseToService').addEventListener('click',()=>{const current=window.CFMI_BIBLE_API.getCurrent();const pBook=current.book,pChapter=current.chapter,pVerse=window.CFMI_BIBLE_API.getSelectedVerse()||'1';const verse=window.CFMI_BIBLE_API.getVerse(pBook,pChapter,pVerse);if(verse)addServiceItem({type:'verse',title:pBook+' '+pChapter+':'+pVerse,text:verse,reference:pBook+' '+pChapter+':'+pVerse});else text($('serviceStatus'),'Select a Bible verse before adding it.');});
