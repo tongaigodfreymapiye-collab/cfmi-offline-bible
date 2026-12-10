@@ -502,3 +502,48 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 - Keep the existing Apps Script URL in `assets/analytics-config.js` unless a new deployment gives you a different `/exec` URL.
 - If the connection test fails, replace Apps Script `Code.gs` with `backend/GoogleAppsScript.gs`, save, then use **Deploy → Manage deployments → Edit → New version → Deploy**. This updates the existing web-app deployment while retaining its URL when editing that deployment. If you create a different deployment, copy its new `/exec` URL into `assets/analytics-config.js`.
 - Release: `13.4.3`; service-worker cache `cfmi-offline-bible-v50`; `app-core.js?v=20`; `styles.css?v=35`.
+
+
+## v13.4.4 — Projector Background, Monitor Actions and Commentary Placement
+
+- Fixed background workflow: selecting a background previews it; **APPLY BACKGROUND – LIVE** explicitly publishes and persists it to the Live projector.
+- **REMOVE FROM PREVIEW & LIVE** now sends a clear command to both output channels, stores the clear state for reconnects, and clears the selected gallery item. The old Live background is no longer retained after using Remove.
+- Added prominent **GO LIVE – Preview** and **STOP LIVE – Blank output** controls directly below the side-by-side Preview and Live monitors. GO LIVE publishes the currently selected base preview scene; STOP LIVE blanks the congregation output while leaving Preview unchanged.
+- The central GO LIVE action handles Scripture, slide/commentary text, image, PDF, video and pre-service banner previews, and updates Live navigation state.
+- Moved commentary extraction/copy/Preview/GO LIVE controls out of the Bible Reader commentary panel and into a dedicated Projector workspace card. Bible Reader retains only commentary selection, loading and reading.
+- Updated `styles.css?v=36`, `projector-controller.js?v=23` and service-worker cache `cfmi-offline-bible-v51`.
+- All changes use existing local projector channels and bundled assets; no streaming dependency or new online service was added.
+
+- Analytics app-version metadata updated to `13.4.4`; existing opt-in and endpoint configuration are unchanged.
+
+
+## v13.4.5 — Runtime ReferenceError Fixes
+
+- Fixed a missing closing brace after `activateTranslation()`'s translation metadata update. This had accidentally placed all giving-prompt and analytics helper functions, analytics event listeners, and analytics initialisation inside the translation activation function. The resulting scope meant `transitionIntoBible()` could not access `updateAnalyticsConsentUI()`, and analytics setup only ran after the translation activation path.
+- Closed `activateTranslation()` at the correct point and kept its book/chapter refresh, translation selector refresh, verse render, library close and toast inside that function.
+- Analytics functions and their startup/listener wiring now execute once at app initialization and are available to the welcome-to-reader transition, footer settings and online/offline handlers.
+- Removed the undefined `bindChapterRefresh()` call from Study Workspace initialisation. `setupEditors()` already registers the `cfmi:chapter-rendered` event listener for refreshing note context; the undefined call previously aborted the rest of `init()` before songbook, service planner and workspace view setup.
+- Release: `13.4.5`; app-core `v21`; study workspace `v6`; service-worker cache `cfmi-offline-bible-v52`.
+- No analytics endpoint, consent preference keys, queued events, Bible content or existing user data are changed by this runtime fix.
+
+
+### Deployment steps — v13.4.5 runtime fixes
+
+1. Back up the current GitHub Pages repository.
+2. Replace the repository contents with the files in this release package.
+3. Commit and push the update.
+4. Open the published app once while online, then refresh it. The new service-worker cache is `cfmi-offline-bible-v52`.
+5. Check the browser console. CFMI should no longer report `updateAnalyticsConsentUI is not defined` or `bindChapterRefresh is not defined`.
+
+No Apps Script redeployment is required for this code-scope correction. The configured Apps Script endpoint is unchanged. If this browser already opted into usage statistics, collection resumes with the saved consent. A browser that has not opted in still needs the user to select **Enable / manage usage statistics** and explicitly enable collection.
+
+
+## v13.4.6 — New Google Apps Script deployment URL
+
+- Replaced the prior analytics endpoint with the new deployment URL supplied by the app owner:
+  `https://script.google.com/macros/s/AKfycbxjFX2pt1bXlRh25WvFbh20vcVnSPPAHVz0CEu87yNIsqSY4KU-Z9h1dZHzJ5RhnYOSTQ/exec`
+- Updated app and analytics event version to `13.4.6`.
+- Updated app-core cache pin to `app-core.js?v=22` and service-worker cache to `cfmi-offline-bible-v53`, ensuring the changed endpoint configuration is loaded after deployment.
+- No visitor is silently opted in. A new browser profile must explicitly choose **Enable anonymous usage statistics**. Previously opted-in profiles continue using their saved consent.
+- The new endpoint could not be live-health-checked from the build environment. After deploying this package, use **Enable / manage usage statistics → Test connection**. The endpoint must respond to `action=health` and `action=verify`.
+- If the connection test fails, deploy the bundled `backend/GoogleAppsScript.gs` source to the new Apps Script project as a Web App (Execute as: Me; access: Anyone), create a new deployment version, and ensure the new `/exec` URL is copied into `assets/analytics-config.js`.

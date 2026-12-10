@@ -498,6 +498,8 @@ async function activateTranslation(id){
   booksData=saved.data;bookNames=Object.keys(booksData);currentTranslation=id;document.documentElement.dir=saved.translation?.textDirection||"ltr";$("verseList").dir=saved.translation?.textDirection||"ltr";currentBook=bookNames.includes(currentBook)?currentBook:bookNames[0];
   currentChapter=chaptersFor(currentBook).includes(currentChapter)?currentChapter:"1";
   $("translationTitle").textContent=saved.name;$("translationSubtitle").textContent=id==="KJV"?"66 Books · 31,102 verses · Available offline":`${bookNames.length} Books · Installed on this device · Offline ready`;
+  setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
+}
   
 // -----------------------------------------------------------------------------
 // CFMI giving experience: optional prompt after five active minutes in the reader.
@@ -550,7 +552,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="13.4.3";
+const CFMI_ANALYTICS_VERSION="13.4.6";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){
@@ -900,8 +902,6 @@ updateAnalyticsConsentUI();
 if(analyticsConsent()==="yes")startAnalyticsCollection();
 else if(analyticsConsent()==="withdrawn_pending")flushAnalyticsQueue();
 
-setupBooks();setupChapters();refreshTranslationSelect().catch(()=>{});renderCurrent();libraryPanel.classList.add("hidden");toast(`${saved.name} is now selected.`);
-}
 $("libraryBtn").addEventListener("click",()=>{libraryPanel.classList.remove("hidden");renderLibrary().catch(err=>libraryStatus.textContent=err.message);});
 const openProjectorPanel=()=>{
   const panel=$("projectorPanel");

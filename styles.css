@@ -877,3 +877,32 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
 .analytics-consent-notice .analytics-sync-status{overflow-wrap:anywhere}
 .privacy-settings-btn{font-weight:650;padding:5px 8px;border-radius:7px}
 .privacy-settings-btn:hover{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+
+
+/* v13.4.4 — prominent on-air controls beside the production monitors */
+.monitor-live-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+ margin:12px 0 8px;padding:13px 15px;border:1px solid var(--desk-line,#444);
+ border-radius:14px;background:linear-gradient(110deg,rgba(198,154,66,.12),rgba(15,18,24,.92));
+ box-shadow:0 8px 26px rgba(0,0,0,.16)
+}
+.monitor-live-actions-copy{display:flex;flex-direction:column;gap:4px;min-width:190px}
+.monitor-live-actions-copy strong{font-size:.72rem;letter-spacing:.14em;color:var(--desk-accent,#d2ac61)}
+.monitor-live-actions-copy small{font-size:.78rem;color:var(--desk-muted,#aaa);line-height:1.4}
+.monitor-live-action-buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.monitor-live-action-buttons button{min-height:44px;padding:10px 18px;border-radius:11px;font-weight:850;letter-spacing:.025em;transition:transform .14s ease,filter .14s ease,box-shadow .14s ease}
+.monitor-go-live{background:linear-gradient(110deg,#a71918,#e3322a)!important;border-color:#e34b43!important;color:#fff!important;box-shadow:0 5px 16px rgba(196,32,28,.2)}
+.monitor-stop-live{border-color:#a94c4c!important;color:#f19a94!important;background:rgba(95,25,25,.18)!important}
+.monitor-live-action-buttons button:not(:disabled):hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 7px 20px rgba(0,0,0,.2)}
+.monitor-live-action-buttons button:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.45)}
+.background-action-row{align-items:center;flex-wrap:wrap}
+.background-action-row #publishVerseBackground{background:linear-gradient(110deg,#a71918,#e3322a)!important;border-color:#e34b43!important;color:#fff!important}
+.background-action-row #clearVerseBackground{border-color:#a94c4c;color:#e58b84}
+.commentary-projector-card textarea{width:100%;min-height:150px;resize:vertical;box-sizing:border-box;line-height:1.55;overflow-wrap:anywhere}
+.commentary-projector-card .muted{line-height:1.5}
+@media(max-width:700px){
+ .monitor-live-actions{align-items:stretch}
+ .monitor-live-action-buttons{width:100%}
+ .monitor-live-action-buttons button{flex:1 1 190px}
+}
+@media(prefers-reduced-motion:reduce){.monitor-live-action-buttons button{transition:none}}

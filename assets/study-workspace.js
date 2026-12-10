@@ -24,7 +24,7 @@
     initialised=true;
     moveExistingPanels();
     setupDockPanels(); setupThemesAndFonts(); setupWorkspaceTabs(); setupBooks(); setupBibleTabs(); setupDictionary(); setupEditors(); setupSongs(); setupServicePlanner();
-    bindChapterRefresh(); renderSongLibrary(); renderServicePlaylist(); renderScenes(); refreshNotesContext();
+    renderSongLibrary(); renderServicePlaylist(); renderScenes(); refreshNotesContext();
     document.querySelectorAll('[data-workspace-view]').forEach(button=>button.addEventListener('click',()=>showWorkspaceView(button.dataset.workspaceView)));
     showWorkspaceView('study');
   }

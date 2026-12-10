@@ -24,7 +24,10 @@ function previewSend(type,data={}){
  if(type==='clear-graphics')lastPreviewGraphicsPayload=null;
  if(type==='image-overlay')lastPreviewImageOverlay={...data};
  if(type==='clear-image-overlay')lastPreviewImageOverlay=null;
- if(['verse','slide','image','media','pdf','banner-preview'].includes(type))lastPreviewPayload={type,data:{...data}};
+ if(['verse','slide','image','media','pdf','banner-preview'].includes(type)){
+  lastPreviewPayload={type,data:{...data}};
+  updateMonitorActionState();
+ }
  if(type==='announcement')lastPreviewAnnouncement={type,data:{...data}};
  if(type==='clear-announcement')lastPreviewAnnouncement=null;
  if(type==='drawing-overlay')lastPreviewDrawing={type,data:{...data}};
@@ -61,6 +64,59 @@ function replayLiveMonitorState(){
 }
 $('liveMonitorFrame')?.addEventListener('load',()=>window.setTimeout(replayLiveMonitorState,150));
 window.setTimeout(replayLiveMonitorState,900);
+function updateMonitorActionState(message){
+ const button=$('publishMonitorPreview');
+ const statusNode=$('monitorActionStatus');
+ if(button)button.disabled=!lastPreviewPayload;
+ if(statusNode){
+  if(message)statusNode.textContent=message;
+  else if(lastPreviewPayload){
+   const names={verse:'Scripture verse',slide:'Slide or commentary',image:'Image',media:'Video',pdf:'PDF page','banner-preview':'Pre-service banner'};
+   statusNode.textContent=(names[lastPreviewPayload.type]||'Content')+' is ready in Preview. It is not live yet.';
+  }else statusNode.textContent='Select content in Preview, then publish it to the Live output.';
+ }
+}
+function publishCurrentPreview(){
+ if(!lastPreviewPayload){status('monitorActionStatus','Nothing is selected in Preview yet.');return false;}
+ publishVisualSettings();
+ const item=lastPreviewPayload;
+ const type=item.type==='banner-preview'?'banner-live':item.type;
+ const data={...(item.data||{})};
+ const ok=send(type,data);
+ if(!ok){status('monitorActionStatus','Live Screen is not connected. Open the Live Screen, then try GO LIVE again.');return false;}
+ if(type==='verse'){
+  livePresentationMode='verse';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;
+  liveVerseSequence=getCurrentChapterVerseSequence();
+  const match=String(data.reference||'').match(/:(\d+)$/);
+  liveVerseIndex=match?Math.max(0,liveVerseSequence.findIndex(v=>v.number===Number(match[1]))):0;
+ }else if(type==='slide'){
+  livePresentationMode=presentationMode==='chapter'?'chapter':'pptx';
+  liveSlides=slides.slice();liveSlideIndex=slideIndex;livePdfUrl=null;liveVerseSequence=[];
+ }else if(type==='pdf'){
+  livePresentationMode='pdf';livePdfUrl=data.url||uploadedUrl;livePdfPage=Number(data.page)||pdfPage;liveSlides=[];liveVerseSequence=[];
+ }else if(type==='media'){
+  livePresentationMode='video';liveSlides=[];livePdfUrl=null;liveVerseSequence=[];
+ }else if(type==='image'){
+  livePresentationMode='image';liveSlides=[];livePdfUrl=null;liveVerseSequence=[];
+ }else if(type==='banner-live'){
+  livePresentationMode='banner';liveSlides=[];livePdfUrl=null;liveVerseSequence=[];
+ }
+ setPresentationButtons();
+ updateMonitorActionState((type==='banner-live'?'Banner':type==='verse'?'Scripture':type==='slide'?'Presentation':type==='media'?'Video':type.toUpperCase())+' is now LIVE.');
+ status('presentationStatus','Preview content published to the Live projector.');
+ return true;
+}
+function stopLiveProjection(){
+ const ok=send('blank');
+ livePresentationMode='none';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;livePdfPage=1;liveVerseSequence=[];liveVerseIndex=0;
+ setPresentationButtons();
+ updateMonitorActionState(ok?'Live output stopped and blanked. Preview is unchanged.':'Live output stop is queued. Open the Live Screen to apply it.');
+ status('presentationStatus',ok?'Live presentation stopped. The projector is blank; Preview remains unchanged.':'Stop command queued. Open the Live Screen to blank it.');
+ return ok;
+}
+$('publishMonitorPreview')?.addEventListener('click',publishCurrentPreview);
+$('stopLiveProjection')?.addEventListener('click',stopLiveProjection);
+updateMonitorActionState();
 const REC_DB='cfmi-recording-library',REC_STORE='recordings';function recDb(){return new Promise((resolve,reject)=>{const q=indexedDB.open(REC_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore(REC_STORE,{keyPath:'id'});q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}async function saveRecording(blob,format){const db=await recDb(),id=Date.now()+'-'+Math.random().toString(36).slice(2);await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).put({id,blob,format,created:new Date().toISOString(),size:blob.size});tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();await renderRecordings()}async function listRecordings(){const db=await recDb(),items=await new Promise((res,rej)=>{const q=db.transaction(REC_STORE).objectStore(REC_STORE).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>rej(q.error)});db.close();return items.sort((a,b)=>b.created.localeCompare(a.created))}async function renderRecordings(){const host=$('recordingLibrary');if(!host)return;try{const items=await listRecordings();host.replaceChildren();if(!items.length){host.innerHTML='<p class="muted">No saved recordings yet.</p>';return}items.forEach(item=>{const row=document.createElement('div');row.className='recording-item';const info=document.createElement('div');const date=document.createElement('strong');date.textContent=new Date(item.created).toLocaleString();const meta=document.createElement('small');meta.textContent=(item.size/1048576).toFixed(1)+' MB · '+item.format.toUpperCase();info.append(date,meta);const actions=document.createElement('div');actions.className='recording-item-actions';const play=document.createElement('button');play.className='secondary-btn';play.textContent='Replay';play.onclick=()=>{const url=URL.createObjectURL(item.blob);const v=$('recordingReplay');if(lastRecordingUrl)URL.revokeObjectURL(lastRecordingUrl);lastRecordingUrl=url;v.src=url;v.hidden=false;v.play().catch(()=>{});$('downloadRecording').href=url;$('downloadRecording').download='CFMI-recording-'+item.id+'.'+item.format;$('downloadRecording').hidden=false};const dl=document.createElement('a');dl.className='secondary-btn';dl.textContent='Download';dl.href=URL.createObjectURL(item.blob);dl.download='CFMI-recording-'+item.id+'.'+item.format;const del=document.createElement('button');del.className='secondary-btn';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Delete this saved recording from this device? This cannot be undone.'))return;const db=await recDb();await new Promise((res,rej)=>{const tx=db.transaction(REC_STORE,'readwrite');tx.objectStore(REC_STORE).delete(item.id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});db.close();renderRecordings()};actions.append(play,dl,del);row.append(info,actions);host.append(row)})}catch(e){host.textContent='Could not load saved recordings: '+e.message}}async function detectCameras(){const selects=[$('cameraSelect1'),$('cameraSelect2'),$('cameraSelect3')];try{let permission;try{permission=await navigator.mediaDevices.getUserMedia({video:true,audio:false});permission.getTracks().forEach(t=>t.stop())}catch(e){status('cameraStatus','Camera permission is needed to list camera devices: '+e.message);return}const devices=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput').slice(0,3);selects.forEach((sel,i)=>{sel.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=devices[i]?'Select camera':'No camera detected';sel.append(empty);devices.forEach((d,n)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||('Camera '+(n+1));sel.append(o)});if(devices[i])sel.value=devices[i].deviceId});status('cameraStatus',devices.length+' camera(s) detected. Choose one and select Start selected camera. Up to three are listed.')}catch(e){status('cameraStatus','Could not detect cameras: '+e.message)}}let detectedScreens=[],screenDetailsObject=null,screenChangeHandler=null,manualDisplayMode=false;
 function populateDisplaySelectors(screens){
  const liveSelect=$('liveDisplaySelect'),previewSelect=$('previewDisplaySelect');
@@ -607,10 +663,25 @@ function sendBackground(payload){
  lastBackgroundPayload=payload;
  previewSend('verse-background',payload);
 }
+function selectedBackgroundPayload(){
+ if(!verseBackgroundData)return null;
+ return {kind:verseBackgroundKind,url:verseBackgroundKind==='color'?'':verseBackgroundData,color:verseBackgroundKind==='color'?verseBackgroundData:undefined,shade:verseBackgroundKind==='color'?0:Number($('backgroundShade')?.value||42)};
+}
 function applySelectedBackground(){
- if(!verseBackgroundData){status('backgroundStatus','Choose a built-in background, solid colour, or upload an image/video first.');return}
- sendBackground({kind:verseBackgroundKind,url:verseBackgroundData,color:verseBackgroundData,shade:$('backgroundShade')?.value||42});
- status('backgroundStatus','Background preview updated. Press GO LIVE to publish it to the projector.');
+ const payload=selectedBackgroundPayload();
+ if(!payload){status('backgroundStatus','Choose a built-in background, solid colour, or upload an image/video first.');return false;}
+ sendBackground(payload);
+ status('backgroundStatus','Background preview updated. Live output is unchanged until APPLY BACKGROUND – LIVE is pressed.');
+ return true;
+}
+function publishSelectedBackground(){
+ const payload=selectedBackgroundPayload();
+ if(!payload){status('backgroundStatus','Choose a built-in background, solid colour, or upload an image/video first.');return false;}
+ lastBackgroundPayload=payload;
+ try{localStorage.setItem('cfmi-projector-background',JSON.stringify(payload));}catch{}
+ const ok=send('verse-background',payload);
+ status('backgroundStatus',ok?'Background applied to LIVE and saved for projector reconnects. Preview remains independent.':'Open the Live Screen first. The selected background remains ready to apply.');
+ return ok;
 }
 $('verseBackgroundUpload')?.addEventListener('change',e=>{
  const f=e.target.files?.[0];if(!f)return;
@@ -629,9 +700,15 @@ document.querySelectorAll('[data-bg-preset]').forEach(button=>button.addEventLis
  status('backgroundStatus','Selected '+(button.dataset.bgLabel||'background')+'. Preview updated; press GO LIVE to change the live screen.');
 }));
 $('applyVerseBackground')?.addEventListener('click',applySelectedBackground);
+$('publishVerseBackground')?.addEventListener('click',publishSelectedBackground);
 $('clearVerseBackground')?.addEventListener('click',()=>{
- verseBackgroundData=null;lastBackgroundPayload={clear:true};sendBackground({clear:true});
- status('backgroundStatus','Background removed from the preview. Press GO LIVE to remove it from the live projector.');
+ verseBackgroundData=null;
+ lastBackgroundPayload={clear:true};
+ try{localStorage.setItem('cfmi-projector-background',JSON.stringify({clear:true}));}catch{}
+ previewSend('verse-background',{clear:true});
+ const liveOk=send('verse-background',{clear:true});
+ document.querySelectorAll('[data-bg-preset]').forEach(button=>button.classList.remove('selected'));
+ status('backgroundStatus',liveOk?'Background removed from both Preview and LIVE. The clear setting is saved for projector reconnects.':'Background removed from Preview. Open Live Screen and press Remove again to clear its background.');
 });
 $('backgroundShade')?.addEventListener('input',()=>{
  if(verseBackgroundData&&verseBackgroundKind!=='color')sendBackground({kind:verseBackgroundKind,url:verseBackgroundData,shade:$('backgroundShade').value});
