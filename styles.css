@@ -862,3 +862,18 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
 .parallel-bible-column p{display:flex;gap:5px;margin:0 0 9px;font-size:var(--verse-size,1rem);line-height:1.55;white-space:normal;overflow-wrap:anywhere}
 .parallel-bible-column sup{flex:0 0 auto;color:var(--desk-accent);font-weight:800;font-size:.7em}
 @media(max-width:700px){.parallel-bible-columns{grid-template-columns:1fr}.parallel-bible-column{max-height:360px}}
+
+
+/* v13.4.3 — visible, truthful analytics status */
+.analytics-live-status{
+ display:inline-block;max-width:min(94vw,760px);margin-top:5px;padding:4px 9px;
+ border:1px solid currentColor;border-radius:999px;font-size:.72rem;
+ line-height:1.45;overflow-wrap:anywhere;opacity:.96
+}
+.analytics-live-status[data-state="enabled"]{color:#4d9b69;border-color:#4d9b6966;background:#4d9b6910}
+.analytics-live-status[data-state="pending"]{color:#be8a30;border-color:#be8a3066;background:#be8a3010}
+.analytics-live-status[data-state="off"],
+.analytics-live-status[data-state="not-enabled"]{color:var(--muted);border-color:var(--line);background:transparent}
+.analytics-consent-notice .analytics-sync-status{overflow-wrap:anywhere}
+.privacy-settings-btn{font-weight:650;padding:5px 8px;border-radius:7px}
+.privacy-settings-btn:hover{color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}

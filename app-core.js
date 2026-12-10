@@ -550,7 +550,7 @@ $("donationInfoDialog")?.addEventListener("click",e=>{
 const CFMI_ANALYTICS_CONSENT_KEY="cfmi.analytics.consent.v1";
 const CFMI_ANALYTICS_ID_KEY="cfmi.analytics.installation.v1";
 const CFMI_ANALYTICS_QUEUE_KEY="cfmi.analytics.queue.v1";
-const CFMI_ANALYTICS_VERSION="13.4.2";
+const CFMI_ANALYTICS_VERSION="13.4.3";
 let analyticsSessionReady=false,analyticsActiveTimer=null,analyticsLastTick=0;
 function analyticsConsent(){try{return localStorage.getItem(CFMI_ANALYTICS_CONSENT_KEY)||""}catch{return""}}
 function analyticsInstallId(){
@@ -580,9 +580,17 @@ function enqueueAnalyticsEvent(type,stableId=""){
 let analyticsFlushPromise=null;
 function setAnalyticsLiveStatus(message){
  const live=$("analyticsLiveStatus");
- if(live)live.textContent=message;
  const panel=$("analyticsSyncStatus");
- if(panel)panel.textContent=message;
+ const text=String(message||"");
+ if(live){
+  const consent=analyticsConsent();
+  if(/^Usage statistics:/i.test(text))live.textContent=text;
+  else if(consent==="yes")live.textContent="Usage statistics: enabled · "+text;
+  else if(consent==="withdrawn_pending")live.textContent="Usage statistics: deletion pending · "+text;
+  else if(consent==="no")live.textContent="Usage statistics: off · "+text;
+  else live.textContent="Usage statistics: not enabled · "+text;
+ }
+ if(panel)panel.textContent=text;
 }
 function analyticsJsonpRequest(endpoint,params){
  return new Promise((resolve,reject)=>{
@@ -669,6 +677,9 @@ function flushAnalyticsQueue(){
    const sentIds=new Set(batch.map(item=>item.eventId));
    const remaining=analyticsQueue().filter(item=>!sentIds.has(item.eventId));
    saveAnalyticsQueue(remaining);
+   if(consent!=="withdrawn_pending"){
+    try{localStorage.setItem("cfmi.analytics.lastVerifiedAt.v1",new Date().toISOString());}catch{}
+   }
 
    if(batch.some(item=>item.event==="new_installation")){
     try{localStorage.setItem("cfmi.analytics.installationReported.v2","1")}catch{}
@@ -717,6 +728,7 @@ function startAnalyticsCollection(){
   // Mark the installed-app signal only after the backend acknowledges it.
   enqueueAnalyticsEvent("pwa_installed",`${id}:pwa_installed`);
  }
+ updateAnalyticsConsentUI();
  if(!analyticsActiveTimer){
   analyticsLastTick=Date.now();
   let activeMilliseconds=0;
@@ -753,30 +765,96 @@ function testAnalyticsConnection(){
  });
 }
 function updateAnalyticsConsentUI(force=false){
- const panel=$("analyticsConsentNotice");if(!panel)return;
+ const panel=$("analyticsConsentNotice");
+ if(!panel)return;
  const consent=analyticsConsent();
  const syncStatus=$("analyticsSyncStatus");
  const hasEndpoint=!!String(window.CFMI_ANALYTICS_CONFIG?.endpoint||"").trim();
- if(syncStatus)syncStatus.textContent=consent==="withdrawn_pending"
-  ?"Analytics is turned off. A request to erase this installation’s previously synced statistics is waiting to send when this device reconnects."
-  :hasEndpoint
-   ?"When you opt in, anonymous event counts are sent to CFMI’s private statistics sheet when this device is online. Offline events sync later."
-   :"No central statistics endpoint is configured yet. If you opt in, anonymous events are queued on this device until CFMI configures the endpoint.";
+ const queued=analyticsQueue().filter(item=>item.event!=="erase_installation").length;
+ let footerStatus="";
+ let panelMessage="";
+ if(consent==="yes"){
+  if(!hasEndpoint){
+   footerStatus="Usage statistics: enabled on this device · endpoint not configured";
+   panelMessage="Statistics are enabled locally. The CFMI statistics endpoint is not configured, so events remain on this device until it is configured.";
+  }else if(!navigator.onLine){
+   footerStatus="Usage statistics: enabled · offline · "+queued+" event(s) queued";
+   panelMessage="Statistics are enabled. This device is offline; queued events will sync automatically when it reconnects.";
+  }else if(queued>0){
+   footerStatus="Usage statistics: enabled · "+queued+" event(s) waiting for verified sync";
+   panelMessage="Statistics are enabled. "+queued+" event(s) are queued and will be removed only after the CFMI server confirms receipt.";
+  }else{
+   let verifiedAt="";
+   try{verifiedAt=localStorage.getItem("cfmi.analytics.lastVerifiedAt.v1")||"";}catch{}
+   footerStatus=verifiedAt
+    ?"Usage statistics: enabled · last server confirmation "+new Date(verifiedAt).toLocaleString()
+    :"Usage statistics: enabled · waiting for the first server confirmation";
+   panelMessage="Statistics are enabled for this browser profile. New events sync when online and are verified against CFMI's private statistics sheet.";
+  }
+ }else if(consent==="withdrawn_pending"){
+  footerStatus="Usage statistics: deletion pending";
+  panelMessage="Analytics is turned off. A request to erase this installation's previously synced statistics is waiting to send when this device reconnects.";
+ }else if(consent==="no"){
+  footerStatus="Usage statistics: off · you have not opted in";
+  panelMessage="Usage statistics are off. No events are collected or sent. You can enable them at any time from this settings panel.";
+ }else{
+  footerStatus="Usage statistics: not enabled";
+  panelMessage=hasEndpoint
+   ?"Usage statistics are optional. Choose Enable to share a random, pseudonymous installation ID, visit counts and active-use minutes with CFMI. Offline events sync after you reconnect."
+   :"No central statistics endpoint is configured. If you opt in, events remain on this device until the endpoint is configured.";
+ }
+ if(syncStatus)syncStatus.textContent=panelMessage;
  const liveStatus=$("analyticsLiveStatus");
- if(liveStatus&&consent!=="yes")liveStatus.textContent=consent==="withdrawn_pending"?"Usage statistics: deletion pending":"Usage statistics: not enabled";
- if(force||!consent){
+ if(liveStatus)liveStatus.textContent=footerStatus;
+
+ if(force||consent!=="yes"){
   panel.classList.remove("hidden");
-  $("allowAnalytics").textContent=consent==="withdrawn_pending"?"Deletion pending":consent==="yes"?"Keep sharing usage statistics":"Allow usage statistics";
-  $("allowAnalytics").disabled=consent==="withdrawn_pending";
-  $("declineAnalytics").textContent=consent==="withdrawn_pending"?"Close":consent==="yes"?"Stop sharing & erase my statistics":"No thanks";
- }else panel.classList.add("hidden");
+ }else{
+  panel.classList.add("hidden");
+ }
+ const allow=$("allowAnalytics"),decline=$("declineAnalytics");
+ if(allow){
+  allow.textContent=consent==="withdrawn_pending"?"Deletion pending":
+   consent==="yes"?"Usage statistics enabled":"Enable anonymous usage statistics";
+  allow.disabled=consent==="withdrawn_pending"||consent==="yes";
+ }
+ if(decline){
+  decline.textContent=consent==="withdrawn_pending"?"Close":
+   consent==="yes"?"Disable & erase my statistics":
+   consent==="no"?"Keep statistics off":"No thanks";
+ }
+ if(liveStatus)liveStatus.dataset.state=consent==="yes"?"enabled":consent==="withdrawn_pending"?"pending":consent==="no"?"off":"not-enabled";
 }
-$("testAnalyticsConnection")?.addEventListener("click",testAnalyticsConnection);
+$("testAnalyticsConnection")?.addEventListener("click",()=>{
+ const config=window.CFMI_ANALYTICS_CONFIG||{};
+ const endpoint=String(config.endpoint||"").trim();
+ if(!endpoint){
+  setAnalyticsLiveStatus("No CFMI analytics endpoint is configured.");
+  return;
+ }
+ setAnalyticsLiveStatus("Testing the CFMI statistics connection…");
+ analyticsJsonpRequest(endpoint,{action:"health"}).then(response=>{
+  if(response&&response.ok===true&&response.deployment==="reachable"){
+   if(analyticsConsent()==="yes"){
+    setAnalyticsLiveStatus("CFMI server is reachable. Checking queued events…");
+    startAnalyticsCollection();
+    flushAnalyticsQueue();
+   }else{
+    setAnalyticsLiveStatus("CFMI statistics server is reachable. Enable usage statistics to start sending events.");
+   }
+  }else{
+   setAnalyticsLiveStatus("The endpoint responded but failed its health check. Redeploy the bundled backend/GoogleAppsScript.gs as a new Apps Script version.");
+  }
+ }).catch(error=>{
+  setAnalyticsLiveStatus("Connection test failed. Check the Apps Script deployment URL, access setting and latest deployed version. "+error.message);
+ });
+});
 $("allowAnalytics")?.addEventListener("click",()=>{
- if(analyticsConsent()==="withdrawn_pending")return;
- localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"yes");
+ if(analyticsConsent()==="withdrawn_pending"||analyticsConsent()==="yes")return;
+ try{localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"yes");}
+ catch(error){setAnalyticsLiveStatus("Could not save your consent. Browser storage may be disabled.");return;}
  updateAnalyticsConsentUI();
- setAnalyticsLiveStatus("Usage statistics enabled. Registering this browser profile with CFMI…");
+ setAnalyticsLiveStatus("Enabled on this device. Registering this browser profile with CFMI…");
  startAnalyticsCollection();
 });
 $("declineAnalytics")?.addEventListener("click",()=>{
@@ -787,24 +865,38 @@ $("declineAnalytics")?.addEventListener("click",()=>{
   q.push({eventId:`${id}:erase:${Date.now()}`,installationId:id,event:"erase_installation",timestamp:new Date().toISOString(),appVersion:CFMI_ANALYTICS_VERSION});
   saveAnalyticsQueue(q);
   localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"withdrawn_pending");
+  analyticsSessionReady=false;
+  if(analyticsActiveTimer){clearInterval(analyticsActiveTimer);analyticsActiveTimer=null;}
+  updateAnalyticsConsentUI();
+  setAnalyticsLiveStatus(navigator.onLine?"Sending deletion request to CFMI…":"Deletion request queued until this device reconnects.");
   flushAnalyticsQueue();
  }else{
   localStorage.setItem(CFMI_ANALYTICS_CONSENT_KEY,"no");
   saveAnalyticsQueue([]);
+  analyticsSessionReady=false;
+  if(analyticsActiveTimer){clearInterval(analyticsActiveTimer);analyticsActiveTimer=null;}
+  updateAnalyticsConsentUI();
  }
- analyticsSessionReady=false;
- if(analyticsActiveTimer){clearInterval(analyticsActiveTimer);analyticsActiveTimer=null;}
- updateAnalyticsConsentUI();
 });
 $("analyticsPrivacySettings")?.addEventListener("click",()=>{
  updateAnalyticsConsentUI(true);
- $("analyticsConsentNotice").scrollIntoView({behavior:"smooth",block:"center"});
+ $("analyticsConsentNotice")?.scrollIntoView({behavior:"smooth",block:"center"});
 });
 window.addEventListener("appinstalled",()=>{
  if(analyticsConsent()==="yes")enqueueAnalyticsEvent("pwa_installed",`${analyticsInstallId()}:pwa_installed`);
 });
-window.addEventListener("online",flushAnalyticsQueue);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")flushAnalyticsQueue();});
+window.addEventListener("online",()=>{
+ updateAnalyticsConsentUI();
+ flushAnalyticsQueue();
+});
+window.addEventListener("offline",()=>updateAnalyticsConsentUI());
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"){
+  updateAnalyticsConsentUI();
+  flushAnalyticsQueue();
+ }
+});
+updateAnalyticsConsentUI();
 if(analyticsConsent()==="yes")startAnalyticsCollection();
 else if(analyticsConsent()==="withdrawn_pending")flushAnalyticsQueue();
 

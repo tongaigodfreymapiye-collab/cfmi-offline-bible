@@ -477,3 +477,28 @@ The app now has a side-by-side private Preview and mirrored Live monitor, previe
 - Named service scenes now snapshot and restore their service playlist as well as visual/layout settings.
 - Song lyrics are stored locally and imported/exported as a JSON songbook. The songbook intentionally starts empty; add or import Shona/English lyrics that CFMI owns or is licensed to use.
 - Release version: `13.4.2`; analytics endpoint preserved; service-worker cache `cfmi-offline-bible-v49`; styles `v34`; controller `v22`; study workspace `v5`.
+
+
+## v13.4.3 — Usage Statistics Status and Activation Fix
+
+- Fixed the footer status which previously remained hard-coded as "Usage statistics: not enabled" even when consent had been granted.
+- The footer now distinguishes disabled/not opted in, enabled locally, offline with queued events, waiting for verified sync, last server confirmation, and deletion pending.
+- Existing consent is resumed on subsequent loads; new visit and active-minute collection continues after a user's prior opt-in.
+- The Allow button explicitly enables statistics for that browser profile; it does not silently opt in every visitor. The setting can be withdrawn from Privacy & usage statistics settings, which queues deletion of that profile's server-side rows.
+- Test connection now reports whether the Apps Script health endpoint responds. When consent is already enabled, a successful health test also retries collection and queued-event sync.
+- Offline events remain in the local queue and are retried on reconnection/when the app becomes visible. They are removed only after the backend verification response confirms them.
+- Kept the configured Apps Script URL unchanged because live endpoint reachability could not be verified from the build environment. The bundled backend at `backend/GoogleAppsScript.gs` supports the health and verification actions required by the app. If Test connection fails, deploy that source as a new Apps Script version and retain the `/exec` URL in `assets/analytics-config.js`.
+- Analytics app version: `13.4.3`; service-worker cache: `cfmi-offline-bible-v50`; core loader: `app-core.js?v=20`; styles: `styles.css?v=35`.
+
+
+## v13.4.3 — Usage Statistics Activation and Status Fix
+
+- Corrected the footer analytics status: it now reports not opted in/off, enabled locally, offline with queued events, waiting for verified sync, last server confirmation, or deletion pending.
+- The previous footer message was static and did not update after consent; it is now populated from the saved consent, pending queue, network state and last confirmed sync.
+- A previously opted-in browser profile resumes collection on subsequent loads. First-time visitors still see the explicit opt-in panel; statistics are not silently enabled for all visitors.
+- The footer settings control is now labelled **Enable / manage usage statistics**.
+- The Test connection button checks the configured Apps Script `action=health` route. If consent is already enabled, a successful health test retries collection and sync.
+- Offline events are queued locally and flushed on reconnect/visibility. Queue items are removed only after the backend's `action=verify` response confirms receipt.
+- Keep the existing Apps Script URL in `assets/analytics-config.js` unless a new deployment gives you a different `/exec` URL.
+- If the connection test fails, replace Apps Script `Code.gs` with `backend/GoogleAppsScript.gs`, save, then use **Deploy → Manage deployments → Edit → New version → Deploy**. This updates the existing web-app deployment while retaining its URL when editing that deployment. If you create a different deployment, copy its new `/exec` URL into `assets/analytics-config.js`.
+- Release: `13.4.3`; service-worker cache `cfmi-offline-bible-v50`; `app-core.js?v=20`; `styles.css?v=35`.
