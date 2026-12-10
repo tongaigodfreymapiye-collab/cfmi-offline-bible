@@ -547,3 +547,16 @@ No Apps Script redeployment is required for this code-scope correction. The conf
 - No visitor is silently opted in. A new browser profile must explicitly choose **Enable anonymous usage statistics**. Previously opted-in profiles continue using their saved consent.
 - The new endpoint could not be live-health-checked from the build environment. After deploying this package, use **Enable / manage usage statistics → Test connection**. The endpoint must respond to `action=health` and `action=verify`.
 - If the connection test fails, deploy the bundled `backend/GoogleAppsScript.gs` source to the new Apps Script project as a Web App (Execute as: Me; access: Anyone), create a new deployment version, and ensure the new `/exec` URL is copied into `assets/analytics-config.js`.
+
+
+## v13.4.7 — Latest Analytics Deployment URL
+
+- Updated `assets/analytics-config.js` to the latest CFMI Apps Script Web App URL supplied by the app owner:
+  `https://script.google.com/macros/s/AKfycbw4XPYGTz6kiEY3ZhycX1mOA7eQmRcEt3G7ZpaBr-Oi1STBp3coXPz43ArSiAB19Pgowg/exec`
+- Previous configured endpoint replaced:
+  `https://script.google.com/macros/s/AKfycbxjFX2pt1bXlRh25WvFbh20vcVnSPPAHVz0CEu87yNIsqSY4KU-Z9h1dZHzJ5RhnYOSTQ/exec`
+- Updated app and analytics event version to `13.4.7`.
+- Updated app-core asset pin to `app-core.js?v=23` and service worker cache to `cfmi-offline-bible-v54`.
+- Usage statistics remain opt-in for each browser profile. A new endpoint URL does not itself enable tracking for users. Visitors must select **Enable / manage usage statistics**, then **Enable anonymous usage statistics**.
+- The endpoint could not be independently health-checked during this build. After deployment, use **Enable / manage usage statistics → Test connection** and check for the server-reachable confirmation.
+- If the connection test fails, deploy the bundled `backend/GoogleAppsScript.gs` to this Apps Script project as a Web App with access set to Anyone, and confirm the deployment contains the `health` and `verify` actions.
