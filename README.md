@@ -578,3 +578,31 @@ No Apps Script redeployment is required for this code-scope correction. The conf
 - The existing **Import songbook JSON** action also recognises a downloaded WorshipCommons `catalog.json` file and applies the same English + approved + PD filter.
 - Per-song attribution text from the source catalogue is included in the song credit, and a source folder link is retained.
 - See `assets/WORSHIPCOMMONS-HYMN-DATA-NOTICE.md` for source and licensing notes.
+
+
+## v13.4.9 — Bilingual Songbook Resource Installer
+
+- Added a Songbook Resource Installer in the Worship Library, following the install/remove pattern used by the Bible and commentary resource library.
+- English Public Domain collection: fetches the WorshipCommons catalogue and imports approved English rows marked `PD` with lyrics.
+- English Free-for-Worship collection: imports only approved English rows marked `WC`; each imported song carries the WorshipCommons License 1.0 note that permission is limited to worship use and commercial rights remain with the writer.
+- Shona Kristu MuNzwiyo collection: retrieves the Rejnac Foundation JSON at install time, validates the Songs array, converts stanza/chorus markers into CFMI song sections, and stores the collection offline. Installation is gated by a confirmation that the church has checked and is permitted to reproduce/project the underlying hymnal content. The repository states MIT licensing; its repository licence is shown alongside the additional underlying-hymnal rights reminder.
+- Added local Shona JSON songbook import supporting the CFMI array format, lower/upper-case Songs arrays, and common title/verses JSON structures. It is also gated by rights confirmation and saved under a separate removable collection.
+- Added per-collection installed song counts, source attribution, licence metadata, duplicate skipping and collection-level removal. Removing a collection removes only the songs installed under that collection ID; other manually created songs are preserved.
+- Every installed song is saved in the existing local song library and remains available offline. Initial installation requires an internet connection.
+- No Shona lyric content is bundled in the app ZIP; the source JSON is fetched only when the user explicitly chooses to install that collection.
+- Release version `13.4.9`; song workspace `study-workspace.js?v=9`; styles `styles.css?v=38`; service-worker cache `cfmi-offline-bible-v56`.
+- Sources checked: WorshipCommonsContent catalogue and WorshipCommons License 1.0; Rejnac Foundation `Kristu MuNzwiyo Lyrics.json` and the repository MIT licence.
+
+
+## v13.4.9 — Bilingual Songbook Resource Installer
+
+- Added a Songbook Resource Installer in the Worship Library, following the install/remove pattern used by the Bible and commentary resource library.
+- English Public Domain collection: fetches the WorshipCommons catalogue and imports approved English rows marked `PD` with lyrics.
+- English Free-for-Worship collection: imports only approved English rows marked `WC`; imported songs carry a note that WorshipCommons License 1.0 is limited to worship use and commercial rights remain with the writer.
+- Shona Kristu MuNzwiyo collection: retrieves the Rejnac Foundation JSON at install time, validates the Songs array, converts stanza/chorus markers into CFMI song sections, and stores the collection offline. Installation requires the user to confirm that their church has checked and is permitted to reproduce/project the underlying hymnal content. The repository states MIT licensing; the app displays the source and a separate underlying-hymnal rights reminder.
+- Added local Shona JSON songbook import supporting the CFMI array format, lower/upper-case Songs arrays, and common title/verses JSON structures. It is also gated by rights confirmation and saved as a separate removable collection.
+- Added per-collection installed song counts, source attribution, licence metadata, duplicate skipping and collection-level removal. Removing a collection removes only songs installed under that collection ID; manually created songs are preserved.
+- Every installed song is saved in the existing local song library and remains available offline. Initial installation requires an internet connection.
+- No Shona lyric content is bundled in the app ZIP; source JSON files are fetched only after the user explicitly chooses to install.
+- Sources checked: WorshipCommonsContent catalogue and WorshipCommons License 1.0; Rejnac Foundation `Kristu MuNzwiyo Lyrics.json` and the repository MIT licence.
+- Release version `13.4.9`; song workspace `study-workspace.js?v=10`; styles `styles.css?v=38`; service-worker cache `cfmi-offline-bible-v57`.

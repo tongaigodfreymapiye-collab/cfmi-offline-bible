@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=37"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=38"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -153,6 +153,62 @@
    </div>
   </div>
   <section id="worshipView" class="workspace-view hidden">
+   <section class="songbook-resource-installer workspace-card" id="songbookResourceInstaller">
+ <header class="workspace-card-head">
+  <div>
+   <strong>♫ Songbook Resource Installer</strong>
+   <p class="muted">Browse English and Shona hymn collections, install them on this device and use them offline.</p>
+  </div>
+  <span class="offline-chip">OFFLINE AFTER INSTALL</span>
+ </header>
+ <div class="song-resource-grid">
+  <article class="song-resource-card">
+   <div class="song-resource-top"><span class="song-resource-language">ENGLISH</span><span class="song-license-badge pd">PUBLIC DOMAIN</span></div>
+   <h3>Public-domain English hymns</h3>
+   <p>Install approved English hymns from WorshipCommons that are individually marked PD. Songs are checked against the source catalogue before import.</p>
+   <small class="song-resource-source">Source: WorshipCommons Content · song-level PD filter. The source describes its PD checks as best-effort and US-centric; check rights in your territory.</small><a class="song-resource-link" href="https://github.com/ChurchApps/WorshipCommonsContent" target="_blank" rel="noopener noreferrer">Catalogue and per-song source details</a>
+   <div class="song-resource-actions">
+    <button id="installEnglishPD" class="primary-btn compact" type="button">Install English PD hymns</button>
+    <button id="removeEnglishPD" class="secondary-btn compact" type="button" disabled>Remove collection</button>
+   </div>
+   <p id="englishPDResourceStatus" class="song-resource-status" aria-live="polite">Not installed on this device.</p>
+  </article>
+  <article class="song-resource-card">
+   <div class="song-resource-top"><span class="song-resource-language">ENGLISH</span><span class="song-license-badge worship">FREE FOR WORSHIP</span></div>
+   <h3>English worship songs</h3>
+   <p>Install songs published under the WorshipCommons License 1.0. This permission covers worship gatherings, including lyric projection and sharing the gathering; commercial rights remain with each writer.</p>
+   <small class="song-resource-source">Source: WorshipCommons Content · WC 1.0 filter</small><a class="song-resource-link" href="https://worshipcommons.org/license/" target="_blank" rel="noopener noreferrer">Read WorshipCommons License 1.0</a>
+   <div class="song-resource-actions">
+    <button id="installEnglishWC" class="primary-btn compact" type="button">Install free-for-worship songs</button>
+    <button id="removeEnglishWC" class="secondary-btn compact" type="button" disabled>Remove collection</button>
+   </div>
+   <p id="englishWCResourceStatus" class="song-resource-status" aria-live="polite">Not installed on this device.</p>
+  </article>
+  <article class="song-resource-card">
+   <div class="song-resource-top"><span class="song-resource-language">SHONA</span><span class="song-license-badge shona">COMMUNITY SONGBOOK</span></div>
+   <h3>Kristu MuNzwiyo – Shona hymnal</h3>
+   <p>Install the 300-song Shona JSON collection published by Rejnac Foundation. The repository provides an MIT licence; because it identifies an existing hymnal, confirm the applicable underlying hymn-text rights for your church and territory before installing or projecting.</p>
+   <small class="song-resource-source">Source: Rejnac Foundation · Kristu MuNzwiyo JSON · 300 songs</small>
+   <label class="song-rights-confirm"><input id="confirmShonaSongRights" type="checkbox"> I confirm our church has checked and is permitted to use and project this Shona hymnal.</label>
+   <div class="song-resource-actions">
+    <button id="installShonaKristu" class="primary-btn compact" type="button" disabled>Install Shona hymnal</button>
+    <button id="removeShonaKristu" class="secondary-btn compact" type="button" disabled>Remove collection</button>
+   </div>
+   <p id="shonaResourceStatus" class="song-resource-status" aria-live="polite">Not installed on this device. Rights confirmation is required before installation.</p>
+   <div class="song-resource-source"><a class="song-resource-link" href="https://github.com/rejnac-foundation/shona-hymnal" target="_blank" rel="noopener noreferrer">View Shona source</a> · <a class="song-resource-link" href="https://raw.githubusercontent.com/rejnac-foundation/shona-hymnal/main/LICENSE" target="_blank" rel="noopener noreferrer">Read repository MIT licence</a></div>
+  </article>
+ </div>
+ <div class="song-resource-footer">
+  <div><strong>Installed songbook collections</strong><small>Collections are saved in this browser and remain available offline after installation.</small></div>
+  <div id="installedSongCollections" class="installed-song-collections" aria-live="polite">No external collections installed yet.</div>
+  <div class="song-resource-local-import">
+   <label for="shonaSongbookFile">Install an authorised Shona songbook JSON file</label>
+   <input id="shonaSongbookFile" type="file" accept=".json,application/json">
+   <small>Use a JSON array, a { "Songs": [...] } hymnal export, or the CFMI songbook JSON format.</small>
+  </div>
+ </div>
+</section>
+
    <div class="worship-layout">
     <section class="workspace-card"><header class="workspace-card-head"><div><strong>♫ Offline Hymn & Worship Library</strong><p class="muted">Create, import, search and organise English and Shona songs on this device.</p></div><span class="offline-chip">OFFLINE READY</span></header>
      <div class="inline-search"><input id="songSearch" type="search" placeholder="Search song title, language or lyrics…"><select id="songLanguageFilter"><option value="all">All languages</option><option value="English">English</option><option value="Shona">Shona</option></select></div>
@@ -164,8 +220,8 @@
      <div class="song-structure-buttons"><button type="button" data-insert-section="Verse 1">+ Verse</button><button type="button" data-insert-section="Chorus">+ Chorus</button><button type="button" data-insert-section="Bridge">+ Bridge</button></div>
      <label>Lyrics<textarea id="songLyrics" rows="11" placeholder="[Verse 1]\nEnter the first verse…\n\n[Chorus]\nEnter the chorus…"></textarea></label>
      <div class="projector-actions"><button id="saveSong" class="primary-btn compact" type="button">Save song</button><button id="newSong" class="secondary-btn" type="button">New</button><button id="deleteSong" class="secondary-btn" type="button" disabled>Delete</button></div>
-     <div class="projector-actions"><button id="importSongbook" class="secondary-btn" type="button">Import songbook JSON</button><button id="importPublicDomainHymns" class="primary-btn compact" type="button">Import free public-domain English hymns</button><button id="exportSongbook" class="secondary-btn" type="button">Export songbook</button><input id="songbookFile" type="file" accept=".json,application/json" hidden></div>
-     <p id="songStatus" class="library-status" aria-live="polite">Songs are saved locally. Import free public-domain English hymns while online; imported songs remain available offline. No Shona collection with a clear redistribution licence was found in the selected catalogue.</p>
+     <div class="projector-actions"><button id="importSongbook" class="secondary-btn" type="button">Import songbook JSON</button><button id="exportSongbook" class="secondary-btn" type="button">Export songbook</button><input id="songbookFile" type="file" accept=".json,application/json" hidden></div>
+     <p id="songStatus" class="library-status" aria-live="polite">Songs and installed collections are saved locally. Install English PD / free-for-worship collections or an authorised Shona songbook while online; installed songs remain available offline.</p>
      <div class="projector-actions"><button id="previewSelectedSong" class="secondary-btn" type="button" disabled>Preview song</button><button id="publishSelectedSong" class="primary-btn compact" type="button" disabled>GO LIVE – Song</button><button id="addSongToPlaylist" class="secondary-btn" type="button" disabled>Add selected song to service playlist</button></div>
     </section>
    </div>
@@ -420,5 +476,5 @@
 </dialog>
 
 </main>
-<script src="./projector-controller.js?v=23"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=7"></script>
+<script src="./projector-controller.js?v=23"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=11"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=10"></script>
 </body></html>

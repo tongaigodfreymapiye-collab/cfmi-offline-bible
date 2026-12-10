@@ -906,3 +906,63 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
  .monitor-live-action-buttons button{flex:1 1 190px}
 }
 @media(prefers-reduced-motion:reduce){.monitor-live-action-buttons button{transition:none}}
+
+
+/* v13.4.9 — bilingual songbook resource installer */
+.songbook-resource-installer{margin:0 0 16px}
+.songbook-resource-installer>.workspace-card-head{align-items:flex-start}
+.song-resource-grid{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px
+}
+.song-resource-card{
+ display:flex;flex-direction:column;min-width:0;gap:10px;padding:14px;
+ border:1px solid var(--desk-line);border-radius:13px;
+ background:var(--desk-card);color:var(--desk-text)
+}
+.song-resource-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.song-resource-language{font-size:.68rem;letter-spacing:.13em;font-weight:850;color:var(--desk-accent)}
+.song-license-badge{
+ display:inline-flex;align-items:center;border:1px solid var(--desk-line);
+ border-radius:999px;padding:4px 8px;font-size:.62rem;font-weight:800;letter-spacing:.04em
+}
+.song-license-badge.pd{color:#4d9b69;border-color:#4d9b6966;background:#4d9b6910}
+.song-license-badge.worship{color:#bf9845;border-color:#bf984566;background:#bf984510}
+.song-license-badge.shona{color:#75a7d7;border-color:#75a7d766;background:#75a7d710}
+.song-resource-card h3{margin:0;color:var(--desk-text);font-size:.98rem;line-height:1.28}
+.song-resource-card p{margin:0;color:var(--desk-muted);font-size:.78rem;line-height:1.5;overflow-wrap:anywhere}
+.song-resource-source{color:var(--desk-muted);font-size:.69rem;line-height:1.4;overflow-wrap:anywhere}
+.song-resource-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:auto}
+.song-resource-actions button{flex:1 1 125px;min-height:38px;font-size:.72rem}
+.song-resource-status{min-height:2.5em;padding:8px 9px;border-radius:8px;background:var(--desk-raised);font-size:.7rem;line-height:1.4;color:var(--desk-muted)}
+.song-rights-confirm{
+ display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid var(--desk-line);
+ border-radius:9px;background:var(--desk-raised);color:var(--desk-text);
+ font-size:.72rem;line-height:1.45
+}
+.song-rights-confirm input{flex:0 0 auto;margin-top:2px;accent-color:var(--desk-accent)}
+.song-resource-link{font-size:.72rem;color:var(--desk-accent);text-decoration:underline}
+.song-resource-footer{
+ display:grid;grid-template-columns:minmax(150px,.8fr) minmax(0,1.3fr) minmax(230px,1fr);
+ gap:12px;align-items:start;border-top:1px solid var(--desk-line);margin-top:14px;padding-top:13px
+}
+.song-resource-footer>div:first-child{display:flex;flex-direction:column;gap:4px}
+.song-resource-footer>div:first-child strong{font-size:.78rem;color:var(--desk-text)}
+.song-resource-footer>div:first-child small,.song-resource-local-import small{font-size:.67rem;color:var(--desk-muted);line-height:1.45}
+.installed-song-collections{display:flex;flex-direction:column;gap:7px;min-width:0}
+.installed-song-collection{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid var(--desk-line);border-radius:8px;background:var(--desk-raised)}
+.installed-song-collection span{min-width:0;color:var(--desk-text);font-size:.7rem;overflow-wrap:anywhere}
+.installed-song-collection button{flex:0 0 auto;font-size:.65rem;min-height:30px}
+.song-resource-local-import{display:flex;flex-direction:column;gap:6px;min-width:0}
+.song-resource-local-import label{font-size:.73rem;color:var(--desk-text);font-weight:700}
+.song-resource-local-import input[type=file]{width:100%;min-width:0;font-size:.68rem;color:var(--desk-muted)}
+.song-resource-actions button:disabled{opacity:.42;cursor:not-allowed}
+@media(max-width:1050px){
+ .song-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .song-resource-footer{grid-template-columns:1fr 1fr}
+ .song-resource-local-import{grid-column:1/-1}
+}
+@media(max-width:680px){
+ .song-resource-grid{grid-template-columns:1fr}
+ .song-resource-footer{grid-template-columns:1fr}
+ .song-resource-local-import{grid-column:auto}
+}

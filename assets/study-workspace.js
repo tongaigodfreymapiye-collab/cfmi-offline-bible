@@ -5,14 +5,14 @@
   const KEYS = {
     theme:'cfmi.workspace.theme.v1', font:'cfmi.workspace.font.v1', verseFont:'cfmi.workspace.verseFont.v1',
     layout:'cfmi.study.layout.v1', notes:'cfmi.study.notes.v1', songs:'cfmi.worship.songs.v1',
-    playlist:'cfmi.service.playlist.v1', scenes:'cfmi.service.scenes.v1', selectedScene:'cfmi.service.sceneSelected.v1'
+    playlist:'cfmi.service.playlist.v1', scenes:'cfmi.service.scenes.v1', selectedScene:'cfmi.service.sceneSelected.v1', songCollections:'cfmi.worship.collections.v1'
   };
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(error){console.warn('CFMI local save failed:',error);return false}};
   const text=(node,value)=>{if(node)node.textContent=value;};
   const uid=()=>window.crypto?.randomUUID?.()||('cfmi-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9));
   let initialised=false, currentEditor='study', currentSongId=null, currentDictionaryId='', selectedServiceIndex=-1, countdownTimer=null, countdownEnd=0, projectCountdownLive=false;
-  let songs=read(KEYS.songs,[]), serviceItems=read(KEYS.playlist,[]), scenes=read(KEYS.scenes,[]), noteCache=read(KEYS.notes,{}), activeNoteKey='';
+  let songs=read(KEYS.songs,[]), installedSongCollections=read(KEYS.songCollections,[]), serviceItems=read(KEYS.playlist,[]), scenes=read(KEYS.scenes,[]), noteCache=read(KEYS.notes,{}), activeNoteKey='';
   const themeNames=['dark','light','contrast','navy','forest','parchment'];
   const MEDIA_DB='cfmi-workspace-media-v1',MEDIA_STORE='files';
   function openMediaDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MEDIA_DB,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(MEDIA_STORE))req.result.createObjectStore(MEDIA_STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
@@ -293,6 +293,13 @@
 
   const WORSHIPCOMMONS_CATALOG_URL='https://raw.githubusercontent.com/ChurchApps/WorshipCommonsContent/main/catalog.json';
   const WORSHIPCOMMONS_SOURCE_URL='https://github.com/ChurchApps/WorshipCommonsContent';
+  const SHONA_KRISTU_JSON_URL='https://raw.githubusercontent.com/rejnac-foundation/shona-hymnal/main/Kristu%20MuNzwiyo%20Lyrics.json';
+  const SONG_COLLECTIONS={
+    'worshipcommons-en-pd':{name:'English public-domain hymns',language:'English',license:'PD',statusId:'englishPDResourceStatus'},
+    'worshipcommons-en-wc':{name:'English WorshipCommons songs',language:'English',license:'WC 1.0',statusId:'englishWCResourceStatus'},
+    'rejnac-kristu-munzwiyo-shona':{name:'Kristu MuNzwiyo · Shona',language:'Shona',license:'MIT repository · confirm hymn-text rights',statusId:'shonaResourceStatus'},
+    'shona-local-import':{name:'Authorised Shona JSON songbooks',language:'Shona',license:'User-supplied · rights confirmed'}
+  };
   function cleanPublicDomainChordPro(value){
     const chordPattern=/\[\s*[A-G](?:#|b)?(?:(?:maj|min|m|dim|aug|sus|add|M)?\d*)?(?:\/[A-G](?:#|b)?(?:maj|min|m)?\d*)?\s*\]/g;
     return String(value||'').replace(/\r/g,'').split('\n').map(line=>{
@@ -303,55 +310,227 @@
       return line.replace(chordPattern,'').replace(/\{(?:[^{}]+)\}/g,'').replace(/[ \t]+$/,'');
     }).join('\n').replace(/\n{3,}/g,'\n\n').trim();
   }
-  async function importPublicDomainHymns(){
-    const button=$('importPublicDomainHymns');if(!button)return;
-    if(!navigator.onLine){text($('songStatus'),'Connect to the internet once to download the public-domain catalogue. Imported songs will then be available offline.');return;}
-    button.disabled=true;const originalLabel=button.textContent;button.textContent='Downloading public-domain catalogue…';
-    text($('songStatus'),'Connecting to WorshipCommons and checking song-level licences. Only approved English songs explicitly marked PD will be imported.');
+  function mapKristuMuNzwiyo(data){
+    const rawSongs=Array.isArray(data)?data:(Array.isArray(data?.Songs)?data.Songs:[]);
+    return rawSongs.map((row,index)=>{
+      const verses=Array.isArray(row?.Verses)?row.Verses:[];
+      let verseNo=0;
+      const parts=[];
+      verses.forEach(part=>{
+        const lyric=String(part?.Text||part?.text||'').trim();
+        if(!lyric)return;
+        if(Number(part?.Tag)===1||String(part?.Tag||'').toLowerCase()==='chorus'){
+          parts.push('[Chorus]\n'+lyric);
+        }else{
+          verseNo++;
+          parts.push('[Verse '+verseNo+']\n'+lyric);
+        }
+      });
+      const title=String(row?.Text||row?.Title||row?.title||'').trim();
+      const externalId=String(row?.ID??row?.id??index+1);
+      const lyrics=parts.join('\n\n').trim()||String(row?.Lyrics||row?.lyrics||'').trim();
+      if(!title||!lyrics)return null;
+      return {
+        id:uid(),title,language:'Shona',
+        credit:'Kristu MuNzwiyo · Rejnac Foundation',
+        lyrics,sourceId:'KM-'+externalId,sourceName:'Rejnac Foundation · Kristu MuNzwiyo',
+        sourceUrl:'https://github.com/rejnac-foundation/shona-hymnal',
+        license:'MIT (source repository); verify underlying hymnal rights',
+        rightsNote:'The source repository declares MIT. Confirm permissions for the underlying hymn texts in your church and territory.',
+        sourceCollectionId:'rejnac-kristu-munzwiyo-shona',
+        sourceCollectionName:SONG_COLLECTIONS['rejnac-kristu-munzwiyo-shona'].name,
+        createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+      };
+    }).filter(Boolean);
+  }
+  function getCollectionSongCount(collectionId){
+    return songs.filter(song=>song.sourceCollectionId===collectionId).length;
+  }
+  function renderSongResources(){
+    const definitions=[
+      ['worshipcommons-en-pd','englishPDResourceStatus','removeEnglishPD','Install English PD hymns'],
+      ['worshipcommons-en-wc','englishWCResourceStatus','removeEnglishWC','Install free-for-worship songs'],
+      ['rejnac-kristu-munzwiyo-shona','shonaResourceStatus','removeShonaKristu','Install Shona hymnal']
+    ];
+    definitions.forEach(([collectionId,statusId,removeId])=>{
+      const count=getCollectionSongCount(collectionId);
+      const status=$(statusId),remove=$(removeId);
+      const localShonaCount=collectionId==='rejnac-kristu-munzwiyo-shona'?getCollectionSongCount('shona-local-import'):0;
+      if(status){
+        if(count)status.textContent=`Installed · ${count} song(s) stored offline on this device.`;
+        else if(localShonaCount)status.textContent=`Kristu MuNzwiyo is not installed. ${localShonaCount} song(s) from other authorised Shona JSON imports are stored offline below.`;
+        else status.textContent='Not installed on this device.';
+      }
+      if(remove)remove.disabled=count===0;
+    });
+    const host=$('installedSongCollections');if(!host)return;
+    host.replaceChildren();
+    const collections=Object.keys(SONG_COLLECTIONS).map(id=>({id,...SONG_COLLECTIONS[id],count:getCollectionSongCount(id)})).filter(item=>item.count>0);
+    if(!collections.length){text(host,'No external collections installed yet.');return;}
+    collections.forEach(item=>{
+      const line=document.createElement('div');line.className='installed-song-collection';
+      const label=document.createElement('span');label.textContent=item.name+' · '+item.count+' songs';
+      const remove=document.createElement('button');remove.type='button';remove.className='secondary-btn compact';remove.textContent='Remove';
+      remove.addEventListener('click',()=>uninstallSongCollection(item.id));
+      line.append(label,remove);host.append(line);
+    });
+  }
+  function saveSongCollectionMetadata(collectionId,count,sourceUrl){
+    const meta=SONG_COLLECTIONS[collectionId];if(!meta)return;
+    installedSongCollections=installedSongCollections.filter(item=>item.id!==collectionId);
+    installedSongCollections.push({id:collectionId,name:meta.name,language:meta.language,license:meta.license,count,sourceUrl,installedAt:new Date().toISOString()});
+    write(KEYS.songCollections,installedSongCollections);
+    renderSongResources();
+  }
+  function uninstallSongCollection(collectionId){
+    const meta=SONG_COLLECTIONS[collectionId];if(!meta)return;
+    const count=getCollectionSongCount(collectionId);if(!count)return;
+    if(!confirm(`Remove ${count} songs from "${meta.name}" on this device? This does not affect your other songs. Export the songbook first if you want to keep a copy.`))return;
+    songs=songs.filter(song=>song.sourceCollectionId!==collectionId);
+    if(!write(KEYS.songs,songs)){text($('songStatus'),'Could not remove this collection. Device storage may be unavailable.');return;}
+    installedSongCollections=installedSongCollections.filter(item=>item.id!==collectionId);
+    write(KEYS.songCollections,installedSongCollections);
+    renderSongLibrary();renderSongResources();
+    text($('songStatus'),meta.name+' removed from this device. Other songs were preserved.');
+  }
+  function addImportedCollectionSongs(collectionId,records,sourceUrl){
+    const existingIds=new Set(songs.map(song=>song.sourceId).filter(Boolean));
+    const existingTitles=new Set(songs.map(song=>(song.language+'|'+song.title).toLowerCase()));
+    const imported=[];let skipped=0,invalid=0;
+    records.forEach(record=>{
+      const sourceId=String(record.sourceId||'');
+      const title=String(record.title||'').trim();
+      const lyrics=String(record.lyrics||'').trim();
+      const lang=record.language==='Shona'?'Shona':'English';
+      if(!title||!lyrics){invalid++;return;}
+      if((sourceId&&existingIds.has(sourceId))||existingTitles.has((lang+'|'+title).toLowerCase())){
+        skipped++;
+        const prior=songs.find(song=>(sourceId&&song.sourceId===sourceId)||((song.language+'|'+song.title).toLowerCase()===(lang+'|'+title).toLowerCase()));
+        if(prior&&prior.sourceName===record.sourceName&&!prior.sourceCollectionId){
+          prior.sourceCollectionId=collectionId;prior.sourceCollectionName=SONG_COLLECTIONS[collectionId]?.name||collectionId;
+        }
+        return;
+      }
+      imported.push({
+        id:uid(),title,language:lang,credit:String(record.credit||''),
+        lyrics,sourceId,sourceName:String(record.sourceName||''),
+        sourceUrl:String(record.sourceUrl||sourceUrl||''),license:String(record.license||''),
+        rightsNote:String(record.rightsNote||''),year:record.year||'',
+        sourceCollectionId:collectionId,sourceCollectionName:SONG_COLLECTIONS[collectionId]?.name||collectionId,
+        createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
+      });
+      if(sourceId)existingIds.add(sourceId);
+      existingTitles.add((lang+'|'+title).toLowerCase());
+    });
+    if(!imported.length&&skipped===0)return {imported:0,skipped,invalid};
+    const merged=[...songs,...imported];
+    if(!write(KEYS.songs,merged))throw new Error('The browser could not save the songs. Device storage may be full; export or remove some songs and retry.');
+    songs=merged;
+    saveSongCollectionMetadata(collectionId,getCollectionSongCount(collectionId),sourceUrl);
+    renderSongLibrary();
+    return {imported:imported.length,skipped,invalid};
+  }
+  async function installWorshipCommonsCollection(license){
+    const collectionId=license==='PD'?'worshipcommons-en-pd':'worshipcommons-en-wc';
+    const button=$(license==='PD'?'installEnglishPD':'installEnglishWC');
+    if(!button)return;
+    if(!navigator.onLine){text($(SONG_COLLECTIONS[collectionId].statusId),'Connect to the internet once to install this collection. It will remain available offline afterwards.');return;}
+    const original=button.textContent;button.disabled=true;button.textContent='Downloading catalogue…';
+    const meta=SONG_COLLECTIONS[collectionId];
+    text($(meta.statusId),'Downloading the source catalogue and checking each song licence…');
     try{
       const response=await fetch(WORSHIPCOMMONS_CATALOG_URL,{mode:'cors',cache:'no-store',credentials:'omit'});
       if(!response.ok)throw new Error('Catalogue download failed (HTTP '+response.status+').');
       const catalogue=await response.json();
-      if(!catalogue||!Array.isArray(catalogue.rows))throw new Error('The downloaded catalogue did not contain a valid rows array.');
-      const existingIds=new Set(songs.map(song=>song.sourceId).filter(Boolean));
-      const existingTitles=new Set(songs.map(song=>(song.language+'|'+song.title).toLowerCase()));
-      const candidates=catalogue.rows.filter(row=>row&&row.status==='approved'&&row.license==='PD'&&row.language==='English'&&typeof row.chordPro==='string'&&row.chordPro.trim());
+      if(!Array.isArray(catalogue?.rows))throw new Error('The catalogue does not contain a valid rows list.');
+      const candidates=catalogue.rows.filter(row=>
+        row&&row.status==='approved'&&row.license===license&&row.language==='English'&&
+        typeof row.chordPro==='string'&&row.chordPro.trim()
+      );
       candidates.sort((a,b)=>((Number(b.churchCount)||0)+(Number(b.hymnalCount)||0))-((Number(a.churchCount)||0)+(Number(a.hymnalCount)||0)));
-      const selected=candidates.slice(0,100);
-      const imported=[];let skipped=0,empty=0;
-      selected.forEach(row=>{
-        const sourceId=String(row.id||'');
-        const title=String(row.title||'').trim();
-        const lyrics=cleanPublicDomainChordPro(row.chordPro);
-        if(!title||!lyrics){empty++;return;}
-        if((sourceId&&existingIds.has(sourceId))||existingTitles.has(('English|'+title).toLowerCase())){skipped++;return;}
-        const sourceAsset=String(row.midiUrl||row.artUrl||row.compositionZipUrl||'songs/en');
-        const sourceFolder=sourceAsset.split('/').slice(0,3).join('/');
-        const creditParts=[row.writer||'Traditional',row.attribution||'','Public domain (WorshipCommons)'].filter(Boolean);
-        imported.push({
-          id:uid(),title,language:'English',
-          credit:creditParts.join(' · '),
-          lyrics,sourceId,sourceName:'WorshipCommons Content',
-          sourceUrl:WORSHIPCOMMONS_SOURCE_URL+'/tree/main/'+sourceFolder,
-          license:'PD',year:row.year||'',
-          createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()
-        });
-        existingIds.add(sourceId);existingTitles.add(('English|'+title).toLowerCase());
+      const records=candidates.map(row=>{
+        const asset=String(row.midiUrl||row.artUrl||row.compositionZipUrl||'songs/en');
+        const folder=asset.split('/').slice(0,3).join('/');
+        const credits=[row.writer||'Traditional',row.attribution||''].filter(Boolean);
+        const rights=license==='PD'
+          ?'WorshipCommons marks this song PD (best-effort and US-centric). Check whether the specific text is public domain in your country.'
+          :'WorshipCommons License 1.0: permitted for worship gatherings and related preparation/sharing. Commercial rights remain with the writer.';
+        return {
+          title:row.title,language:'English',credit:credits.join(' · ')||'Traditional',
+          lyrics:cleanPublicDomainChordPro(row.chordPro),sourceId:String(row.id||''),
+          sourceName:'WorshipCommons Content',sourceUrl:WORSHIPCOMMONS_SOURCE_URL+'/tree/main/'+folder,
+          license:license==='PD'?'Public domain (WorshipCommons; US best-effort)':'WorshipCommons License 1.0 (worship use)',
+          rightsNote:rights,year:row.year||''
+        };
       });
-      if(!imported.length){
-        text($('songStatus'),skipped?'No new hymns imported. '+skipped+' matching song(s) are already in your local library.':'No importable English PD lyrics were found in the catalogue.');
-        return;
-      }
-      const merged=[...songs,...imported];
-      if(!write(KEYS.songs,merged))throw new Error('The browser could not save the songs. Device storage may be full; export or remove some songs and retry.');
-      songs=merged;renderSongLibrary();
-      text($('songStatus'),'Imported '+imported.length+' public-domain English hymns and saved them on this device. '+skipped+' duplicates skipped. They are now available offline. Source: WorshipCommons. Shona songs were not imported because this catalogue contains no Shona entries.');
+      const result=addImportedCollectionSongs(collectionId,records,WORSHIPCOMMONS_SOURCE_URL);
+      if(!result.imported&&!result.skipped)throw new Error('No approved English lyrics were available for this licence category.');
+      const label=license==='PD'?'English public-domain hymns':'English free-for-worship songs';
+      text($(meta.statusId),`Installed ${getCollectionSongCount(collectionId)} song(s) in this collection. ${result.imported} new, ${result.skipped} duplicates skipped. Available offline.`);
+      text($('songStatus'),`${label}: ${result.imported} new song(s) installed; ${result.skipped} duplicates skipped. Source: WorshipCommons. Available offline.`);
     }catch(error){
-      console.error('CFMI public-domain hymn import failed:',error);
-      const isCors=/Failed to fetch|NetworkError|CORS/i.test(error.message||'');
-      text($('songStatus'),'Could not download the free hymn catalogue: '+error.message+(isCors?' The browser may be blocking the GitHub request; use Import songbook JSON with a downloaded JSON file instead.':''));
+      console.error('CFMI songbook installation failed:',error);
+      const cors=/Failed to fetch|NetworkError|CORS/i.test(error.message||'');
+      text($(meta.statusId),'Could not install this collection: '+error.message+(cors?' The browser may have blocked the source request; check your connection and try again.':''));
     }finally{
-      button.disabled=false;button.textContent=originalLabel;
+      button.disabled=false;button.textContent=original;
+      renderSongResources();
+    }
+  }
+  async function installShonaKristuCollection(){
+    const button=$('installShonaKristu');
+    if(!button)return;
+    if(!$('confirmShonaSongRights')?.checked){
+      text($('shonaResourceStatus'),'Please confirm that your church has checked and is permitted to use and project this hymnal before installing.');
+      return;
+    }
+    if(!navigator.onLine){text($('shonaResourceStatus'),'Connect to the internet once to install the Shona hymnal. It will remain available offline afterwards.');return;}
+    const original=button.textContent;button.disabled=true;button.textContent='Downloading Shona hymnal…';
+    text($('shonaResourceStatus'),'Downloading the Kristu MuNzwiyo JSON songbook and formatting verses / choruses…');
+    try{
+      const response=await fetch(SHONA_KRISTU_JSON_URL,{mode:'cors',cache:'no-store',credentials:'omit'});
+      if(!response.ok)throw new Error('Shona songbook download failed (HTTP '+response.status+').');
+      const data=await response.json();
+      if(!Array.isArray(data?.Songs))throw new Error('The downloaded Shona file has no Songs list.');
+      const records=mapKristuMuNzwiyo(data);
+      if(records.length<200)throw new Error('The Shona songbook returned only '+records.length+' readable songs; expected about 300. Nothing was installed.');
+      const result=addImportedCollectionSongs('rejnac-kristu-munzwiyo-shona',records,SHONA_KRISTU_JSON_URL);
+      if(!result.imported&&!result.skipped)throw new Error('No Shona songs were available to install.');
+      const label=`Installed ${getCollectionSongCount('rejnac-kristu-munzwiyo-shona')} Shona songs. ${result.imported} new, ${result.skipped} duplicates skipped.`;
+      text($('shonaResourceStatus'),label+' Saved offline on this device.');
+      text($('songStatus'),'Kristu MuNzwiyo Shona collection installed. '+result.imported+' new songs imported; '+result.skipped+' duplicates skipped. Source and licence information are attached to each song.');
+    }catch(error){
+      console.error('CFMI Shona songbook installation failed:',error);
+      const cors=/Failed to fetch|NetworkError|CORS/i.test(error.message||'');
+      text($('shonaResourceStatus'),'Could not install Shona hymnal: '+error.message+(cors?' The browser may have blocked the source request; try again or use the authorised Shona JSON import below.':''));
+    }finally{
+      button.disabled=false;button.textContent=original;
+      renderSongResources();
+    }
+  }
+  async function importAuthorisedShonaSongbookFile(event){
+    const file=event.target.files?.[0];if(!file)return;
+    if(!$('confirmShonaSongRights')?.checked){
+      text($('shonaResourceStatus'),'Confirm that you have permission to use and project this Shona songbook before importing.');
+      event.target.value='';return;
+    }
+    try{
+      const data=JSON.parse(await file.text());
+      const records=data?.Songs?mapKristuMuNzwiyo(data):Array.isArray(data)?data.map(row=>{
+        const title=String(row?.title||row?.Title||row?.Text||'').trim();
+        let lyrics=String(row?.lyrics||row?.Lyrics||row?.chordPro||row?.ChordPro||'').trim();
+        if(!lyrics&&Array.isArray(row?.Verses))lyrics=mapKristuMuNzwiyo({Songs:[row]})[0]?.lyrics||'';
+        return {title,language:'Shona',credit:String(row?.credit||row?.author||row?.Author||'User-provided Shona songbook'),lyrics,sourceName:file.name,sourceUrl:'',license:'User supplied · rights confirmed by importer',sourceId:'LOCAL-SHONA-'+String(row?.id||row?.ID||uid())};
+      }):Array.isArray(data?.songs)?data.songs.map(row=>{const title=String(row?.title||row?.Title||row?.Text||'').trim();let lyrics=String(row?.lyrics||row?.Lyrics||row?.chordPro||row?.ChordPro||'').trim();if(!lyrics&&Array.isArray(row?.Verses))lyrics=mapKristuMuNzwiyo({Songs:[row]})[0]?.lyrics||'';return {title,language:'Shona',credit:String(row?.credit||row?.author||row?.Author||'User-provided Shona songbook'),lyrics,sourceName:file.name,license:'User supplied · rights confirmed',sourceId:'LOCAL-SHONA-'+String(row?.id||row?.ID||uid())};}):[];
+      const normalized=records.map(row=>({...row,language:'Shona'})).filter(row=>row.title&&row.lyrics);
+      if(!normalized.length)throw new Error('No Shona songs were found. Use a JSON array with title/lyrics or a Kristu MuNzwiyo Songs list.');
+      const result=addImportedCollectionSongs('shona-local-import',normalized,'User-provided authorised Shona JSON');
+      text($('shonaResourceStatus'),`Imported ${result.imported} Shona song(s). ${result.skipped} duplicate(s) skipped. Available offline.`);
+      text($('songStatus'),'Authorised Shona songbook installed from '+file.name+'.');
+    }catch(error){
+      text($('shonaResourceStatus'),'Could not import Shona JSON: '+error.message);
+    }finally{
+      event.target.value='';renderSongResources();
     }
   }
 
@@ -360,14 +539,26 @@
     $('saveSong').addEventListener('click',saveSong);$('newSong').addEventListener('click',clearSongEditor);$('deleteSong').addEventListener('click',deleteSong);
     $('songLibraryList').addEventListener('click',e=>{const card=e.target.closest('[data-song-id]');if(card)loadSong(card.dataset.songId);});
     document.querySelectorAll('[data-insert-section]').forEach(b=>b.addEventListener('click',()=>insertSongSection(b.dataset.insertSection)));
-    $('importSongbook').addEventListener('click',()=>$('songbookFile').click());$('songbookFile').addEventListener('change',importSongs);$('importPublicDomainHymns').addEventListener('click',importPublicDomainHymns);
+    $('importSongbook').addEventListener('click',()=>$('songbookFile').click());$('songbookFile').addEventListener('change',importSongs);
+    $('installEnglishPD').addEventListener('click',()=>installWorshipCommonsCollection('PD'));
+    $('installEnglishWC').addEventListener('click',()=>installWorshipCommonsCollection('WC'));
+    $('installShonaKristu').addEventListener('click',installShonaKristuCollection);
+    $('removeEnglishPD').addEventListener('click',()=>uninstallSongCollection('worshipcommons-en-pd'));
+    $('removeEnglishWC').addEventListener('click',()=>uninstallSongCollection('worshipcommons-en-wc'));
+    $('removeShonaKristu').addEventListener('click',()=>uninstallSongCollection('rejnac-kristu-munzwiyo-shona'));
+    $('shonaSongbookFile').addEventListener('change',importAuthorisedShonaSongbookFile);
+    $('confirmShonaSongRights').addEventListener('change',()=>{
+      $('installShonaKristu').disabled=!$('confirmShonaSongRights').checked;
+      if(!$('confirmShonaSongRights').checked)text($('shonaResourceStatus'),'Rights confirmation is required before installing this Shona hymnal.');
+    });
     $('exportSongbook').addEventListener('click',()=>downloadBlob(new Blob([JSON.stringify(songs,null,2)],{type:'application/json'}),'CFMI-Worship-Songbook.json'));
     $('addSongToPlaylist').addEventListener('click',()=>{const song=songs.find(x=>x.id===currentSongId);if(song)addServiceItem({type:'song',title:song.title,text:song.lyrics,language:song.language});});
     $('previewSelectedSong').addEventListener('click',()=>projectSelectedSong(false));$('publishSelectedSong').addEventListener('click',()=>projectSelectedSong(true));
+    renderSongResources();
   }
-  function renderSongLibrary(){const host=$('songLibraryList');if(!host)return;host.replaceChildren();const q=$('songSearch')?.value?.trim().toLowerCase()||'',lang=$('songLanguageFilter')?.value||'all';const visible=songs.filter(s=>(lang==='all'||s.language===lang)&&(!q||[s.title,s.credit,s.language,s.lyrics].join(' ').toLowerCase().includes(q)));if(!visible.length){text(host,'No songs match. Add a song or import a songbook JSON. Only use lyrics you own or are licensed to use.');return;}visible.forEach(song=>{const b=document.createElement('button');b.type='button';b.className='song-library-item'+(song.id===currentSongId?' active':'');b.dataset.songId=song.id;const t=document.createElement('strong');t.textContent=song.title;const m=document.createElement('small');m.textContent=song.language+' · '+(song.credit||'Credit not supplied');b.append(t,m);host.append(b);});}
+  function renderSongLibrary(){const host=$('songLibraryList');if(!host)return;host.replaceChildren();const q=$('songSearch')?.value?.trim().toLowerCase()||'',lang=$('songLanguageFilter')?.value||'all';const visible=songs.filter(s=>(lang==='all'||s.language===lang)&&(!q||[s.title,s.credit,s.language,s.lyrics].join(' ').toLowerCase().includes(q)));if(!visible.length){text(host,'No songs match. Add a song or import a songbook JSON. Only use lyrics you own or are licensed to use.');return;}visible.forEach(song=>{const b=document.createElement('button');b.type='button';b.className='song-library-item'+(song.id===currentSongId?' active':'');b.dataset.songId=song.id;const t=document.createElement('strong');t.textContent=song.title;const m=document.createElement('small');m.textContent=song.language+' · '+(song.credit||'Credit not supplied')+(song.license?' · '+song.license:'');b.append(t,m);host.append(b);});}
   function saveSong(){const title=$('songTitle').value.trim(),lyrics=$('songLyrics').value.trim();if(!title||!lyrics){text($('songStatus'),'Enter a song title and lyrics before saving.');return;}let song=songs.find(x=>x.id===currentSongId);if(!song){song={id:uid(),createdAt:new Date().toISOString()};songs.push(song);currentSongId=song.id;}Object.assign(song,{title,language:$('songLanguage').value,credit:$('songCredit').value.trim(),lyrics,updatedAt:new Date().toISOString()});write(KEYS.songs,songs);renderSongLibrary();$('deleteSong').disabled=false;$('addSongToPlaylist').disabled=false;$('previewSelectedSong').disabled=false;$('publishSelectedSong').disabled=false;text($('songStatus'),title+' saved offline.');}
-  function loadSong(id){const song=songs.find(x=>x.id===id);if(!song)return;currentSongId=id;$('songId').value=id;$('songTitle').value=song.title;$('songLanguage').value=song.language;$('songCredit').value=song.credit||'';$('songLyrics').value=song.lyrics;$('deleteSong').disabled=false;$('addSongToPlaylist').disabled=false;$('previewSelectedSong').disabled=false;$('publishSelectedSong').disabled=false;renderSongLibrary();text($('songStatus'),song.title+' loaded from this device.');}
+  function loadSong(id){const song=songs.find(x=>x.id===id);if(!song)return;currentSongId=id;$('songId').value=id;$('songTitle').value=song.title;$('songLanguage').value=song.language;$('songCredit').value=song.credit||'';$('songLyrics').value=song.lyrics;$('deleteSong').disabled=false;$('addSongToPlaylist').disabled=false;$('previewSelectedSong').disabled=false;$('publishSelectedSong').disabled=false;renderSongLibrary();text($('songStatus'),song.title+' loaded from this device.'+(song.license?' Licence/source: '+song.license+'.':'')+(song.rightsNote?' '+song.rightsNote:''));}
   function projectSelectedSong(live){const song=songs.find(x=>x.id===currentSongId);if(!song)return;const api=window.CFMIProjector;if(!api)return;const background={kind:'color',color:'#14233a',shade:0};if(live){api.publishBackground?.(background);api.publishText(song.lyrics,song.title);}else{api.previewBackground?.(background);api.previewText(song.lyrics,song.title);}text($('songStatus'),song.title+(live?' sent to Live.':' sent to Preview only.'));}
   function clearSongEditor(){currentSongId=null;$('songId').value='';$('songTitle').value='';$('songCredit').value='';$('songLyrics').value='';$('songLanguage').value='English';$('deleteSong').disabled=true;$('addSongToPlaylist').disabled=true;$('previewSelectedSong').disabled=true;$('publishSelectedSong').disabled=true;renderSongLibrary();text($('songStatus'),'New song. Enter or paste lyrics, then save.');}
   function deleteSong(){if(!currentSongId)return;const song=songs.find(x=>x.id===currentSongId);if(!confirm('Delete '+(song?.title||'this song')+' from this device?'))return;songs=songs.filter(x=>x.id!==currentSongId);write(KEYS.songs,songs);clearSongEditor();}
