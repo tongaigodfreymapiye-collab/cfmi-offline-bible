@@ -1,5 +1,28 @@
 (() => {
 "use strict";
+// Presentation protection: suppress automatic information dialogs while a
+// live projector output or service recording is active. Reasons are tracked
+// independently so stopping a recording cannot unmute a still-live projector.
+const cfmiPresentationReasons = new Set();
+window.CFMI_PRESENTATION_ACTIVE = false;
+window.CFMI_isPresentationActive = () => cfmiPresentationReasons.size > 0;
+window.CFMI_setPresentationActive = (active, reason) => {
+  const key = String(reason || "presentation");
+  if (active) cfmiPresentationReasons.add(key);
+  else cfmiPresentationReasons.delete(key);
+  const next = cfmiPresentationReasons.size > 0;
+  if (window.CFMI_PRESENTATION_ACTIVE === next) return;
+  window.CFMI_PRESENTATION_ACTIVE = next;
+  if (next) {
+    ["donationPromptDialog","welcomeReadingDialog","cfmiUpdateDialog"].forEach(id => {
+      const dialog = document.getElementById(id);
+      if (!dialog) return;
+      if (dialog.open && typeof dialog.close === "function") { try { dialog.close(); } catch (_) { dialog.removeAttribute("open"); } }
+      else dialog.removeAttribute("open");
+    });
+  }
+  window.dispatchEvent(new CustomEvent("cfmi-presentation-mode-change", {detail:{active:next,reasons:Array.from(cfmiPresentationReasons)}}));
+};
 let booksData=window.CFMI_KJV;
 if(!booksData){document.getElementById("verseList").textContent="Bible data could not be loaded. Please reload.";return;}
 const $=id=>document.getElementById(id);
@@ -151,7 +174,7 @@ function renderWelcomeReadingNotice(){
  $("remindWelcomePlan").onclick=closeWelcomeReadingDialog;
  updateWelcomeSoundButtons();
 
- if(!dialog.open){
+ if(!dialog.open && !window.CFMI_isPresentationActive?.()){
   try{if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");}
   catch(error){dialog.setAttribute("open","");}
  }
@@ -525,7 +548,7 @@ function startActiveUseDonationPrompt(){
  donationPromptTimer=setInterval(()=>{
   const now=Date.now(),elapsed=Math.min(2500,Math.max(0,now-donationLastTick));donationLastTick=now;
   const readerVisible=!$("reader").classList.contains("hidden");
-  if(document.visibilityState==="visible"&&readerVisible&&!donationPromptShownThisSession){
+  if(document.visibilityState==="visible"&&readerVisible&&!window.CFMI_isPresentationActive?.()&&!donationPromptShownThisSession){
    donationActiveMilliseconds+=elapsed;
    if(donationActiveMilliseconds>=5*60*1000){
     donationPromptShownThisSession=true;

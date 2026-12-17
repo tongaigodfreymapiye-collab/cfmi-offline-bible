@@ -88,7 +88,10 @@
   .cfmi-bot-body{padding:14px;overflow:auto;flex:1;background:var(--surface,#f7f7f7)}
   .cfmi-bot-welcome{background:var(--card,#fff);border:1px solid #e4e4e4;border-radius:13px;padding:12px;margin-bottom:12px;font-size:13px;line-height:1.5}
   .cfmi-bot-search{width:100%;padding:11px 12px;border:1px solid #c9c9c9;border-radius:11px;background:var(--card,#fff);color:inherit;font:inherit;box-sizing:border-box;margin-bottom:10px}
-  .cfmi-bot-questions{display:grid;gap:7px}.cfmi-bot-question{width:100%;text-align:left;border:1px solid #ddd;border-radius:10px;padding:10px 11px;background:var(--card,#fff);color:inherit;font:600 13px/1.35 system-ui;cursor:pointer}
+  .cfmi-bot-faq-heading{display:block!important;margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:#272727;color:#ffe500!important;font:700 12px/1.4 system-ui,sans-serif;letter-spacing:.02em}
+  html body #cfmiBotPanel .cfmi-bot-questions{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;min-height:120px!important;max-height:100%!important;overflow:visible!important;visibility:visible!important;opacity:1!important}
+  html body #cfmiBotPanel .cfmi-bot-question{display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;width:100%!important;min-height:38px!important;box-sizing:border-box!important;text-align:left!important;border:1px solid #c9c9c9!important;border-radius:10px!important;padding:10px 12px!important;background:#fff!important;color:#202020!important;font:600 13px/1.4 system-ui,sans-serif!important;cursor:pointer!important;white-space:normal!important;text-align:left!important}
+  html body #cfmiBotPanel .cfmi-bot-question:hover{background:#fff8cc!important;border-color:#c5a900!important}
   .cfmi-bot-answer{margin-top:12px;padding:13px;border-radius:12px;background:var(--card,#fff);border-left:4px solid #c72b2b;font-size:13px;line-height:1.55;white-space:pre-wrap}
   .cfmi-bot-answer strong{display:block;margin-bottom:5px;color:#b52026}
   .cfmi-bot-foot{padding:12px;border-top:1px solid #ddd;background:var(--card,#fff);display:grid;gap:8px}
@@ -104,7 +107,7 @@
   launcher.innerHTML='<span class="bot-android" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" role="img" aria-label="Android robot"><path fill="#168b51" d="M7.2 4.1 5.8 1.8a.55.55 0 0 1 .95-.56l1.48 2.4a8.1 8.1 0 0 1 7.54 0l1.48-2.4a.55.55 0 1 1 .95.56l-1.4 2.3A7.4 7.4 0 0 1 20 10H4a7.4 7.4 0 0 1 3.2-5.9ZM8 7.1a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM4 11h16v6.2a2 2 0 0 1-2 2h-.8v2a.8.8 0 0 1-1.6 0v-2H8.4v2a.8.8 0 0 1-1.6 0v-2H6a2 2 0 0 1-2-2V11Z"/></svg></span><span>CFMI Bot</span>';
   const panel=document.createElement('section'); panel.id='cfmiBotPanel'; panel.setAttribute('aria-label','CFMI Bot help assistant'); panel.setAttribute('aria-modal','false');
   panel.innerHTML=`<header class="cfmi-bot-head"><div class="cfmi-bot-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="#168b51" d="M7.2 4.1 5.8 1.8a.55.55 0 0 1 .95-.56l1.48 2.4a8.1 8.1 0 0 1 7.54 0l1.48-2.4a.55.55 0 1 1 .95.56l-1.4 2.3A7.4 7.4 0 0 1 20 10H4a7.4 7.4 0 0 1 3.2-5.9ZM8 7.1a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM4 11h16v6.2a2 2 0 0 1-2 2h-.8v2a.8.8 0 0 1-1.6 0v-2H8.4v2a.8.8 0 0 1-1.6 0v-2H6a2 2 0 0 1-2-2V11Z"/></svg></div><div><strong>CFMI Bot</strong><small>Bible App Help & Support</small></div><button class="cfmi-bot-close" type="button" aria-label="Close CFMI Bot">×</button></header>
-  <div class="cfmi-bot-body"><div class="cfmi-bot-welcome"><strong>Welcome to CFMI Bot!</strong><br>Search the help topics or choose a question. Answers include practical tips for using the app smoothly. For suggestions or problems, use Feedback to the Developer below.</div><input class="cfmi-bot-search" type="search" placeholder="Search help topics…" aria-label="Search help topics"><div class="cfmi-bot-questions"></div></div>
+  <div class="cfmi-bot-body"><div class="cfmi-bot-welcome"><strong>Welcome to CFMI Bot!</strong><br>Search the help topics or choose a question. Answers include practical tips for using the app smoothly. For suggestions or problems, use Feedback to the Developer below.</div><input class="cfmi-bot-search" type="search" placeholder="Search help topics…" aria-label="Search help topics"><div class="cfmi-bot-faq-heading">Frequently Asked Questions — select a question to view its answer</div><div class="cfmi-bot-questions" role="list" aria-label="Frequently asked questions"></div></div>
   <div class="cfmi-bot-answer-dialog" role="dialog" aria-modal="true" aria-labelledby="cfmiBotAnswerTitle" hidden><div class="cfmi-bot-answer-content"><button type="button" class="cfmi-bot-answer-close" aria-label="Close answer">×</button><h3 id="cfmiBotAnswerTitle"></h3><div class="cfmi-bot-answer-text"></div></div></div>
   <footer class="cfmi-bot-foot"><div class="cfmi-bot-note">Need help beyond these FAQs? Send feedback or a bug report directly to the developer on WhatsApp. Your message opens in WhatsApp for you to review and send.</div><div class="cfmi-bot-problem"><label for="cfmiBotProblem">Feedback to the Developer</label><textarea id="cfmiBotProblem" placeholder="Describe your suggestion, question or software problem…"></textarea></div><button class="cfmi-bot-send" type="button">Send Feedback to Developer on WhatsApp</button></footer>`;
   // Keep the launcher outside <main> so desktop overflow/transform/stacking
@@ -139,7 +142,20 @@
     playAnswerSound();
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function render(query=''){const q=query.trim().toLowerCase();const found=faqs.filter(f=>!q||f.q.toLowerCase().includes(q)||f.a.toLowerCase().includes(q)||f.tags.some(t=>t.includes(q)));list.innerHTML='';found.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='cfmi-bot-question';b.textContent=item.q;b.addEventListener('click',()=>showAnswer(item));list.appendChild(b);});if(!found.length){const p=document.createElement('p');p.className='cfmi-bot-note';p.textContent='No matching help topic. Try another word or contact personalised support.';list.appendChild(p);}}
+  function render(query=''){
+    const q=String(query||'').trim().toLowerCase();
+    const found=faqs.filter(f=>!q||String(f.q||'').toLowerCase().includes(q)||String(f.a||'').toLowerCase().includes(q)||(Array.isArray(f.tags)&&f.tags.some(t=>String(t).toLowerCase().includes(q))));
+    list.replaceChildren();
+    if(!found.length){
+      const p=document.createElement('p');p.className='cfmi-bot-note';p.style.cssText='display:block!important;color:#222!important;background:#fff;padding:12px;border-radius:9px';p.textContent='No matching help topic. Try another word or contact personalised support.';list.appendChild(p);
+      return;
+    }
+    found.forEach((item,index)=>{
+      const b=document.createElement('button');b.type='button';b.className='cfmi-bot-question';b.setAttribute('role','listitem');b.setAttribute('aria-label','Show answer: '+item.q);b.textContent=item.q;
+      b.addEventListener('click',()=>showAnswer(item));
+      list.appendChild(b);
+    });
+  }
   function openPanel(){panel.classList.add('open');launcher.setAttribute('aria-expanded','true');search.focus();}
   function closePanel(){panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');}
   function whatsappUrl(message){return 'https://wa.me/'+SUPPORT_NUMBER+'?text='+encodeURIComponent(message);}
@@ -156,9 +172,27 @@
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!answerDialog.hidden)closeAnswer();});
   search.addEventListener('input',()=>render(search.value));
   panel.querySelector('.cfmi-bot-send').addEventListener('click',()=>{
-    const field=panel.querySelector('#cfmiBotProblem');
+    const button=panel.querySelector('.cfmi-bot-send');
     const msg=supportMessage();
-    window.open(whatsappUrl(msg),'_blank','noopener,noreferrer');
+    const url=whatsappUrl(msg);
+    let status=panel.querySelector('.cfmi-bot-feedback-status');
+    if(!status){status=document.createElement('p');status.className='cfmi-bot-feedback-status';status.setAttribute('role','status');status.style.cssText='margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#eef8f1;color:#14532d;font:12px/1.45 system-ui,sans-serif';button.insertAdjacentElement('afterend',status);}
+    // Use a real user-activated anchor instead of window.open(), which is
+    // frequently blocked by desktop app browsers and installed PWAs.
+    const link=document.createElement('a');
+    link.href=url;link.target='_blank';link.rel='noopener';link.style.display='none';
+    link.setAttribute('aria-hidden','true');document.body.appendChild(link);
+    status.textContent='Opening WhatsApp…';
+    try{link.click();status.textContent='WhatsApp should open in a new tab or app. If it does not, use the link below.';}
+    catch(error){status.textContent='WhatsApp could not be opened automatically. Use the link below.';}
+    link.remove();
+    let fallback=status.querySelector('a');
+    if(!fallback){fallback=document.createElement('a');fallback.textContent='Open WhatsApp to send your feedback';fallback.target='_blank';fallback.rel='noopener';fallback.style.cssText='display:inline-block;margin-top:6px;color:#075e54;font-weight:700;text-decoration:underline';status.appendChild(document.createElement('br'));status.appendChild(fallback);}
+    fallback.href=url;
   });
-  render();
+  render('');
+  // Re-apply visibility after the panel is attached to the document.
+  list.style.display='flex';
+  list.style.flexDirection='column';
+  list.style.gap='7px';
 })();

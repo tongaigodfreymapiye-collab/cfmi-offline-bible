@@ -10,9 +10,12 @@
   let registration = null;
   let promptTimer = null;
   let checking = false;
+  let pendingWorker = null;
 
   function showUpdate(worker) {
-    if (!worker || dialog.open) return;
+    if (!worker) return;
+    if (window.CFMI_isPresentationActive?.()) { pendingWorker = worker; return; }
+    if (dialog.open) return;
     if (versionLabel) versionLabel.textContent = "A newer application version has been downloaded.";
     if (messageLabel) messageLabel.textContent = "The update is ready to install. Choose Install update to restart CFMI Bible with the latest improvements, or be reminded later.";
     if (typeof dialog.showModal === "function") dialog.showModal();
@@ -53,6 +56,14 @@
       scheduleCheck();
     }
   }
+
+  window.addEventListener("cfmi-presentation-mode-change", event => {
+    if (!event.detail?.active && pendingWorker) {
+      const worker = pendingWorker;
+      pendingWorker = null;
+      window.setTimeout(() => showUpdate(worker), 1500);
+    }
+  });
 
   navigator.serviceWorker.addEventListener("controllerchange", () => {
     // The first service-worker installation should not force a page reload.

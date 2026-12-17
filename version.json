@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17.1",
-  "releaseNotes": "Improved update notifications and installation workflow."
+  "version": "2026.12.17.2",
+  "releaseNotes": "Improved desktop help and feedback handoff; added projector and recording presentation protection for automatic notices."
 }
