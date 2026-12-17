@@ -1130,3 +1130,7 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
  padding:22px!important;border-radius:18px!important;
  box-shadow:0 0 0 100vmax rgba(7,12,22,.68),0 18px 65px rgba(0,0,0,.32)!important;
 }
+
+/* CFMI installation prompt */
+.cfmi-install-dialog .cfmi-install-instructions{margin:14px 0;padding:13px 15px;border:1px solid #caa65a;border-radius:12px;background:#fff8e6;color:#302719;text-align:left;line-height:1.55;font-size:.92rem}
+.cfmi-install-dialog .cfmi-install-instructions[hidden]{display:none}

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17.4",
-  "releaseNotes": "Fixed CFMI Bot FAQ initialization: answer dialog controls are now queried from their actual parent after being moved to the document body. WhatsApp feedback and projector protections retained."
+  "version": "2026.12.17.5",
+  "releaseNotes": "Added device-aware PWA installation prompt and spoken installation/update announcements. Added square app icons and browser-specific installation instructions."
 }

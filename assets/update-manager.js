@@ -12,6 +12,20 @@
   let checking = false;
   let pendingWorker = null;
 
+  function speakUpdateNotice() {
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance("A new update is now available.");
+      utterance.lang = "en-GB";
+      utterance.rate = 0.94;
+      utterance.pitch = 1;
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      console.info("CFMI update voice announcement is unavailable in this browser.", error);
+    }
+  }
+
   function showUpdate(worker) {
     if (!worker) return;
     if (window.CFMI_isPresentationActive?.()) { pendingWorker = worker; return; }
@@ -20,6 +34,7 @@
     if (messageLabel) messageLabel.textContent = "The update is ready to install. Choose Install update to restart CFMI Bible with the latest improvements, or be reminded later.";
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
+    speakUpdateNotice();
     installButton.onclick = () => {
       installButton.disabled = true;
       installButton.textContent = "INSTALLING…";
