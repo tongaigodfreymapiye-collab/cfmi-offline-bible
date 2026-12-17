@@ -70,15 +70,17 @@
   ];
 
   const css = `
-  #cfmiBotLauncher{position:fixed;right:22px;bottom:22px;z-index:10020;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#a51d20,#e33a2f);color:#fff;font:700 15px/1.1 system-ui,sans-serif;box-shadow:0 8px 28px #0005;display:flex;align-items:center;gap:10px;cursor:pointer}
+  html body #cfmiBotLauncher{position:fixed!important;right:22px!important;bottom:22px!important;left:auto!important;top:auto!important;z-index:2147483000!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;contain:none!important;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#a51d20,#e33a2f);color:#fff;font:700 15px/1.1 system-ui,sans-serif;box-shadow:0 8px 28px #0005;align-items:center;gap:10px;cursor:pointer}
   #cfmiBotLauncher .bot-android{width:25px;height:25px;display:inline-grid;place-items:center;background:#fff;color:#b51e25;border-radius:50%;font-size:17px}
-  .cfmi-bot-answer-dialog{border:0;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(78vh,720px);border-radius:18px;background:var(--card,#fff);color:var(--text,#222);box-shadow:0 20px 70px #0007;overflow:auto}
-  .cfmi-bot-answer-dialog::backdrop{background:rgba(8,12,20,.68);backdrop-filter:blur(3px)}
+  .cfmi-bot-answer-dialog[hidden]{display:none!important}
+  html body .cfmi-bot-answer-dialog{position:fixed!important;inset:0!important;z-index:2147483002!important;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,12,20,.72);backdrop-filter:blur(3px);border:0;box-sizing:border-box}
+  html body .cfmi-bot-answer-dialog.is-open{display:flex!important}
+  .cfmi-bot-answer-content{width:min(560px,calc(100vw - 36px));max-height:min(78vh,720px);overflow:auto;border-radius:18px;background:var(--card,#fff);color:var(--text,#222);box-shadow:0 20px 70px #0007;padding:24px 22px 22px}
   .cfmi-bot-answer-content{position:relative;padding:24px 22px 22px}
   .cfmi-bot-answer-content h3{margin:0 44px 14px 0;color:#b52026;font-size:19px;line-height:1.3}
   .cfmi-bot-answer-text{font-size:14px;line-height:1.7;white-space:pre-wrap}
   .cfmi-bot-answer-close{position:absolute;right:13px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#eee;color:#222;font-size:24px;cursor:pointer}
-  #cfmiBotPanel{position:fixed;right:22px;bottom:84px;z-index:10021;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100dvh - 112px));background:var(--card,#fff);color:var(--text,#222);border:1px solid #d6d6d6;border-radius:18px;box-shadow:0 18px 60px #0005;display:none;overflow:hidden;font-family:system-ui,sans-serif}
+  html body #cfmiBotPanel{position:fixed;right:22px;bottom:84px;z-index:2147483001;width:min(410px,calc(100vw - 24px));height:min(650px,calc(100dvh - 112px));background:var(--card,#fff);color:var(--text,#222);border:1px solid #d6d6d6;border-radius:18px;box-shadow:0 18px 60px #0005;display:none;overflow:hidden;font-family:system-ui,sans-serif}
   #cfmiBotPanel.open{display:flex;flex-direction:column}
   .cfmi-bot-head{background:linear-gradient(120deg,#8f171d,#d92f2b);color:white;padding:15px 16px;display:flex;align-items:center;gap:11px}
   .cfmi-bot-avatar{width:42px;height:42px;border-radius:13px;background:#fff;color:#b21e24;display:grid;place-items:center;font-size:25px}
@@ -103,12 +105,15 @@
   const panel=document.createElement('section'); panel.id='cfmiBotPanel'; panel.setAttribute('aria-label','CFMI Bot help assistant'); panel.setAttribute('aria-modal','false');
   panel.innerHTML=`<header class="cfmi-bot-head"><div class="cfmi-bot-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path fill="#168b51" d="M7.2 4.1 5.8 1.8a.55.55 0 0 1 .95-.56l1.48 2.4a8.1 8.1 0 0 1 7.54 0l1.48-2.4a.55.55 0 1 1 .95.56l-1.4 2.3A7.4 7.4 0 0 1 20 10H4a7.4 7.4 0 0 1 3.2-5.9ZM8 7.1a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6Zm8 0a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6ZM4 11h16v6.2a2 2 0 0 1-2 2h-.8v2a.8.8 0 0 1-1.6 0v-2H8.4v2a.8.8 0 0 1-1.6 0v-2H6a2 2 0 0 1-2-2V11Z"/></svg></div><div><strong>CFMI Bot</strong><small>Bible App Help & Support</small></div><button class="cfmi-bot-close" type="button" aria-label="Close CFMI Bot">×</button></header>
   <div class="cfmi-bot-body"><div class="cfmi-bot-welcome"><strong>Welcome to CFMI Bot!</strong><br>Search the help topics or choose a question. Answers include practical tips for using the app smoothly. For suggestions or problems, use Feedback to the Developer below.</div><input class="cfmi-bot-search" type="search" placeholder="Search help topics…" aria-label="Search help topics"><div class="cfmi-bot-questions"></div></div>
-  <dialog class="cfmi-bot-answer-dialog" aria-labelledby="cfmiBotAnswerTitle"><div class="cfmi-bot-answer-content"><button type="button" class="cfmi-bot-answer-close" aria-label="Close answer">×</button><h3 id="cfmiBotAnswerTitle"></h3><div class="cfmi-bot-answer-text"></div></div></dialog>
+  <div class="cfmi-bot-answer-dialog" role="dialog" aria-modal="true" aria-labelledby="cfmiBotAnswerTitle" hidden><div class="cfmi-bot-answer-content"><button type="button" class="cfmi-bot-answer-close" aria-label="Close answer">×</button><h3 id="cfmiBotAnswerTitle"></h3><div class="cfmi-bot-answer-text"></div></div></div>
   <footer class="cfmi-bot-foot"><div class="cfmi-bot-note">Need help beyond these FAQs? Send feedback or a bug report directly to the developer on WhatsApp. Your message opens in WhatsApp for you to review and send.</div><div class="cfmi-bot-problem"><label for="cfmiBotProblem">Feedback to the Developer</label><textarea id="cfmiBotProblem" placeholder="Describe your suggestion, question or software problem…"></textarea></div><button class="cfmi-bot-send" type="button">Send Feedback to Developer on WhatsApp</button></footer>`;
-  if (!launcher.isConnected) document.body.append(launcher);
+  // Keep the launcher outside <main> so desktop overflow/transform/stacking
+  // contexts cannot clip or hide this fixed-position control.
+  if (launcher.parentElement !== document.body) document.body.append(launcher);
   document.body.append(panel);
-  const list=panel.querySelector('.cfmi-bot-questions'), search=panel.querySelector('.cfmi-bot-search');
   const answerDialog=panel.querySelector('.cfmi-bot-answer-dialog');
+  document.body.append(answerDialog);
+  const list=panel.querySelector('.cfmi-bot-questions'), search=panel.querySelector('.cfmi-bot-search');
   const answerTitle=panel.querySelector('#cfmiBotAnswerTitle');
   const answerText=panel.querySelector('.cfmi-bot-answer-text');
   function playAnswerSound(){
@@ -128,8 +133,9 @@
   function showAnswer(item){
     answerTitle.textContent=item.q;
     answerText.textContent=item.a;
-    if(typeof answerDialog.showModal==='function')answerDialog.showModal();
-    else answerDialog.setAttribute('open','');
+    answerDialog.hidden=false;
+    answerDialog.classList.add('is-open');
+    document.body.classList.add('cfmi-bot-answer-open');
     playAnswerSound();
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -140,8 +146,14 @@
   function supportMessage(){const problem=panel.querySelector('#cfmiBotProblem').value.trim();return `Hello ${SUPPORT_NAME}, I would like to send feedback about the CFMI Offline Bible app.\n\n${problem||'I would like personalised assistance using the Bible app.'}\n\nPlease assist me.\nApp: CFMI Offline Bible`; }
   launcher.addEventListener('click',()=>panel.classList.contains('open')?closePanel():openPanel());
   panel.querySelector('.cfmi-bot-close').addEventListener('click',closePanel);
-  panel.querySelector('.cfmi-bot-answer-close').addEventListener('click',()=>answerDialog.close());
-  answerDialog.addEventListener('click',event=>{if(event.target===answerDialog)answerDialog.close();});
+  function closeAnswer(){
+    answerDialog.classList.remove('is-open');
+    answerDialog.hidden=true;
+    document.body.classList.remove('cfmi-bot-answer-open');
+  }
+  panel.querySelector('.cfmi-bot-answer-close').addEventListener('click',closeAnswer);
+  answerDialog.addEventListener('click',event=>{if(event.target===answerDialog)closeAnswer();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!answerDialog.hidden)closeAnswer();});
   search.addEventListener('input',()=>render(search.value));
   panel.querySelector('.cfmi-bot-send').addEventListener('click',()=>{
     const field=panel.querySelector('#cfmiBotProblem');
