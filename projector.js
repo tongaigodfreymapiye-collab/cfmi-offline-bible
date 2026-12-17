@@ -107,6 +107,9 @@ $('liveFullscreen').addEventListener('click',requestLiveFullscreen);window.addEv
    e.preventDefault();const rates=[.25,.5,.75,1,1.25,1.5,2],current=rates.indexOf(video.playbackRate),next=Math.max(0,Math.min(rates.length-1,current+(e.key===']'?1:-1)));video.playbackRate=rates[next];send('media-status',{message:'Live video speed '+rates[next]+'×.'});return;
   }
  }
+ // Ignore OS/browser key auto-repeat: one deliberate key press must move
+ // exactly one verse/slide. Holding an arrow key must not skip content.
+ if(e.repeat)return;
  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();send('next-live');}
  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();send('previous-live');}
 });document.addEventListener('fullscreenchange',()=>{$('liveFullscreen').textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen'});window.addEventListener('beforeunload',()=>{stopCamera();stopMediaPlayback()});if(!monitor&&!preview)send('projector-ready',{outputId:outputId});try{const bg=localStorage.getItem('cfmi-projector-background');if(bg)applyBackground(JSON.parse(bg));const gfx=localStorage.getItem('cfmi-projector-graphics');if(gfx)applyGraphics(JSON.parse(gfx));const sty=localStorage.getItem('cfmi-projector-style');if(sty)applyVerseStyle(JSON.parse(sty));}catch{};})();

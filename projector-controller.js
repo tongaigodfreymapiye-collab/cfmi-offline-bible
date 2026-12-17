@@ -154,9 +154,13 @@ function publishCurrentPreview(){
  if(!ok){status('monitorActionStatus','Live Screen is not connected. Open the Live Screen, then try GO LIVE again.');return false;}
  if(type==='verse'){
   livePresentationMode='verse';liveSlides=[];liveSlideIndex=0;livePdfUrl=null;
-  liveVerseSequence=getCurrentChapterVerseSequence();
-  const match=String(data.reference||'').match(/:(\d+)$/);
-  liveVerseIndex=match?Math.max(0,liveVerseSequence.findIndex(v=>v.number===Number(match[1]))):0;
+  // Build navigation from the verse actually being published, not whichever
+  // book/chapter happens to be selected in the producer controls.
+  const match=String(data.reference||'').match(/^(.*)\s+(\d+):(\d+)$/);
+  liveVerseSequence=match?getCurrentChapterVerseSequence(match[1],match[2]):getCurrentChapterVerseSequence();
+  const targetNumber=match?Number(match[3]):NaN;
+  liveVerseIndex=liveVerseSequence.findIndex(v=>v.number===targetNumber);
+  if(liveVerseIndex<0)liveVerseIndex=0;
  }else if(type==='slide'){
   livePresentationMode=presentationMode==='chapter'?'chapter':'pptx';
   liveSlides=slides.slice();liveSlideIndex=slideIndex;livePdfUrl=null;liveVerseSequence=[];
@@ -477,8 +481,8 @@ function publishVisualSettings(){
  if(lastBackgroundPayload){try{localStorage.setItem('cfmi-projector-background',JSON.stringify(lastBackgroundPayload))}catch{}send('verse-background',lastBackgroundPayload);}
  if(lastVerseStylePayload){try{localStorage.setItem('cfmi-projector-style',JSON.stringify(lastVerseStylePayload))}catch{}send('verse-style',lastVerseStylePayload);}
 }
-function getCurrentChapterVerseSequence(){
- const data=projectorBible(),book=$('projectorBookSelect')?.value,chapter=$('projectorChapterSelect')?.value;
+function getCurrentChapterVerseSequence(bookOverride,chapterOverride){
+ const data=projectorBible(),book=bookOverride||$('projectorBookSelect')?.value,chapter=chapterOverride||$('projectorChapterSelect')?.value;
  const verses=data?.[book]?.chapters?.[chapter];
  if(!verses)return [];
  return Object.entries(verses).sort((a,b)=>Number(a[0])-Number(b[0])).map(([number,text])=>({
@@ -677,12 +681,12 @@ function stepLivePresentation(delta){
   return;
  }
  if(livePresentationMode==='verse'&&liveVerseSequence.length){
-  const next=Math.max(0,Math.min(liveVerseSequence.length-1,liveVerseIndex+delta));
-  if(next!==liveVerseIndex){
+  const current=Math.max(0,Math.min(liveVerseSequence.length-1,Number(liveVerseIndex)||0));
+  const next=Math.max(0,Math.min(liveVerseSequence.length-1,current+Math.sign(delta)));
+  if(next!==current){
    liveVerseIndex=next;
    const item=liveVerseSequence[liveVerseIndex];
-   send('verse',{reference:item.reference,text:item.text});
-   status('verseProjectionStatus',`${item.reference} is LIVE. Preview selection is unchanged.`);
+   if(item&&item.text){send('verse',{reference:item.reference,text:item.text});status('verseProjectionStatus',`${item.reference} is LIVE. Preview selection is unchanged.`);}
   }
   setPresentationButtons();
   return;
