@@ -1,10 +1,16 @@
 {
-  "name": "Consuming Fire Ministries International – Offline Bible",
+  "id": "./",
+  "name": "Consuming Fire Ministries International \u2013 Offline Bible",
   "short_name": "CFMI Bible",
-  "description": "Offline Bible reader with multiple translations, CFMI reading plans, Scripture backgrounds, and live church presentation tools for verses, slides, PDFs, images and video.",
+  "description": "Offline Bible reader and CFMI study tools.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
@@ -22,16 +28,10 @@
       "purpose": "any"
     },
     {
-      "src": "./assets/cfmi-app-icon-512.png",
+      "src": "./assets/cfmi-app-icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "id": "./",
-  "display_override": [
-    "standalone",
-    "minimal-ui",
-    "browser"
   ]
 }

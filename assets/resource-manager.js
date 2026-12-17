@@ -11,8 +11,6 @@
     {id:'jamieson-fausset-brown',name:'Jamieson-Fausset-Brown Bible Commentary',kind:'commentary',language:'English',description:'Public-domain Bible commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
     {id:'john-calvin',name:"John Calvin's Commentaries",kind:'commentary',language:'English',description:'Public-domain English edition. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
     {id:'john-gill',name:'John Gill Bible Commentary',kind:'commentary',language:'English',description:'Public-domain Bible commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
-    {id:'keil-delitzsch',name:'Keil and Delitzsch Old Testament Commentary',kind:'commentary',language:'English',description:'Public-domain Old Testament commentary. Download its available books for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/publicdomain/mark/1.0/'},
-    {id:'tyndale',name:'Tyndale Open Study Notes',kind:'commentary',language:'English',description:'Open study notes under Creative Commons Attribution-ShareAlike 4.0. Attribution and ShareAlike terms apply.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/commentaries/',licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'},
     {id:'eastons',name:"Easton's Bible Dictionary",kind:'dictionary',language:'English',description:'3,962 dictionary entries. Download once and search offline.',source:'Easton (1897) · NEUU structured dataset',sourceUrl:'https://github.com/neuu-org/bible-dictionary-dataset',licenseUrl:'https://github.com/neuu-org/bible-dictionary-dataset#license'},
     {id:'smiths',name:"Smith's Bible Dictionary",kind:'dictionary',language:'English',description:'4,561 dictionary entries. Download once and search offline.',source:'Smith (1863) · NEUU structured dataset',sourceUrl:'https://github.com/neuu-org/bible-dictionary-dataset',licenseUrl:'https://github.com/neuu-org/bible-dictionary-dataset#license'},
     {id:'open-cross-ref',name:'Open Cross References',kind:'cross-reference',language:'English',description:'Download verse-level Scripture cross-references for offline study.',source:'Free Use Bible API',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',licenseUrl:'https://bible.helloao.org/docs/terms.html'},
@@ -138,7 +136,9 @@
   async function getAvailableCommentaries(force=false){
     if(commentaryCatalog&&!force)return commentaryCatalog;
     const raw=await fetchJSON(`${API}/available_commentaries.json`);
-    commentaryCatalog=(raw.commentaries||[]).filter(isVerifiedOpenCommentary);
+    commentaryCatalog=(raw.commentaries||[]).filter(item=>
+      !/keil|delitzsch|tyndale/i.test(String(item.id||"")+" "+String(item.name||"")) &&
+      isVerifiedOpenCommentary(item));
     return commentaryCatalog;
   }
   function chapterText(value){
@@ -212,5 +212,7 @@
     onProgress('Downloading STEP Bible lexicon…');const raw=await fetchJSON(`${API}/d/stepbible-lexicon/lexicon.json`);const item={id:'stepbible-lexicon',name:'STEP Bible Hebrew & Greek Lexicon',kind:'dictionary',source:'Free Use Bible API · STEP Bible dataset',sourceUrl:'https://bible.helloao.org/docs/reference/datasets/',installedAt:new Date().toISOString(),data:raw};await put(item);return item;
   }
   async function getCommentaryChapter(commentaryId,bookId,chapter){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(CHAPTER_STORE).objectStore(CHAPTER_STORE).get(`${commentaryId}|${bookId}|${chapter}`);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
+  // Remove the two previously advertised non-working resources from existing device storage.
+  Promise.all([remove('keil-delitzsch'),remove('tyndale')]).catch(()=>{});
   window.CFMIResources={version:MANAGER_VERSION,catalog:CATALOG,all,get,put,remove,installBible,installCommentary,installCrossReferences,installDictionary,importDictionary,searchDictionary,installStepLexicon,getAvailableCommentaries,getCommentaryChapter,getAvailableTranslations,isVerifiedOpenCommentary,isVerifiedOpenBibleRecord,installEbook,importEbook,getEbooks,getEbook,deleteEbook};
 })();

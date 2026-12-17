@@ -1,0 +1,40 @@
+CFMI OFFLINE BIBLE — v2026.12.17.9 CONSOLIDATED REPAIR
+
+1. Extract this ZIP.
+2. Replace the contents of your GitHub Pages repository with the contents of
+   the cfmi-offline-bible-main folder (do not upload the enclosing folder as
+   an extra nested directory).
+3. Commit and push. Wait for GitHub Pages to publish.
+4. On phones, close the installed CFMI app and open the website in the browser.
+   Refresh once online so the v76 service worker and new icons are installed.
+5. For the new icon, remove the old home-screen shortcut/app and install again
+   after the website has updated. Browser/OS icon caches can retain the old icon.
+
+GOOGLE ANALYTICS BACKEND — REQUIRED ONE-TIME ACTION
+The mobile analytics client has been changed to use Apps Script JSONP ingestion
+with an explicit server acknowledgement. To activate it, follow:
+backend/DEPLOY-ANALYTICS-UPDATE.md
+The Apps Script file must be redeployed as a new web-app version at the existing
+/exec endpoint. Until this is done, analytics may continue using the old backend.
+
+AUDIO
+The in-app player uses the verified Basil Sands WEB Updated audio links for
+Genesis and the New Testament. It streams in the player. The MP3 save action
+opens the original cross-origin MP3 so the device browser can save it; the app
+does not claim that a cross-origin file has been cached internally. A separate
+link opens the complete public-domain 66-book WEB audio ZIP hosted by eBible.org.
+Audio is not bundled into the app.
+
+INSTALL PROMPT
+The app prompts again when the website is visited in a normal browser profile
+and it is not running as an installed PWA. Browsers do not notify a website
+immediately when an app is uninstalled; the user must revisit the website.
+Native install prompts are controlled by the browser and require user approval.
+On iOS, use Safari Share > Add to Home Screen.
+
+VALIDATION
+JavaScript syntax checks passed for app-core, resource manager, audio manager,
+install manager, app entry point, service worker, and the updated Apps Script.
+Manifest/version JSON validation passed. This is static validation, not a
+physical device/browser test. Test the live deployed app on Android/iOS and
+desktop before announcing the repair as fully verified.

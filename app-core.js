@@ -48,6 +48,13 @@ function setupChapters(){
 }
 function renderVerses(verses,book=currentBook,chapter=currentChapter){
   const host=$("verseList");host.replaceChildren();
+  const verseSelect=$("verseSelect");
+  if(verseSelect){
+    verseSelect.replaceChildren();
+    const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Jump to verse…";verseSelect.append(placeholder);
+    Object.keys(verses).forEach(num=>{const option=document.createElement("option");option.value=num;option.textContent=`Verse ${num}`;verseSelect.append(option);});
+    verseSelect.value="";
+  }
   const verseMarks=read(KEYS.verseHighlights,{}),textMarks=read(KEYS.textHighlights,{});
   Object.entries(verses).forEach(([num,words])=>{
     const ref=refKey(book,chapter,num),card=document.createElement("article");
@@ -188,6 +195,12 @@ function openPlanReading(item){
 function changeBook(book,chapter="1"){currentBook=book;currentChapter=chapter;searchMode=false;$("bookSelect").value=book;setupChapters();renderCurrent();window.scrollTo({top:0,behavior:"smooth"});}
 $("bookSelect").addEventListener("change",()=>changeBook($("bookSelect").value));
 $("chapterSelect").addEventListener("change",()=>{currentChapter=$("chapterSelect").value;renderCurrent();});
+$("verseSelect")?.addEventListener("change",()=>{
+ const number=$("verseSelect").value;
+ if(!number)return;
+ const target=document.querySelector(`#verseList .verse[data-verse="${number}"]`);
+ if(target){target.scrollIntoView({behavior:"smooth",block:"center"});target.classList.add("projection-selected");}
+});
 function stepChapter(direction){
   let bi=bookNames.indexOf(currentBook),cs=chaptersFor(currentBook),ci=cs.indexOf(currentChapter);
   if(direction<0){if(ci>0)currentChapter=cs[ci-1];else if(bi>0){currentBook=bookNames[bi-1];currentChapter=chaptersFor(currentBook).slice(-1)[0];}}
@@ -633,7 +646,7 @@ function analyticsJsonpRequest(endpoint,params){
   const timeout=setTimeout(()=>{
    cleanup();
    reject(new Error("CFMI analytics response timed out."));
-  },15000);
+  },25000);
   window[callbackName]=function(response){
    cleanup();
    resolve(response);
@@ -663,41 +676,25 @@ function flushAnalyticsQueue(){
  if(!queue.length)return Promise.resolve(true);
  const batch=(consent==="withdrawn_pending"
   ?queue.filter(e=>e.event==="erase_installation")
-  :queue.filter(e=>e.event!=="erase_installation")).slice(0,4);
+  :queue.filter(e=>e.event!=="erase_installation")).slice(0,1);
  if(!batch.length)return Promise.resolve(true);
 
  setAnalyticsLiveStatus("Sending usage events to CFMI…");
  analyticsFlushPromise=(async()=>{
   try{
-   // POST is the only write route. Use text/plain to keep it a simple request.
-   // A separate read-only JSONP query below verifies that the rows were written.
-   await fetch(endpoint,{
-    method:"POST",
-    mode:"no-cors",
-    cache:"no-store",
-    headers:{"Content-Type":"text/plain;charset=UTF-8"},
-    body:JSON.stringify({events:batch})
+   // Apps Script POST responses are opaque under no-cors. Some mobile browsers
+   // then fail the separate JSONP verification request after Google's redirect.
+   // Send one small event through the Apps Script JSONP ingestion route instead:
+   // the returned callback is the server acknowledgement, so no event is dropped
+   // until the server confirms it accepted or deduplicated the event.
+   const verification=await analyticsJsonpRequest(endpoint,{
+    action:"ingest",
+    payload:JSON.stringify({events:batch})
    });
-   await new Promise(resolve=>setTimeout(resolve,900));
-
-   let verification;
-   if(consent==="withdrawn_pending"){
-    verification=await analyticsJsonpRequest(endpoint,{
-     action:"verify",
-     eraseId:batch[0].installationId
-    });
-    if(!verification||verification.ok!==true||verification.erased!==true){
-     throw new Error("CFMI has not confirmed the deletion yet.");
-    }
-   }else{
-    verification=await analyticsJsonpRequest(endpoint,{
-     action:"verify",
-     ids:batch.map(item=>item.eventId).join(",")
-    });
-    if(!verification||verification.ok!==true||verification.allFound!==true){
-     throw new Error("CFMI has not confirmed that all events were saved.");
-    }
-   }
+   const confirmed=verification&&verification.ok===true&&
+     Number(verification.received)>=1&&
+     (Number(verification.accepted)+Number(verification.duplicates))>=1;
+   if(!confirmed)throw new Error("CFMI did not confirm receipt of this event.");
 
    const sentIds=new Set(batch.map(item=>item.eventId));
    const remaining=analyticsQueue().filter(item=>!sentIds.has(item.eventId));

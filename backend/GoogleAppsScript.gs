@@ -37,7 +37,24 @@ function doGet(e) {
     });
   }
 
-  // Read-only JSONP verification route. Writes are accepted only by doPost().
+  // Mobile-compatible JSONP ingestion: a tiny GET returns an explicit
+  // acknowledgement. This avoids opaque no-cors POST responses on mobile browsers.
+  // Keep payloads small; the client sends one event per request.
+  if (params.action === "ingest") {
+    var ingestCallback = String(params.callback || "");
+    if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(ingestCallback)) {
+      return json_({ ok: false, error: "Invalid callback name" });
+    }
+    try {
+      var ingestPayload = JSON.parse(String(params.payload || "{}"));
+      var ingestResult = processEvents_(ingestPayload.events);
+      return jsonp_(ingestCallback, ingestResult);
+    } catch (ingestError) {
+      return jsonp_(ingestCallback, { ok: false, error: String(ingestError) });
+    }
+  }
+
+  // Read-only JSONP verification route retained for compatibility.
   if (params.action === "verify") {
     var verifyCallback = String(params.callback || "");
     if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(verifyCallback)) {

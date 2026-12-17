@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#ffffff"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
 <link rel="stylesheet" href="./styles.css?v=43"><title>CFMI – Offline Bible & Live Projector</title>
-</head>
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png"><meta name="theme-color" content="#ffffff"></head>
 <body>
 <main>
 <section id="welcome" class="welcome welcome-banner-page">
@@ -472,19 +472,19 @@
  <section id="libraryPanel" class="library-panel hidden" aria-label="Bible resource library"><div class="panel-heading"><div><strong>CFMI Resource Library</strong><p class="muted">Your own PDFs and eBooks · Stored on this device</p></div><button id="closeLibrary" class="quiet-btn">Close ✕</button></div><div class="library-tabs"><button class="library-tab active" data-kind="all">All</button><button class="library-tab" data-kind="bible">Bibles</button><button class="library-tab" data-kind="commentary">Commentaries</button><button class="library-tab" data-kind="dictionary">Dictionaries</button><button class="library-tab" data-kind="cross-reference">References</button><button class="library-tab" data-kind="ebook">My Books</button></div>
 
 <section class="cfmi-audio-bible" id="cfmiAudioBible" aria-label="Audio Bible">
- <div class="panel-heading"><div><strong>🎧 Audio Bible — World English Bible</strong><p class="muted">Stream a chapter or download it for offline listening. Audio is optional and is not included in the app download.</p></div></div>
+ <div class="panel-heading"><div><strong>🎧 Audio Bible — World English Bible Updated</strong><p class="muted">Stream a chapter or save its MP3 to your device. Audio is hosted by eBible.org (Basil Sands public-domain recording). The in-app chapter player lists the chapters verified in this recording (Genesis and the New Testament). A separate complete 66-book WEB audio ZIP is linked below.</p></div></div>
  <div class="audio-bible-controls">
   <label>Bible book<select id="cfmiAudioBook" aria-label="Audio Bible book"></select></label>
   <label>Chapter<select id="cfmiAudioChapter" aria-label="Audio Bible chapter"></select></label>
   <button type="button" class="secondary-btn" id="cfmiAudioLoad">Load chapter</button>
  </div>
  <audio id="cfmiAudioPlayer" controls preload="none" style="width:100%" aria-label="World English Bible audio player"></audio>
- <div class="audio-bible-actions"><button type="button" class="secondary-btn" id="cfmiAudioDownload">Download chapter for offline use</button><button type="button" class="quiet-btn" id="cfmiAudioRemove">Remove downloaded chapter</button><a class="resource-license" href="https://ebible.org/engwebu/mp3/" target="_blank" rel="noopener">Audio source and licence</a></div>
+ <div class="audio-bible-actions"><button type="button" class="secondary-btn" id="cfmiAudioDownload">Open / save MP3 to device</button><a class="resource-license" href="https://ebible.org/eng-web/audio/eng-web_audio.zip" target="_blank" rel="noopener">Download complete 66-book WEB audio archive (ZIP)</a><a class="resource-license" href="https://ebible.org/engwebu/mp3/" target="_blank" rel="noopener">Chapter audio source and licence</a></div>
  <p id="cfmiAudioStatus" class="library-status" aria-live="polite">Choose a book and chapter to listen. Downloads are saved separately from Bible text.</p>
  <p class="fine-print">Recording: World English Bible Updated Audio, Basil Sands. Dedicated to the Public Domain. Chapter audio requires an internet connection to stream or download. Your downloaded chapters remain on this device.</p>
 </section>
 <div class="ebook-tools"><label class="ebook-import-label">Import your own PDF or eBook (PDF, EPUB)<input id="ebookImport" type="file" accept=".epub,.pdf,application/epub+zip,application/pdf"></label><span id="ebookCount" class="muted"></span></div><div id="resourceList" class="resource-list"></div><p id="libraryStatus" class="library-status" aria-live="polite">Select a resource to see its installation options.</p><p class="fine-print">Only personally imported PDF and EPUB books appear in My Books. Online theological book downloads have been removed. Downloads are stored on this device after installation. Resources are free to access through this library. Each resource retains its own copyright and licence conditions. Check the licence before copying or redistributing downloaded material.</p></section>
- <div class="controls" id="bibleControls"><label>Translation<select id="translationSelect" aria-label="Choose Bible translation"><option value="KJV">King James Version</option></select></label><label>Book<select id="bookSelect" aria-label="Choose Bible book"></select></label><label>Chapter<select id="chapterSelect" aria-label="Choose chapter"></select></label></div>
+ <div class="controls" id="bibleControls"><label>Translation<select id="translationSelect" aria-label="Choose Bible translation"><option value="KJV">King James Version</option></select></label><label>Book<select id="bookSelect" aria-label="Choose Bible book"></select></label><label>Chapter<select id="chapterSelect" aria-label="Choose chapter"></select></label><label>Verse<select id="verseSelect" aria-label="Jump to verse"><option value="">Select verse</option></select></label></div>
  <div class="tools" id="bibleTools"><input id="searchInput" type="search" placeholder="Search words or phrases…" aria-label="Search Bible"><button id="searchBtn" class="secondary-btn">Search</button><button id="contentsBtn" class="secondary-btn">Books</button></div>
  <div id="contentsPanel" class="contents-panel hidden"><div class="panel-heading"><strong>Choose a book</strong><button id="closeContents" class="quiet-btn">Close ✕</button></div><div id="bookGrid" class="book-grid"></div></div>
  <div id="searchStatus" class="search-status" aria-live="polite"></div>
@@ -604,6 +604,6 @@
 </dialog>
 
 <button id="cfmiBotLauncher" type="button" aria-label="Open CFMI Bot help" aria-expanded="false" style="position:fixed;right:22px;bottom:22px;z-index:10020;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#a51d20,#e33a2f);color:#fff;font:700 15px/1.1 system-ui,sans-serif;box-shadow:0 8px 28px #0005;display:flex;align-items:center;gap:10px;cursor:pointer"><span aria-hidden="true" style="width:25px;height:25px;display:grid;place-items:center;background:#fff;color:#168b51;border-radius:50%;font-size:17px">🤖</span><span>CFMI Bot</span></button>\n</main>
-<script src="./projector-controller.js?v=26"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=14"></script>
-<script src="./assets/audio-bible.js?v=1" defer></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/update-manager.js?v=3"></script><script src="./assets/install-manager.js?v=1"></script><script src="./assets/leadership-training-promo.js?v=1"></script><script src="./assets/study-workspace.js?v=11"></script>
+<script src="./projector-controller.js?v=26"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=15"></script>
+<script src="./assets/audio-bible.js?v=2" defer></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/update-manager.js?v=3"></script><script src="./assets/install-manager.js?v=3"></script><script src="./assets/leadership-training-promo.js?v=1"></script><script src="./assets/study-workspace.js?v=11"></script>
 <script src="./assets/cfmi-bot.js?v=10"></script>\n</body></html>

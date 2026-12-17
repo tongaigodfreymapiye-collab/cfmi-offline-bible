@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17.7",
-  "releaseNotes": "Added optional World English Bible chapter audio streaming and offline downloads; improved installation guidance for phones, tablets, Windows PCs and Macs. Existing Bible, study, projector and personal resources are preserved. White CFMI logo app icons retained."
+  "version": "2026.12.17.9",
+  "releaseNotes": "Consolidated repair: removed non-working Keil-Delitzsch and Tyndale commentaries; corrected audio source catalogue and download flow; added verse jump selector; changed analytics to mobile-compatible JSONP acknowledgements; restored repeat install invitation after uninstall; rebuilt white-background CFMI icons."
 }
