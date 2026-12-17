@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17.2",
-  "releaseNotes": "Improved desktop help and feedback handoff; added projector and recording presentation protection for automatic notices."
+  "version": "2026.12.17.4",
+  "releaseNotes": "Fixed CFMI Bot FAQ initialization: answer dialog controls are now queried from their actual parent after being moved to the document body. WhatsApp feedback and projector protections retained."
 }
