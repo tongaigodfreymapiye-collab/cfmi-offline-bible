@@ -1121,3 +1121,12 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
 /* Always-visible CFMI Bot launcher */
 #cfmiBotLauncher{position:fixed!important;right:22px!important;bottom:22px!important;z-index:10020!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 @media(max-width:520px){#cfmiBotLauncher{right:13px!important;bottom:14px!important}}
+
+/* One-time usage-statistics registration prompt */
+.analytics-consent-notice:not(.hidden){
+ position:fixed!important;z-index:11000!important;left:50%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;width:min(560px,calc(100vw - 32px))!important;
+ max-height:calc(100vh - 40px)!important;overflow:auto!important;margin:0!important;
+ padding:22px!important;border-radius:18px!important;
+ box-shadow:0 0 0 100vmax rgba(7,12,22,.68),0 18px 65px rgba(0,0,0,.32)!important;
+}

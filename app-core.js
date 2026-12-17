@@ -809,7 +809,7 @@ function updateAnalyticsConsentUI(force=false){
  const liveStatus=$("analyticsLiveStatus");
  if(liveStatus)liveStatus.textContent=footerStatus;
 
- if(force||consent!=="yes"){
+ if(force||consent===""){
   panel.classList.remove("hidden");
  }else{
   panel.classList.add("hidden");
@@ -898,7 +898,8 @@ document.addEventListener("visibilitychange",()=>{
   flushAnalyticsQueue();
  }
 });
-updateAnalyticsConsentUI();
+// Show the optional registration prompt once after the app has had time to initialise.
+setTimeout(()=>updateAnalyticsConsentUI(),1400);
 if(analyticsConsent()==="yes")startAnalyticsCollection();
 else if(analyticsConsent()==="withdrawn_pending")flushAnalyticsQueue();
 
