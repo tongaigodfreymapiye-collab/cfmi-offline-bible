@@ -558,6 +558,23 @@
  </div>
 </dialog>
 
-</main>
-<script src="./projector-controller.js?v=25"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=14"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/leadership-training-promo.js?v=1"></script><script src="./assets/study-workspace.js?v=11"></script><script src="./assets/cfmi-bot.js?v=1"></script>
-</body></html>
+
+<dialog id="cfmiUpdateDialog" class="cfmi-dialog cfmi-update-dialog" aria-labelledby="cfmiUpdateTitle">
+ <div class="dialog-inner">
+  <button class="dialog-close" id="cfmiUpdateClose" type="button" aria-label="Close">×</button>
+  <p class="update-eyebrow">CONSUMING FIRE MINISTRIES INTERNATIONAL</p>
+  <div class="update-icon" aria-hidden="true">↓</div>
+  <h2 id="cfmiUpdateTitle">A new CFMI Bible update is ready!</h2>
+  <p id="cfmiUpdateMessage">New improvements and features are available. Install the update to use the latest version.</p>
+  <p class="cfmi-update-version" id="cfmiUpdateVersion"></p>
+  <div class="cfmi-update-actions">
+   <button id="cfmiInstallUpdate" class="primary-btn" type="button">INSTALL UPDATE</button>
+   <button id="cfmiRemindUpdate" class="secondary-btn" type="button">REMIND ME LATER</button>
+  </div>
+  <small>Your Bible reading data and saved preferences will be kept.</small>
+ </div>
+</dialog>
+
+<button id="cfmiBotLauncher" type="button" aria-label="Open CFMI Bot help" aria-expanded="false" style="position:fixed;right:22px;bottom:22px;z-index:10020;border:0;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#a51d20,#e33a2f);color:#fff;font:700 15px/1.1 system-ui,sans-serif;box-shadow:0 8px 28px #0005;display:flex;align-items:center;gap:10px;cursor:pointer"><span aria-hidden="true" style="width:25px;height:25px;display:grid;place-items:center;background:#fff;color:#168b51;border-radius:50%;font-size:17px">🤖</span><span>CFMI Bot</span></button>\n</main>
+<script src="./projector-controller.js?v=25"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=14"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/update-manager.js?v=1"></script><script src="./assets/leadership-training-promo.js?v=1"></script><script src="./assets/study-workspace.js?v=11"></script>
+<script src="./assets/cfmi-bot.js?v=2"></script>\n</body></html>

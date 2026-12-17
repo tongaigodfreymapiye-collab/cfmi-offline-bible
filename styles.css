@@ -1103,3 +1103,21 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
  .leadership-training-actions>*{width:100%}
  .leadership-training-quick-btn{font-size:.66rem!important;padding:7px 9px!important}
 }
+
+
+/* CFMI Update Centre */
+.cfmi-update-dialog { width:min(92vw,460px); border:0; border-radius:22px; padding:0; color:#20212a; box-shadow:0 24px 80px rgba(0,0,0,.28); }
+.cfmi-update-dialog::backdrop { background:rgba(13,18,28,.68); backdrop-filter:blur(3px); }
+.cfmi-update-dialog .dialog-inner { position:relative; padding:32px 28px 26px; text-align:center; }
+.cfmi-update-dialog .dialog-close { position:absolute; top:12px; right:14px; }
+.update-eyebrow { color:#b51f27; font-size:11px; font-weight:800; letter-spacing:.13em; }
+.update-icon { width:64px; height:64px; margin:18px auto; display:grid; place-items:center; border-radius:50%; background:#fff1ed; color:#d52b27; font-size:38px; font-weight:800; }
+.cfmi-update-dialog h2 { margin:8px 0 12px; font-size:25px; line-height:1.15; }
+.cfmi-update-dialog p { line-height:1.5; }
+.cfmi-update-version { font-size:12px; color:#697080; }
+.cfmi-update-actions { display:grid; gap:10px; margin:22px 0 12px; }
+.cfmi-update-dialog small { color:#687080; }
+
+/* Always-visible CFMI Bot launcher */
+#cfmiBotLauncher{position:fixed!important;right:22px!important;bottom:22px!important;z-index:10020!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+@media(max-width:520px){#cfmiBotLauncher{right:13px!important;bottom:14px!important}}
