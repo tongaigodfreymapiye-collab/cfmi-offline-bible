@@ -1035,3 +1035,71 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
  .pptx-background-options label:first-child{grid-column:auto}
  .preview-float-actions button{font-size:.59rem;padding:4px 6px}
 }
+
+
+/* CFMI Leadership Training promotion */
+.leadership-training-quick-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ color:#fff!important;text-decoration:none!important;
+ background:linear-gradient(115deg,#8d1717,#d52d24)!important;
+ border:1px solid #e6b75d!important;border-radius:999px!important;
+ padding:9px 13px!important;font-weight:900!important;
+ box-shadow:0 4px 14px rgba(153,26,26,.22)
+}
+.leadership-training-quick-btn:hover,.leadership-training-cta:hover{
+ filter:brightness(1.08);transform:translateY(-1px)
+}
+.leadership-training-side-link{color:#a3221d!important;font-weight:800}
+.leadership-training-dialog{
+ width:min(94vw,760px);max-width:760px;
+ border:1px solid #d5b66e;
+ background:linear-gradient(145deg,#fffefa,#f6eddb)
+}
+.leadership-training-inner{
+ display:grid;grid-template-columns:minmax(180px,.82fr) minmax(0,1.18fr);
+ align-items:center;gap:clamp(16px,3vw,28px);padding:clamp(18px,4vw,32px)
+}
+.leadership-training-art-wrap{
+ padding:8px;background:#fff;border-radius:14px;
+ box-shadow:0 8px 26px rgba(31,24,16,.12)
+}
+.leadership-training-art{display:block;width:100%;height:auto;border-radius:8px}
+.leadership-training-copy{text-align:center}
+.leadership-training-eyebrow{
+ margin:0 0 8px;color:#a21e1b;font-size:.65rem;
+ letter-spacing:.13em;font-weight:900
+}
+.leadership-training-copy h2{
+ margin:0 0 10px;color:#1d2030;font-family:Georgia,serif;
+ font-size:clamp(1.45rem,3.8vw,2rem);line-height:1.12
+}
+.leadership-training-copy>p:not(.leadership-training-eyebrow){
+ color:#5f5a53;font-size:.9rem;line-height:1.5
+}
+.leadership-training-cta{
+ display:flex;align-items:center;justify-content:center;gap:12px;
+ margin:18px auto 14px;padding:15px 20px;max-width:380px;
+ border:1px solid #efc96d;border-radius:999px;
+ color:#fff!important;text-decoration:none!important;text-align:center;
+ font-size:.84rem;font-weight:900;letter-spacing:.045em;
+ background:linear-gradient(110deg,#8d1717,#d82c24 58%,#a91c1c);
+ box-shadow:0 8px 20px rgba(139,24,24,.25);
+ transition:filter .15s ease,transform .15s ease
+}
+.leadership-training-actions{
+ display:flex;justify-content:center;gap:9px;flex-wrap:wrap
+}
+.leadership-training-actions button{font-size:.76rem}
+.leadership-training-note{
+ display:block;margin-top:13px;color:#777064;font-size:.68rem;line-height:1.4
+}
+.leadership-training-dialog[open]{z-index:10020}
+@media(max-width:600px){
+ .leadership-training-inner{grid-template-columns:1fr;gap:12px;padding:20px 16px}
+ .leadership-training-art-wrap{max-width:230px;margin:0 auto}
+ .leadership-training-art{max-height:210px;object-fit:contain}
+ .leadership-training-copy h2{font-size:1.45rem}
+ .leadership-training-actions{flex-direction:column}
+ .leadership-training-actions>*{width:100%}
+ .leadership-training-quick-btn{font-size:.66rem!important;padding:7px 9px!important}
+}

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090909"><meta name="description" content="Free offline King James Version Bible from Consuming Fire Ministries International.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" href="./assets/cfmi-logo.png">
-<link rel="stylesheet" href="./styles.css?v=40"><title>CFMI – Offline Bible & Live Projector</title>
+<link rel="stylesheet" href="./styles.css?v=41"><title>CFMI – Offline Bible & Live Projector</title>
 </head>
 <body>
 <main>
@@ -57,6 +57,7 @@
    <button id="themeBtn" class="icon-btn" aria-label="Toggle reading theme">◐</button>
    <button id="libraryBtn" class="icon-btn" aria-label="Resource library">▤ Library</button>
    <button id="projectorQuickBtn" class="icon-btn projector-quick-btn" type="button" aria-label="Open Live Projector">▣ Projector</button>
+   <a id="leadershipTrainingQuickBtn" class="icon-btn leadership-training-quick-btn" href="https://tongaigodfreymapiye-collab.github.io/cfmi-leadership-training/" target="_blank" rel="noopener noreferrer" aria-label="Open CFMI Leadership Training">✦ Leadership Training</a>
    <button id="donateQuickBtn" class="icon-btn donate-quick-btn" type="button" aria-label="Give a donation">♥ Give</button>
    <button id="homeBtn" class="icon-btn" aria-label="Home">⌂</button>
   </div>
@@ -65,6 +66,7 @@
   <div class="sidebar-label">WORKSPACE</div>
   <button class="side-link active" data-target="bibleWorkspace"><span>▤</span> Bible Reader</button>
   <button class="side-link projector-nav-link" data-target="projectorPanel"><span>▣</span> Live Projector</button>
+  <a class="side-link leadership-training-side-link" href="https://tongaigodfreymapiye-collab.github.io/cfmi-leadership-training/" target="_blank" rel="noopener noreferrer"><span>✦</span> Leadership Training</a>
   <button class="side-link" data-action="library" data-kind="all"><span>▦</span> Resource Library</button>
   <div class="sidebar-label">STUDY RESOURCES</div>
   <button class="side-link" data-action="library" data-kind="commentary"><span>📚</span> Commentaries</button>
@@ -503,6 +505,27 @@
 </section>
 
 
+
+<dialog id="leadershipTrainingDialog" class="cfmi-dialog leadership-training-dialog" aria-labelledby="leadershipTrainingTitle">
+ <div class="leadership-training-inner">
+  <button class="dialog-close" id="closeLeadershipTraining" type="button" aria-label="Close">×</button>
+  <div class="leadership-training-art-wrap">
+   <img class="leadership-training-art" src="./assets/leadership-certificate-promo.png" alt="Consuming Fire Ministries International Leadership Certificate in Christian Ministry">
+  </div>
+  <div class="leadership-training-copy">
+   <p class="leadership-training-eyebrow">CONSUMING FIRE MINISTRIES INTERNATIONAL</p>
+   <h2 id="leadershipTrainingTitle">Grow in Your Calling. Strengthen Your Leadership.</h2>
+   <p>Take the next step in Christian ministry with CFMI Leadership Training and Certification.</p>
+   <a class="leadership-training-cta" href="https://tongaigodfreymapiye-collab.github.io/cfmi-leadership-training/" target="_blank" rel="noopener noreferrer">ENTER LEADERSHIP TRAINING <span aria-hidden="true">→</span></a>
+   <div class="leadership-training-actions">
+    <button id="leadershipRemindLater" class="secondary-btn" type="button">Remind me later</button>
+    <button id="leadershipAlreadyEnrolled" class="secondary-btn" type="button">Already enrolled</button>
+   </div>
+   <small class="leadership-training-note">You can open Leadership Training anytime from the Bible app menu.</small>
+  </div>
+ </div>
+</dialog>
+
 <dialog id="donationPromptDialog" class="cfmi-dialog donation-prompt-dialog" aria-labelledby="donationPromptTitle">
  <div class="dialog-inner">
   <button class="dialog-close" id="closeDonationPrompt" type="button" aria-label="Close">×</button>
@@ -536,5 +559,5 @@
 </dialog>
 
 </main>
-<script src="./projector-controller.js?v=25"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=14"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/study-workspace.js?v=11"></script>
+<script src="./projector-controller.js?v=25"></script><script src="./assets/reading-plan.js"></script><script src="./assets/resource-manager.js?v=14"></script><script src="./assets/ebook-reader.js?v=11"></script><script src="./assets/analytics-config.js"></script><script src="./assets/donation-ui.js?v=1"></script><script src="./assets/kjv-loader.js"></script><script src="./app.js"></script><script src="./assets/leadership-training-promo.js?v=1"></script><script src="./assets/study-workspace.js?v=11"></script>
 </body></html>
