@@ -1134,3 +1134,12 @@ body.theme-contrast button,body.theme-contrast input,body.theme-contrast select,
 /* CFMI installation prompt */
 .cfmi-install-dialog .cfmi-install-instructions{margin:14px 0;padding:13px 15px;border:1px solid #caa65a;border-radius:12px;background:#fff8e6;color:#302719;text-align:left;line-height:1.55;font-size:.92rem}
 .cfmi-install-dialog .cfmi-install-instructions[hidden]{display:none}
+
+/* CFMI optional audio Bible controls */
+.cfmi-audio-bible{margin:16px 0;padding:16px;border:1px solid var(--border,#d9e0e7);border-radius:14px;background:#fff;color:#17212b}
+.audio-bible-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:12px 0}
+.audio-bible-controls label{display:flex;flex-direction:column;gap:5px;flex:1 1 150px}
+.audio-bible-controls select{min-height:42px}
+.audio-bible-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.cfmi-audio-bible audio{display:block;margin:12px 0}
+@media(max-width:600px){.audio-bible-controls{display:grid;grid-template-columns:1fr 1fr}.audio-bible-controls button{grid-column:1/-1}.audio-bible-actions>*{width:100%}}

@@ -1,4 +1,4 @@
 {
-  "version": "2026.12.17.5",
-  "releaseNotes": "Added device-aware PWA installation prompt and spoken installation/update announcements. Added square app icons and browser-specific installation instructions."
+  "version": "2026.12.17.7",
+  "releaseNotes": "Added optional World English Bible chapter audio streaming and offline downloads; improved installation guidance for phones, tablets, Windows PCs and Macs. Existing Bible, study, projector and personal resources are preserved. White CFMI logo app icons retained."
 }
